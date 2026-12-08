@@ -1,4 +1,8 @@
-import { describe, expect, it, vi, beforeAll } from "vitest"
+import { vi } from "vitest"
+vi.hoisted(() => {
+	globalThis.__ = (s) => s
+})
+import { describe, expect, it, beforeAll } from "vitest"
 import { flushPromises, mount } from "@vue/test-utils"
 import { createTestingPinia } from "@pinia/testing"
 
@@ -24,12 +28,11 @@ vi.mock("frappe-ui", () => ({
 }))
 vi.mock("@/utils/offline", () => ({ isOffline: () => false }))
 vi.mock("@/utils/offline/workerClient", () => ({
-	offlineWorker: {
-		getCustomers: vi.fn(),
-		searchCachedCustomers: vi.fn().mockResolvedValue([]),
-	},
+	// Any worker method resolves to nothing
+	offlineWorker: new Proxy({}, { get: (t, k) => (t[k] ??= vi.fn(async () => [])) }),
 }))
-vi.mock("@/utils/currency", () => ({
+vi.mock("@/utils/currency", async (importOriginal) => ({
+	...(await importOriginal()),
 	formatCurrency: (v) => `₹ ${Number(v).toFixed(2)}`,
 }))
 vi.mock("@/composables/useToast", () => ({
@@ -84,7 +87,7 @@ function mountCart(items = ITEMS, { requireReview = true } = {}) {
 					createSpy: vi.fn,
 					initialState: {
 						posSettings: {
-							settings: { require_cart_item_review: requireReview ? 1 : 0 },
+							settings: { require_cart_item_review: requireReview ? 1 : 0, cart_lifo: 1 },
 						},
 					},
 				}),
@@ -141,7 +144,7 @@ describe("InvoiceCart — per-line review checkbox", () => {
 		for (const box of boxes) {
 			expect(box.attributes("role")).toBe("checkbox")
 			expect(isChecked(box)).toBe(false)
-			expect(box.find("svg").exists()).toBe(false)
+			expect(box.find('[name="check"]').exists()).toBe(false)
 		}
 	})
 
@@ -152,13 +155,13 @@ describe("InvoiceCart — per-line review checkbox", () => {
 		await first.trigger("click")
 		expect(isChecked(first)).toBe(true)
 		expect(first.classes()).toContain("bg-green-600")
-		expect(first.find("svg").exists()).toBe(true)
+		expect(first.find('[name="check"]').exists()).toBe(true)
 		// Only the clicked line is affected.
 		expect(isChecked(second)).toBe(false)
 
 		await first.trigger("click")
 		expect(isChecked(first)).toBe(false)
-		expect(first.find("svg").exists()).toBe(false)
+		expect(first.find('[name="check"]').exists()).toBe(false)
 	})
 
 	it("does not open the edit dialog when the checkbox is clicked", async () => {
@@ -247,7 +250,10 @@ describe("InvoiceCart — checkout keeps only reviewed lines", () => {
 		await checkoutButton(wrapper).trigger("click")
 
 		await wrapper.find('[data-test="unreviewed-confirm"]').trigger("click")
-		await flushPromises()
+		// The store runs one debounced offer pass on mount; checkout waits for it.
+		await vi.waitFor(() =>
+			expect(wrapper.emitted("proceed-to-payment")).toBeDefined(),
+		)
 
 		const cartStore = usePOSCartStore()
 		expect(cartStore.removeItem.mock.calls).toEqual([
@@ -263,6 +269,8 @@ describe("InvoiceCart — checkout keeps only reviewed lines", () => {
 		try {
 			const wrapper = mountCart()
 			const cartStore = usePOSCartStore()
+			// Let the offer pass queued on mount finish, or it would reset the flag.
+			await vi.advanceTimersByTimeAsync(500)
 			cartStore.offersRecalcInProgress = true
 
 			await checkboxes(wrapper)[0].trigger("click")

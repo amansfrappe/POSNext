@@ -13,6 +13,7 @@ beforeAll(() => {
 })
 
 vi.mock("frappe-ui", () => ({
+	FeatherIcon: { template: "<i />" },
 	Button: {
 		props: ["variant", "theme"],
 		template: '<button :data-theme="theme"><slot /></button>',
@@ -40,7 +41,8 @@ vi.mock("@/utils/offline/workerClient", () => ({
 	offlineWorker: { getCustomers: vi.fn() },
 }))
 
-vi.mock("@/utils/currency", () => ({
+vi.mock("@/utils/currency", async (importOriginal) => ({
+	...(await importOriginal()),
 	formatCurrency: (v) => `$${Number(v).toFixed(2)}`,
 }))
 
@@ -203,7 +205,7 @@ describe("DraftInvoicesDialog draft locking", () => {
 
 		await flushPromises()
 
-		const deleteButtons = wrapper.findAll("button[title='Delete draft']")
+		const deleteButtons = wrapper.findAll("button[title='Delete held invoice']")
 		expect(deleteButtons.length).toBe(3)
 
 		// Attempt to delete DRAFT-001 (locked by Alice)
