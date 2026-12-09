@@ -56,7 +56,7 @@ def get_customer_balance(customer, company=None):
 
 	try:
 		filters = {"customer": customer, "docstatus": 1, **({"company": company} if company else {})}
-		total = ["sum(outstanding_amount) as total"]
+		total = [{"SUM": "outstanding_amount", "as": "total"}]
 
 		# Positive outstanding (what customer owes)
 		total_outstanding = flt(

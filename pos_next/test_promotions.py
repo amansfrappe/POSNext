@@ -32,7 +32,7 @@ from types import SimpleNamespace
 
 import frappe
 from erpnext.stock.doctype.stock_entry.test_stock_entry import make_stock_entry
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests.utils import FrappeTestCase, change_settings
 from frappe.utils import add_days, flt, nowdate
 
 import pos_next
@@ -565,6 +565,9 @@ class TestPromotions(FrappeTestCase):
 		self.assertAlmostEqual(flt(final.outstanding_amount), 0, places=2)
 		self.assertAlmostEqual(flt(final.items[0].rate), 30, places=2)
 
+	# A free row of the bought item repeats it, which ERPNext allows only with this setting (as in its own
+	# test_pricing_rule_for_product_discount_on_same_item)
+	@change_settings("Selling Settings", {"allow_multiple_items": 1})
 	def test_free_same_item(self):
 		"""Buy 2 get 1 free where free = bought item."""
 		rule = _make_rule(
