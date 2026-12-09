@@ -1,9 +1,6 @@
 <template>
 	<!-- Main Dialog -->
-	<Dialog
-		v-model="show"
-		:options="{ title: __('Draft Invoices'), size: 'lg' }"
-	>
+	<Dialog v-model="show" :options="{ title: __('Draft Invoices'), size: 'lg' }">
 		<template #body-content>
 			<div class="flex flex-col gap-3">
 				<!-- Search/Filter Input -->
@@ -17,13 +14,27 @@
 
 				<!-- Empty State -->
 				<div v-if="drafts.length === 0" class="text-center py-8">
-					<div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
-						<svg class="h-8 w-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+					<div
+						class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3"
+					>
+						<svg
+							class="h-8 w-8 text-gray-400"
+							fill="none"
+							stroke="currentColor"
+							viewBox="0 0 24 24"
+						>
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+							/>
 						</svg>
 					</div>
-					<p class="text-sm font-medium text-gray-900">{{ __('No draft invoices') }}</p>
-					<p class="text-xs text-gray-500 mt-1">{{ __('Save invoices as drafts to continue later') }}</p>
+					<p class="text-sm font-medium text-gray-900">{{ __("No held invoices") }}</p>
+					<p class="text-xs text-gray-500 mt-1">
+						{{ __("Hold an invoice to finish it later") }}
+					</p>
 				</div>
 
 				<!-- No Search Results -->
@@ -39,75 +50,98 @@
 						:key="draft.draft_id"
 						:class="[
 							'bg-white border rounded-lg p-3 transition-all',
-							draft.is_locked && !draft.is_locked_by_me
+							isOpen(draft)
+								? 'border-blue-300 bg-blue-50 cursor-default'
+								: draft.is_locked && !draft.is_locked_by_me
 								? 'border-red-200 bg-red-50/20 cursor-not-allowed opacity-90'
-								: 'border-gray-200 hover:border-blue-400 cursor-pointer'
+								: 'border-gray-200 hover:border-blue-400 cursor-pointer',
 						]"
-						@click="handleSelectDraft(draft)"
+						:aria-disabled="isOpen(draft) || Boolean(draft.is_locked && !draft.is_locked_by_me)"
+						@click="!isOpen(draft) && handleSelectDraft(draft)"
 					>
 						<div class="flex items-start justify-between gap-2 mb-2">
+							<!-- Customer · time · total -->
 							<div class="flex-1 min-w-0">
-								<div class="flex items-center gap-2 flex-wrap">
-									<h4 class="text-sm font-semibold text-gray-900 truncate">
-										{{ draft.draft_id }}
-									</h4>
+								<h4
+									class="text-sm sm:text-base font-bold text-gray-900 flex flex-wrap gap-x-1.5"
+								>
+									<span dir="auto" class="break-words">{{
+										draftCustomer(draft)
+									}}</span>
+									<span class="text-gray-400">·</span>
+									<span dir="ltr" class="font-semibold">{{
+										formatDateTime(draft.created_at)
+									}}</span>
+									<span class="text-gray-400">·</span>
+									<span class="text-blue-700 tabular-nums">{{
+										formatCurrency(draftTotal(draft))
+									}}</span>
+								</h4>
+								<div class="flex items-center gap-2 flex-wrap mt-1">
+									<span class="text-xs text-gray-500">{{ draft.draft_id }}</span>
 									<span
 										v-if="draft.is_locked && !draft.is_locked_by_me"
 										class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium bg-red-100 text-red-700 rounded-full shrink-0"
-										:title="draft.locked_by ? __('Locked by {0}', [draft.locked_by]) : __('Locked by another user')"
+										:title="
+											draft.locked_by
+												? __('Locked by {0}', [draft.locked_by])
+												: __('Locked by another user')
+										"
 									>
-										<svg class="w-3 h-3 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-										</svg>
-										<span>{{ __('Locked') }}</span>
+										<FeatherIcon name="lock" class="w-3 h-3 text-red-600" />
+										<span>{{ __("Locked") }}</span>
 									</span>
 									<span
 										:class="[
 											'inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-semibold rounded-full shrink-0',
 											draft.is_draft_printed === 'Yes'
 												? 'bg-green-100 text-green-800'
-												: 'bg-gray-100 text-gray-700'
+												: 'bg-gray-100 text-gray-700',
 										]"
 									>
-										<svg v-if="draft.is_draft_printed === 'Yes'" class="w-3.5 h-3.5 text-green-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
-										</svg>
-										<span>{{ __('Is Draft Printed: {0}', [draft.is_draft_printed === 'Yes' ? __('Yes') : __('No')]) }}</span>
+										<FeatherIcon
+											v-if="draft.is_draft_printed === 'Yes'"
+											name="check"
+											class="w-3.5 h-3.5 text-green-600 shrink-0"
+										/>
+										<span>{{
+											__("Is Draft Printed: {0}", [
+												draft.is_draft_printed === "Yes" ? __("Yes") : __("No"),
+											])
+										}}</span>
 										<span
-											v-if="draft.is_draft_printed === 'Yes' && (draft.draft_print_count || 1) > 0"
+											v-if="draft.is_draft_printed === 'Yes'"
 											class="inline-flex items-center justify-center min-w-4.5 h-4.5 px-1.5 rounded-full bg-green-600 text-white text-[10px] font-bold shadow-sm shrink-0"
 										>
 											{{ draft.draft_print_count || 1 }}
 										</span>
 									</span>
 								</div>
-								<p v-if="draft.customer" class="text-sm sm:text-base font-bold sm:font-bold text-gray-900 mt-0.5 break-words">
-									{{ __('Customer: {0}', [(draft.customer?.customer_name || draft.customer?.name || draft.customer)]) }}
-								</p>
-								<p class="text-xs text-gray-400 mt-0.5">
-									{{ formatDateTime(draft.created_at) }}
+								<p
+									v-if="isOpen(draft)"
+									class="text-xs font-semibold text-blue-700 mt-0.5"
+								>
+									{{ __("Open in the cart now") }}
 								</p>
 							</div>
-							<div class="flex items-center gap-1.5 shrink-0 ms-2">
+							<div class="flex items-center gap-1 flex-shrink-0">
 								<button
+									v-if="props.allowPrintDraftInvoices"
 									@click.stop="handlePrintDraft(draft)"
-									class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-bold sm:font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 active:bg-blue-200 border border-blue-200 rounded-lg transition-colors shadow-sm"
+									class="w-10 h-10 flex items-center justify-center rounded-md text-gray-500 hover:text-blue-700 hover:bg-blue-50"
 									:title="__('Print draft')"
+									:aria-label="__('Print draft')"
 								>
-									<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
-									</svg>
-									<span>{{ __('Print') }}</span>
+									<FeatherIcon name="printer" class="w-4 h-4" />
 								</button>
 								<button
 									v-if="canDeleteDrafts"
 									@click.stop="handleDeleteDraft(draft.draft_id)"
-									class="text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors p-1.5 rounded-lg shrink-0"
-									:title="__('Delete draft')"
+									class="w-10 h-10 flex items-center justify-center rounded-md border border-gray-200 text-gray-600 hover:text-red-700 hover:border-red-300 hover:bg-red-50"
+									:title="__('Delete held invoice')"
+									:aria-label="__('Delete held invoice')"
 								>
-									<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-									</svg>
+									<FeatherIcon name="trash-2" class="w-4 h-4" />
 								</button>
 							</div>
 						</div>
@@ -115,20 +149,25 @@
 						<!-- Items Preview -->
 						<div class="flex items-center justify-between text-xs">
 							<span class="text-gray-600">
-								{{ __('{0} item(s)', [draft.items?.length || 0]) }}
-							</span>
-							<span class="font-bold text-blue-600">
-								{{ formatCurrency(draftTotal(draft)) }}
+								{{
+									draft.items?.length === 1
+										? __("1 item")
+										: __("{0} items", [draft.items?.length || 0])
+								}}
 							</span>
 						</div>
 
 						<!-- Items List (condensed) -->
-						<div v-if="draft.items && draft.items.length > 0" class="mt-2 pt-2 border-t border-gray-100">
+						<div
+							v-if="draft.items && draft.items.length > 0"
+							class="mt-2 pt-2 border-t border-gray-100"
+						>
 							<div class="flex flex-wrap gap-1">
 								<span
 									v-for="(item, idx) in draft.items.slice(0, 3)"
 									:key="idx"
-									class="text-[10px] bg-gray-100 text-gray-700 px-1.5 py-0.5 rounded"
+									dir="auto"
+									class="text-[11px] bg-gray-100 text-gray-700 px-1.5 py-0.5 rounded"
 								>
 									{{ item.item_name }} ({{ item.quantity || item.qty }})
 								</span>
@@ -136,7 +175,7 @@
 									v-if="draft.items.length > 3"
 									class="text-[10px] text-gray-500 px-1.5 py-0.5"
 								>
-									{{ __('+{0} more', [draft.items.length - 3]) }}
+									{{ __("+{0} more", [draft.items.length - 3]) }}
 								</span>
 							</div>
 						</div>
@@ -152,10 +191,10 @@
 					theme="red"
 					@click="showClearAllDialog = true"
 				>
-					{{ __('Clear All') }}
+					{{ __("Clear All") }}
 				</Button>
 				<Button variant="subtle" @click="show = false">
-					{{ __('Close') }}
+					{{ __("Close") }}
 				</Button>
 			</div>
 		</template>
@@ -164,46 +203,43 @@
 	<!-- Delete Single Draft Confirmation -->
 	<Dialog
 		v-model="showDeleteDialog"
-		:options="{ title: __('Delete Draft?'), size: 'xs' }"
+		:options="{ title: __('Delete held invoice?'), size: 'xs' }"
 	>
 		<template #body-content>
 			<div class="py-3">
 				<p class="text-sm text-gray-600">
-					{{ __('Permanently delete this draft invoice?') }}
+					{{ __("Permanently delete this held invoice?") }}
 				</p>
 			</div>
 		</template>
 		<template #actions>
 			<div class="flex gap-2 w-full">
 				<Button class="flex-1" variant="subtle" @click="showDeleteDialog = false">
-					{{ __('Cancel') }}
+					{{ __("Cancel") }}
 				</Button>
 				<Button class="flex-1" variant="solid" theme="red" @click="confirmDeleteDraft">
-					{{ __('Delete') }}
+					{{ __("Delete") }}
 				</Button>
 			</div>
 		</template>
 	</Dialog>
 
 	<!-- Clear All Drafts Confirmation -->
-	<Dialog
-		v-model="showClearAllDialog"
-		:options="{ title: __('Clear All Drafts?'), size: 'xs' }"
-	>
+	<Dialog v-model="showClearAllDialog" :options="{ title: __('Clear All Drafts?'), size: 'xs' }">
 		<template #body-content>
 			<div class="py-3">
 				<p class="text-sm text-gray-600">
-					{{ __('Permanently delete all {0} draft invoices?', [drafts.length]) }}
+					{{ __("Permanently delete all {0} draft invoices?", [drafts.length]) }}
 				</p>
 			</div>
 		</template>
 		<template #actions>
 			<div class="flex gap-2 w-full">
 				<Button class="flex-1" variant="subtle" @click="showClearAllDialog = false">
-					{{ __('Cancel') }}
+					{{ __("Cancel") }}
 				</Button>
 				<Button class="flex-1" variant="solid" theme="red" @click="confirmClearAll">
-					{{ __('Clear All') }}
+					{{ __("Clear All") }}
 				</Button>
 			</div>
 		</template>
@@ -211,29 +247,36 @@
 </template>
 
 <script setup>
-import { formatCurrency as formatCurrencyUtil } from "@/utils/currency"
-import { markDraftPrinted, printDraftReceipt } from "@/utils/printInvoice"
-import { useToast } from "@/composables/useToast"
-import { usePOSDraftsStore } from "@/stores/posDrafts"
-import { usePOSPermissions } from "@/composables/usePermissions"
-import { usePOSShiftStore } from "@/stores/posShift"
-import { Button, Dialog, Input } from "frappe-ui"
-import { computed, onMounted, ref, watch } from "vue"
+import {
+	DEFAULT_CURRENCY,
+	DEFAULT_LOCALE,
+	formatCurrency as formatCurrencyUtil,
+	roundCurrency,
+} from "@/utils/currency";
+import { markDraftPrinted, printDraftReceipt } from "@/utils/printInvoice";
+import { useToast } from "@/composables/useToast";
+import { usePOSPermissions } from "@/composables/usePermissions";
+import { usePOSShiftStore } from "@/stores/posShift";
+import { usePOSCartStore } from "@/stores/posCart";
+import { usePOSDraftsStore } from "@/stores/posDrafts";
+import { Button, Dialog, FeatherIcon, Input } from "frappe-ui";
+import { computed, onMounted, ref, watch } from "vue";
 
-const { showError, showLocked, showWarning } = useToast()
-const shiftStore = usePOSShiftStore()
+const { showError, showLocked, showWarning } = useToast();
+const shiftStore = usePOSShiftStore();
+const cartStore = usePOSCartStore();
 // Reading through the store keeps this dialog agnostic of where drafts live -
 // IndexedDB or server-side Sales Invoice drafts. It lists both.
-const draftsStore = usePOSDraftsStore()
-const { canDeleteInvoice } = usePOSPermissions()
-const canDeleteDrafts = ref(false)
+const draftsStore = usePOSDraftsStore();
+const { canDeleteInvoice } = usePOSPermissions();
+const canDeleteDrafts = ref(false);
 
 async function checkDeletePermission() {
 	try {
-		canDeleteDrafts.value = await canDeleteInvoice()
+		canDeleteDrafts.value = await canDeleteInvoice();
 	} catch (error) {
-		console.error("Error checking delete permission:", error)
-		canDeleteDrafts.value = false
+		console.error("Error checking delete permission:", error);
+		canDeleteDrafts.value = false;
 	}
 }
 
@@ -241,20 +284,24 @@ const props = defineProps({
 	modelValue: Boolean,
 	currency: {
 		type: String,
-		default: "USD",
+		default: DEFAULT_CURRENCY,
 	},
-})
+	allowPrintDraftInvoices: {
+		type: Boolean,
+		default: false,
+	},
+});
 
-const emit = defineEmits(["update:modelValue", "load-draft", "drafts-updated"])
+const emit = defineEmits(["update:modelValue", "load-draft", "drafts-updated"]);
 
-const show = ref(props.modelValue)
+const show = ref(props.modelValue);
 // The store's list, so cached and server-side holds both show here and the list
 // re-renders whenever either backend changes.
-const drafts = computed(() => draftsStore.drafts)
-const draftListFilter = ref("")
-const showDeleteDialog = ref(false)
-const showClearAllDialog = ref(false)
-const draftToDelete = ref(null)
+const drafts = computed(() => draftsStore.drafts);
+const draftListFilter = ref("");
+const showDeleteDialog = ref(false);
+const showClearAllDialog = ref(false);
+const draftToDelete = ref(null);
 
 // Customer is stored either as a doc-like object or a plain name string.
 function draftCustomerName(draft) {
@@ -281,34 +328,47 @@ const filteredDrafts = computed(() => {
 watch(
 	() => props.modelValue,
 	(val) => {
-		show.value = val
+		show.value = val;
 		if (val) {
-			draftListFilter.value = ""
-			loadDrafts()
-			checkDeletePermission()
+			draftListFilter.value = "";
+			loadDrafts();
+			checkDeletePermission();
 		}
-	},
-)
+	}
+);
 
 watch(show, (val) => {
-	emit("update:modelValue", val)
-})
+	emit("update:modelValue", val);
+});
 
 onMounted(() => {
-	loadDrafts()
-	checkDeletePermission()
-})
+	loadDrafts();
+	checkDeletePermission();
+});
 
 async function loadDrafts() {
 	try {
-		await draftsStore.loadDrafts()
+		await draftsStore.loadDrafts();
 	} catch (error) {
-		console.error("Error loading drafts:", error)
-		showError(__("Failed to load draft invoices"))
+		console.error("Error loading drafts:", error);
+		showError(__("Failed to load draft invoices"));
 	}
 }
 
+// The held invoice loaded in the cart can't be loaded a second time
+function isOpen(draft) {
+	return draft.draft_id === cartStore.currentDraftId;
+}
+
+function draftCustomer(draft) {
+	return draftCustomerName(draft) || __("Walk-in");
+}
+
 async function handlePrintDraft(draft) {
+	if (!props.allowPrintDraftInvoices) {
+		return;
+	}
+
 	try {
 		// Server drafts are listed as summaries - fetch the full cart so the
 		// receipt prints real rates, discounts and UOMs.
@@ -336,21 +396,22 @@ async function handlePrintDraft(draft) {
 			status: "Draft",
 			is_draft: true,
 			docstatus: 0,
-		}
-		const printResult = await printDraftReceipt(invoiceData)
+		};
+		const printResult = await printDraftReceipt(invoiceData);
 		if (printResult !== false) {
-			const markResult = await markDraftPrinted(draft)
-			if (markResult && markResult.success) {
-				draft.is_draft_printed = "Yes"
-				draft.draft_print_count = markResult.draft_print_count || (draft.draft_print_count || 0) + 1
-				emit("drafts-updated")
+			const markResult = await markDraftPrinted(draft);
+			if (markResult?.success) {
+				draft.is_draft_printed = "Yes";
+				draft.draft_print_count =
+					markResult.draft_print_count || (draft.draft_print_count || 0) + 1;
+				emit("drafts-updated");
 			} else {
-				showWarning(__("Draft printed, but failed to update printed status on server."))
+				showWarning(__("Draft printed, but failed to update printed status on server."));
 			}
 		}
 	} catch (error) {
-		console.error("Error printing draft:", error)
-		showError(__("Failed to print draft"))
+		console.error("Error printing draft:", error);
+		showError(__("Failed to print draft"));
 	}
 }
 
@@ -371,35 +432,38 @@ function handleSelectDraft(draft) {
 
 function handleDeleteDraft(draftId) {
 	if (!canDeleteDrafts.value) {
-		showError(__("You don't have permission to delete draft invoices"))
-		return
+		showError(__("You don't have permission to delete draft invoices"));
+		return;
 	}
-	const draft = drafts.value.find((d) => d.draft_id === draftId)
+	const draft = drafts.value.find((d) => d.draft_id === draftId);
 	if (draft?.is_locked && !draft?.is_locked_by_me) {
-		const holderName = draft.locked_by || __("another user")
+		const holderName = draft.locked_by || __("another user");
 		showLocked(
 			__(
 				"This draft is currently being edited by {0}. Please try again later.",
 				[holderName],
 			),
 			__("Draft Locked"),
-		)
-		return
+		);
+		return;
 	}
-	draftToDelete.value = draftId
-	showDeleteDialog.value = true
+	draftToDelete.value = draftId;
+	showDeleteDialog.value = true;
 }
 
 async function confirmDeleteDraft() {
 	if (!canDeleteDrafts.value) {
-		showError(__("You don't have permission to delete draft invoices"))
-		showDeleteDialog.value = false
-		draftToDelete.value = null
-		return
+		showError(__("You don't have permission to delete draft invoices"));
+		showDeleteDialog.value = false;
+		draftToDelete.value = null;
+		return;
 	}
 	// The store owns the toast and the list refresh, and routes the delete to
-	// whichever backend this draft lives in.
-	await draftsStore.deleteDraft(draftToDelete.value)
+	// whichever backend this draft lives in. The draft loaded in the cart keeps
+	// its serials in the cart; any other discarded draft returns them.
+	await draftsStore.deleteDraft(draftToDelete.value, {
+		returnSerials: draftToDelete.value !== cartStore.currentDraftId,
+	})
 	showDeleteDialog.value = false
 	draftToDelete.value = null
 
@@ -409,11 +473,13 @@ async function confirmDeleteDraft() {
 
 async function confirmClearAll() {
 	if (!canDeleteDrafts.value) {
-		showError(__("You don't have permission to delete draft invoices"))
-		showClearAllDialog.value = false
-		return
+		showError(__("You don't have permission to delete draft invoices"));
+		showClearAllDialog.value = false;
+		return;
 	}
+	const discarded = drafts.value.filter((d) => d.draft_id !== cartStore.currentDraftId)
 	await draftsStore.deleteAllDrafts()
+	for (const d of discarded) draftsStore.returnDraftSerials(d)
 	showClearAllDialog.value = false
 
 	// Notify parent to update count
@@ -421,26 +487,30 @@ async function confirmClearAll() {
 }
 
 function formatDateTime(dateStr) {
-	const date = new Date(dateStr)
-	return date.toLocaleString("en-US", {
+	const date = new Date(dateStr);
+	return date.toLocaleString(DEFAULT_LOCALE, {
 		month: "short",
 		day: "numeric",
 		hour: "2-digit",
 		minute: "2-digit",
-	})
+	});
 }
 
 function formatCurrency(amount) {
-	return formatCurrencyUtil(Number.parseFloat(amount || 0), props.currency)
+	return formatCurrencyUtil(Number.parseFloat(amount || 0), props.currency);
 }
 
 function calculateTotal(items) {
-	if (!items || items.length === 0) return 0
-	return items.reduce((sum, item) => {
-		const qty = item.quantity || item.qty || 1
-		const rate = item.rate || 0
-		return sum + qty * rate
-	}, 0)
+	if (!items || items.length === 0) return 0;
+	return roundCurrency(
+		items.reduce((sum, item) => {
+			// A held line's amount is its net total after offers and coupons; older drafts lack it
+			if (typeof item.amount === "number") return sum + roundCurrency(item.amount);
+			const qty = item.quantity || item.qty || 1;
+			const rate = item.rate || 0;
+			return sum + roundCurrency(qty * roundCurrency(rate));
+		}, 0)
+	);
 }
 
 /** Server drafts carry the invoice total; cached drafts are summed line by line. */

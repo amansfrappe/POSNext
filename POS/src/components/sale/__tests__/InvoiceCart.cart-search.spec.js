@@ -1,4 +1,8 @@
-import { describe, expect, it, vi, beforeAll } from "vitest"
+import { vi } from "vitest"
+vi.hoisted(() => {
+	globalThis.__ = (s) => s
+})
+import { describe, expect, it, beforeAll } from "vitest"
 import { mount } from "@vue/test-utils"
 import { createTestingPinia } from "@pinia/testing"
 
@@ -23,8 +27,14 @@ vi.mock("frappe-ui", () => ({
 	}),
 }))
 vi.mock("@/utils/offline", () => ({ isOffline: () => false }))
-vi.mock("@/utils/offline/workerClient", () => ({ offlineWorker: { getCustomers: vi.fn() } }))
-vi.mock("@/utils/currency", () => ({ formatCurrency: (v) => `₹ ${Number(v).toFixed(2)}` }))
+vi.mock("@/utils/offline/workerClient", () => ({
+	// Any worker method resolves to nothing
+	offlineWorker: new Proxy({}, { get: (t, k) => (t[k] ??= vi.fn(async () => [])) }),
+}))
+vi.mock("@/utils/currency", async (importOriginal) => ({
+	...(await importOriginal()),
+	formatCurrency: (v) => `₹ ${Number(v).toFixed(2)}`,
+}))
 vi.mock("@/composables/useToast", () => ({
 	useToast: () => ({
 		showError,
@@ -106,7 +116,7 @@ describe("InvoiceCart — item code + search in cart", () => {
 
 	it("blocks holding the order when no customer is selected", async () => {
 		const wrapper = mountCart()
-		const holdButton = wrapper.find('button[aria-label="Hold order as draft"]')
+		const holdButton = wrapper.find('button[aria-label="Hold"]')
 
 		await holdButton.trigger("click")
 

@@ -1,6 +1,11 @@
 import { describe, expect, it, vi, beforeEach } from "vitest"
 
 const mockCall = vi.fn()
+
+vi.mock("frappe-ui", () => ({
+	call: (...args) => mockCall(...args),
+	createResource: () => ({ submit: vi.fn(), fetch: vi.fn(), reload: vi.fn() }),
+}));
 vi.mock("@/utils/apiWrapper", () => ({
 	call: (...args) => mockCall(...args),
 }))

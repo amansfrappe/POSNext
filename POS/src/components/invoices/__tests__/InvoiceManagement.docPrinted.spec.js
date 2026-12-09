@@ -15,6 +15,10 @@ vi.hoisted(() => {
 })
 
 vi.mock("@/utils/offline", () => ({ isOffline: () => false }))
+vi.mock("@/utils/offline/offlineState", () => ({
+	isOffline: () => false,
+	offlineState: { isOffline: false, subscribe: () => () => {} },
+}))
 vi.mock("@/utils/offline/workerClient", () => ({
 	offlineWorker: { getCustomers: vi.fn(), getItems: vi.fn() },
 }))
@@ -176,6 +180,9 @@ describe("InvoiceManagement - Is Doc Printed Status", () => {
 		]
 
 		const wrapper = mountInvoiceManagement()
+		// The unpaid tab is the default: switch away and back so it loads
+		wrapper.vm.activeTab = "history"
+		await flushPromises()
 		wrapper.vm.activeTab = "partial"
 		await flushPromises()
 

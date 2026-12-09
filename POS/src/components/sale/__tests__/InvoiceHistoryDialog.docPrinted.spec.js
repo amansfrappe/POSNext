@@ -31,7 +31,8 @@ vi.mock("frappe-ui", () => ({
 	},
 	call: vi.fn(),
 	createResource: (config) => {
-		resourceConfig = config
+		// The nested return dialog creates resources too
+		if (config.url === "pos_next.api.invoices.get_invoices") resourceConfig = config
 		return {
 			loading: false,
 			data: mockResourceData,

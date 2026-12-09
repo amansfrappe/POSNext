@@ -12,6 +12,7 @@ beforeAll(() => {
 })
 
 vi.mock("frappe-ui", () => ({
+	FeatherIcon: { template: "<i />" },
 	Button: {
 		props: ["variant", "theme"],
 		template: '<button :data-theme="theme"><slot /></button>',
@@ -39,7 +40,8 @@ vi.mock("@/utils/offline/workerClient", () => ({
 	offlineWorker: { getCustomers: vi.fn() },
 }))
 
-vi.mock("@/utils/currency", () => ({
+vi.mock("@/utils/currency", async (importOriginal) => ({
+	...(await importOriginal()),
 	formatCurrency: (v) => `$${Number(v).toFixed(2)}`,
 }))
 
@@ -110,7 +112,7 @@ describe("DraftInvoicesDialog delete permission", () => {
 		// Delete buttons for each draft
 		const deleteDraftButtons = wrapper
 			.findAll("button")
-			.filter((b) => b.attributes("title") === "Delete draft")
+			.filter((b) => b.attributes("title") === "Delete held invoice")
 		expect(deleteDraftButtons.length).toBe(SAMPLE_DRAFTS.length)
 
 		// Clear All button
@@ -140,7 +142,7 @@ describe("DraftInvoicesDialog delete permission", () => {
 		// Delete buttons should be hidden
 		const deleteDraftButtons = wrapper
 			.findAll("button")
-			.filter((b) => b.attributes("title") === "Delete draft")
+			.filter((b) => b.attributes("title") === "Delete held invoice")
 		expect(deleteDraftButtons.length).toBe(0)
 
 		// Clear All button should be hidden

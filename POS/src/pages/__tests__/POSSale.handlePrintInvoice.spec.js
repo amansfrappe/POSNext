@@ -34,6 +34,8 @@ const mockMarkDraftPrinted = vi.fn()
 vi.mock("@/utils/printInvoice", () => ({
 	printInvoiceWithProfileFormat: (...args) => mockPrintWithProfile(...args),
 	printInvoiceByName: (...args) => mockPrintByName(...args),
+	hydrateLocalOnlyInvoice: async (invoice) => invoice,
+	isLocalOnlyInvoiceName: () => false,
 	markInvoicePrinted: (...args) => mockMarkPrinted(...args),
 	markDraftPrinted: (...args) => mockMarkDraftPrinted(...args),
 }))
@@ -44,7 +46,7 @@ vi.mock("@/utils/offline", () => ({
 }))
 
 vi.mock("@/utils/offline/workerClient", () => ({
-	offlineWorker: {
+	offlineWorker: { setShowVariantsAsItems: vi.fn(async () => ({})),
 		getCustomers: vi.fn(),
 		getItems: vi.fn(),
 		updateStockQuantities: vi.fn(),
@@ -103,6 +105,7 @@ vi.mock("@/utils/apiWrapper", () => ({
 }))
 
 vi.mock("frappe-ui", () => ({
+	call: vi.fn(async () => ({})),
 	Button: { template: "<button><slot /></button>" },
 	Dialog: {
 		props: ["modelValue"],
@@ -260,7 +263,7 @@ describe("POSSale - handlePrintInvoice", () => {
 
 		await wrapper.vm.handlePrintInvoice(draftInvoice, callback)
 
-		expect(mockPrintByName).toHaveBeenCalledWith("ACC-SINV-2026-00099")
+		expect(mockPrintByName).toHaveBeenCalledWith("ACC-SINV-2026-00099", null, null)
 		expect(mockMarkPrinted).not.toHaveBeenCalled()
 		expect(mockMarkDraftPrinted).toHaveBeenCalledWith(
 			expect.objectContaining({

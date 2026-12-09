@@ -24,6 +24,7 @@ import { usePOSCartStore } from "@/stores/posCart"
 import { usePOSOrderLossStore } from "@/stores/orderLoss"
 import { usePOSOffersStore } from "@/stores/posOffers"
 import { usePOSSettingsStore } from "@/stores/posSettings"
+import { useSerialNumberStore } from "@/stores/serialNumber"
 import { usePermissions } from "@/composables/usePermissions"
 import { defineStore } from "pinia"
 import { computed, ref } from "vue"
@@ -52,6 +53,7 @@ export const usePOSDraftsStore = defineStore("posDrafts", () => {
 	const orderLossStore = usePOSOrderLossStore()
 	const offersStore = usePOSOffersStore()
 	const { checkPermission } = usePermissions()
+	const serialStore = useSerialNumberStore()
 
 	// State
 	const draftsCount = ref(0)
@@ -247,7 +249,7 @@ export const usePOSDraftsStore = defineStore("posDrafts", () => {
 		try {
 			await loadDrafts()
 		} catch (error) {
-			console.error("Error getting drafts count:", error)
+			console.error("Error getting drafts count:", error);
 		}
 	}
 
@@ -304,7 +306,7 @@ export const usePOSDraftsStore = defineStore("posDrafts", () => {
 				)
 			}
 		} catch (error) {
-			console.error("Error loading drafts:", error)
+			console.error("Error loading drafts:", error);
 		}
 	}
 
@@ -326,10 +328,11 @@ export const usePOSDraftsStore = defineStore("posDrafts", () => {
 		posProfile,
 		appliedOffers = [],
 		draftId = null,
+		appliedCoupon = null
 	) {
 		if (invoiceItems.length === 0) {
-			showWarning(__("Cannot save an empty cart as draft"))
-			return null
+			showWarning(__("Cannot save an empty cart as draft"));
+			return null;
 		}
 
 		if (isSavingDraft.value) {
@@ -416,6 +419,8 @@ export const usePOSDraftsStore = defineStore("posDrafts", () => {
 					sync_retry_count: 0,
 					sync_failed: false,
 					sync_error: null,
+					// Scoped coupons live on the lines; the coupon must travel with them.
+					applied_coupon: appliedCoupon?.line_level ? appliedCoupon : null,
 				}
 
 				// Resuming a server draft into the cache creates a new cached entry:
@@ -426,11 +431,11 @@ export const usePOSDraftsStore = defineStore("posDrafts", () => {
 						: await saveDraft(draftData)
 			}
 
-			await loadDrafts() // Refresh drafts list and count
+			await loadDrafts(); // Refresh drafts list and count
 
-			showSuccess(__("Invoice saved as draft successfully"))
+			showSuccess(__("Invoice held"));
 
-			return savedDraft
+			return savedDraft;
 		} catch (error) {
 			console.error("Error saving draft:", error)
 
@@ -493,11 +498,12 @@ export const usePOSDraftsStore = defineStore("posDrafts", () => {
 				modified: source.modified || null,
 				additional_discount: source.additional_discount || 0,
 				coupon_code: source.coupon_code || null,
+				applied_coupon: source.applied_coupon || null,
 			}
 		} catch (error) {
-			console.error("Error loading draft:", error)
-			showError(__("Failed to load draft"))
-			throw error
+			console.error("Error loading draft:", error);
+			showError(__("Failed to load draft"));
+			throw error;
 		}
 	}
 
@@ -702,7 +708,20 @@ export const usePOSDraftsStore = defineStore("posDrafts", () => {
 		}
 	}
 
-	async function deleteDraftById(draftId) {
+	// Return a parked draft's serials to the offline cache
+	function returnDraftSerials(draft) {
+		for (const item of draft?.items || []) {
+			if (item.has_serial_no && item.serial_no) {
+				serialStore.returnSerials(item.item_code, item.serial_no)
+			}
+		}
+	}
+
+	/**
+	 * @param {{ returnSerials?: boolean }} [options]
+	 *   true when the user discards the draft; false (default) after the draft was sold
+	 */
+	async function deleteDraftById(draftId, { returnSerials = false } = {}) {
 		const hasPermission = await checkPermission("Sales Invoice", "delete")
 		if (!hasPermission) {
 			showError(__("You don't have permission to delete draft invoices"))
@@ -740,6 +759,7 @@ export const usePOSDraftsStore = defineStore("posDrafts", () => {
 					)
 				}
 			}
+			if (returnSerials) returnDraftSerials(draft)
 			await loadDrafts() // Refresh drafts list and count
 			showSuccess(__("Draft deleted successfully"))
 			return true
@@ -892,5 +912,6 @@ export const usePOSDraftsStore = defineStore("posDrafts", () => {
 		deleteAllDrafts,
 		discardDraftAfterSubmit,
 		discardDraftAfterOfflineSave,
+		returnDraftSerials,
 	}
 })

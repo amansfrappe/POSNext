@@ -43,7 +43,7 @@
      - Grand Total (emphasized)
 
   5. ACTION BUTTONS
-     - Checkout - Proceed to payment (with "Require Cart Item Review" on, unticked lines are removed after confirmation)
+     - Checkout - Proceed to payment
      - Hold - Save as draft order
 
   ============================================================================
@@ -63,16 +63,26 @@
 -->
 <template>
 	<div class="flex flex-col h-full bg-white">
-		<!-- Editing Draft Banner -->
+		<!-- Editing Draft Banner (au: draft edit lock) -->
 		<div
 			v-if="currentDraftId"
 			class="flex items-center justify-between px-3 py-2 bg-purple-50 border-b border-purple-200 text-xs shrink-0"
 		>
 			<div class="flex items-center gap-1.5 min-w-0 text-purple-900 font-medium truncate">
-				<svg class="w-4 h-4 text-purple-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+				<svg
+					class="w-4 h-4 text-purple-600 shrink-0"
+					fill="none"
+					stroke="currentColor"
+					viewBox="0 0 24 24"
+				>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+					/>
 				</svg>
-				<span class="truncate">{{ __('Editing Draft: {0}', [currentDraftId]) }}</span>
+				<span class="truncate">{{ __("Editing Draft: {0}", [currentDraftId]) }}</span>
 			</div>
 			<button
 				type="button"
@@ -81,64 +91,235 @@
 				:title="__('Close this draft and release edit lock')"
 			>
 				<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M6 18L18 6M6 6l12 12"
+					/>
 				</svg>
-				<span>{{ __('Close Draft') }}</span>
+				<span>{{ __("Close Draft") }}</span>
 			</button>
 		</div>
 
 		<!-- Header with Customer -->
-                <div class="px-2.5 py-2 border-b border-gray-200 bg-gray-50">
-                        <!-- Inline Customer Search/Selection -->
-                        <div ref="customerSearchContainer" class="relative">
-                                <div v-if="customer" class="flex items-center justify-between bg-white border border-gray-200 rounded-xl p-2.5 shadow-sm">
-                                        <div
-                                                class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer"
-                                                @click.stop="editCustomer"
-                                                :title="__('Click to change customer')"
-                                        >
-                                                <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center flex-shrink-0 shadow-sm">
-                                                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-							</svg>
-						</div>
-						<div class="min-w-0 flex-1">
-							<p class="text-xs font-semibold text-gray-900 truncate">
-								{{ customer.customer_name || customer.name }}
-							</p>
-							<p v-if="customer.address || customer.primary_address || customer.customer_address" class="text-[10px] text-gray-500 truncate flex items-center gap-1 mt-0.5">
-								<span class="flex-shrink-0">📍</span>
-								<span class="truncate">{{ customer.address || customer.primary_address || customer.customer_address }}</span>
-							</p>
-							<p class="text-[10px] text-gray-500 truncate flex items-center gap-1.5 mt-0.5">
-								<span v-if="customer.mobile_no">📱 {{ customer.mobile_no }}</span>
-								<span v-if="customer.custom_vehicle_no">🚗 {{ customer.custom_vehicle_no }}</span>
-							</p>
-						</div>
-					</div>
-					<div class="flex items-center gap-1">
-						<!-- Create New Customer Button -->
-						<button
-							type="button"
-							@click="$emit('create-customer', '')"
-							class="flex items-center justify-center w-8 h-8 bg-green-500 hover:bg-green-600 active:bg-green-700 rounded-lg text-white transition-colors shadow-sm hover:shadow touch-manipulation flex-shrink-0"
-							:title="__('Create new customer')"
+		<div class="px-2.5 py-2 border-b border-gray-200 bg-gray-50">
+			<!-- Inline Customer Search/Selection -->
+			<div ref="customerSearchContainer" class="relative">
+				<div v-if="customer && !changingCustomer">
+					<!-- Two Cards Layout: Customer Card + Document Type Card -->
+					<div class="flex items-stretch gap-2">
+						<!-- Customer Card -->
+						<div
+							class="flex-1 flex items-center gap-1.5 bg-white border border-gray-200 rounded-xl p-1.5 shadow-sm min-w-0"
 						>
-							<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-								<path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
-							</svg>
-						</button>
-						<!-- Remove Customer Button -->
-						<button
-							type="button"
-							@click="removeCustomer"
-							class="flex items-center justify-center w-8 h-8 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg flex-shrink-0 transition-colors touch-manipulation"
-							:title="__('Remove customer')"
+							<!-- Customer Avatar & Info: click to change the customer -->
+							<button
+								type="button"
+								@click="startChangingCustomer"
+								class="flex items-center gap-2 min-w-0 flex-1 px-1.5 py-1 rounded-lg text-start hover:bg-gray-50"
+								:title="__('Change customer')"
+							>
+								<div
+									class="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center flex-shrink-0"
+								>
+									<FeatherIcon
+										v-if="isPhoneName(customer.customer_name || customer.name)"
+										name="phone"
+										class="w-4 h-4 text-white"
+									/>
+									<svg
+										v-else
+										class="w-4 h-4 text-white"
+										fill="none"
+										stroke="currentColor"
+										viewBox="0 0 24 24"
+									>
+										<path
+											stroke-linecap="round"
+											stroke-linejoin="round"
+											stroke-width="2"
+											d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+										/>
+									</svg>
+								</div>
+								<div class="min-w-0 flex-1">
+									<div class="flex items-center gap-1 min-w-0">
+										<p
+											dir="auto"
+											class="text-xs font-bold text-gray-900 truncate leading-tight"
+										>
+											{{ customer.customer_name || customer.name }}
+										</p>
+										<!-- PN-130: Friends & Family customer badge -->
+										<span
+											v-if="fnfCustomerBadge"
+											:class="[
+												'inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold border flex-shrink-0',
+												fnfCustomerBadge.muted
+													? 'bg-gray-100 text-gray-500 border-gray-200'
+													: 'bg-pink-50 text-pink-700 border-pink-200',
+											]"
+											:title="fnfCustomerBadge.title"
+											data-testid="fnf-customer-badge"
+										>
+											{{ fnfCustomerBadge.text }}
+										</span>
+									</div>
+									<p
+										v-if="customerAddress(customer)"
+										dir="auto"
+										class="text-[10px] text-gray-500 truncate leading-tight"
+										:title="customerAddress(customer)"
+									>
+										📍 {{ customerAddress(customer) }}
+									</p>
+									<p
+										v-if="customer.mobile_no || customer.custom_vehicle_no"
+										dir="ltr"
+										class="text-[10px] text-gray-500 truncate leading-tight text-start flex items-center gap-1.5"
+									>
+										<span v-if="customer.mobile_no">{{ customer.mobile_no }}</span>
+										<span v-if="customer.custom_vehicle_no">🚗 {{ customer.custom_vehicle_no }}</span>
+									</p>
+									<p
+										v-if="customerLpInfo.wallet_enabled"
+										class="text-[10px] text-amber-600 font-medium truncate leading-tight"
+									>
+										{{ __("LP") }}:
+										{{ formatCurrency(customerLpInfo.balance_iqd) }}
+										<span v-if="customerLpInfo.balance_points">
+											({{ customerLpInfo.balance_points }} {{ __("pts") }})
+										</span>
+									</p>
+								</div>
+							</button>
+
+							<!-- Action Buttons -->
+							<div class="flex items-center gap-0.5 flex-shrink-0" @click.stop>
+								<button
+									type="button"
+									@click.stop="$emit('edit-customer', customer)"
+									class="w-10 h-10 flex items-center justify-center text-blue-500 hover:bg-blue-50 active:bg-blue-100 rounded-lg transition-colors touch-manipulation"
+									:title="__('Edit customer details')"
+								>
+									<svg
+										class="w-4 h-4"
+										fill="none"
+										stroke="currentColor"
+										viewBox="0 0 24 24"
+										stroke-width="2"
+									>
+										<path
+											stroke-linecap="round"
+											stroke-linejoin="round"
+											d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+										/>
+									</svg>
+								</button>
+								<button
+									type="button"
+									@click.stop="$emit('create-customer', '')"
+									class="w-10 h-10 flex items-center justify-center text-green-600 hover:bg-green-50 active:bg-green-100 rounded-lg transition-colors touch-manipulation"
+									:title="__('Create new customer')"
+								>
+									<svg
+										class="w-4 h-4"
+										fill="none"
+										stroke="currentColor"
+										viewBox="0 0 24 24"
+										stroke-width="2.5"
+									>
+										<path
+											stroke-linecap="round"
+											stroke-linejoin="round"
+											d="M12 4v16m8-8H4"
+										/>
+									</svg>
+								</button>
+								<button
+									type="button"
+									@click.stop="removeCustomer"
+									class="w-10 h-10 flex items-center justify-center text-red-500 hover:bg-red-50 active:bg-red-100 rounded-lg transition-colors touch-manipulation"
+									:title="__('Remove customer')"
+								>
+									<svg
+										class="w-4 h-4"
+										fill="none"
+										stroke="currentColor"
+										viewBox="0 0 24 24"
+										stroke-width="2.5"
+									>
+										<path
+											stroke-linecap="round"
+											stroke-linejoin="round"
+											d="M6 18L18 6M6 6l12 12"
+										/>
+									</svg>
+								</button>
+							</div>
+						</div>
+
+						<!-- Document Type Card -->
+						<div
+							v-if="settingsStore.allowSalesOrder"
+							class="flex items-center bg-white border border-gray-200 rounded-xl p-1.5 shadow-sm flex-shrink-0"
 						>
-							<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-								<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-							</svg>
-						</button>
+							<div class="flex items-center bg-gray-100 rounded-lg p-0.5">
+								<button
+									type="button"
+									@click="selectDocType('Sales Invoice')"
+									class="px-2.5 py-1.5 text-[11px] font-semibold rounded-md transition-all duration-200 flex items-center gap-1"
+									:class="
+										cartStore.targetDoctype === 'Sales Invoice'
+											? 'bg-white text-blue-600 shadow-sm'
+											: 'text-gray-500 hover:text-gray-700'
+									"
+									:title="__('Sales Invoice')"
+								>
+									<svg
+										class="w-3.5 h-3.5"
+										fill="none"
+										stroke="currentColor"
+										viewBox="0 0 24 24"
+									>
+										<path
+											stroke-linecap="round"
+											stroke-linejoin="round"
+											stroke-width="2"
+											d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+										/>
+									</svg>
+									<span>{{ __("Invoice") }}</span>
+								</button>
+								<button
+									type="button"
+									@click="selectDocType('Sales Order')"
+									class="px-2.5 py-1.5 text-[11px] font-semibold rounded-md transition-all duration-200 flex items-center gap-1"
+									:class="
+										cartStore.targetDoctype === 'Sales Order'
+											? 'bg-white text-orange-600 shadow-sm'
+											: 'text-gray-500 hover:text-gray-700'
+									"
+									:title="__('Sales Order')"
+								>
+									<svg
+										class="w-3.5 h-3.5"
+										fill="none"
+										stroke="currentColor"
+										viewBox="0 0 24 24"
+									>
+										<path
+											stroke-linecap="round"
+											stroke-linejoin="round"
+											stroke-width="2"
+											d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"
+										/>
+									</svg>
+									<span>{{ __("Order") }}</span>
+								</button>
+							</div>
+						</div>
 					</div>
 				</div>
 				<div v-else>
@@ -146,24 +327,44 @@
 						<!-- Search Input -->
 						<div class="relative flex-1">
 							<!-- Search Icon Prefix -->
-							<div class="absolute inset-y-0 start-0 ps-3 flex items-center pointer-events-none">
-								<svg v-if="customersLoaded" class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+							<div
+								class="absolute inset-y-0 start-0 ps-3 flex items-center pointer-events-none"
+							>
+								<svg
+									v-if="customersLoaded"
+									class="w-4 h-4 text-gray-400"
+									fill="none"
+									stroke="currentColor"
+									viewBox="0 0 24 24"
+								>
+									<path
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										stroke-width="2"
+										d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+									/>
 								</svg>
-								<div v-else class="animate-spin rounded-full h-3.5 w-3.5 border-b-2 border-blue-500"></div>
+								<div
+									v-else
+									class="animate-spin rounded-full h-3.5 w-3.5 border-b-2 border-blue-500"
+								></div>
 							</div>
 
 							<!-- Native Input for Instant Search -->
 							<input
+								ref="customerSearchInputRef"
 								id="cart-customer-search"
 								name="cart-customer-search"
 								:value="customerSearch"
 								@input="handleSearchInput"
+								@focus="handleSearchFocus"
+								@blur="handleSearchBlur"
 								type="text"
 								:placeholder="__('Search or add customer...')"
 								class="w-full h-10 ps-9 pe-3 text-xs border border-gray-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent shadow-sm transition-shadow"
 								:disabled="!customersLoaded"
 								@keydown="handleKeydown"
+								autocomplete="off"
 								:aria-label="__('Search customer in cart')"
 							/>
 						</div>
@@ -176,203 +377,549 @@
 							:title="__('Create new customer')"
 							:aria-label="__('Create new customer')"
 						>
-							<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-								<path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+							<svg
+								class="w-5 h-5"
+								fill="none"
+								stroke="currentColor"
+								viewBox="0 0 24 24"
+								stroke-width="2"
+							>
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"
+								/>
 							</svg>
+						</button>
+
+						<!-- Document Type Toggle (Sales Invoice / Sales Order) -->
+						<div
+							v-if="settingsStore.allowSalesOrder"
+							class="flex items-center bg-gray-100 rounded-xl p-0.5 h-10"
+						>
+							<button
+								type="button"
+								@click="selectDocType('Sales Invoice')"
+								class="h-full px-2.5 text-xs font-semibold rounded-lg transition-all duration-200 flex items-center gap-1.5"
+								:class="
+									cartStore.targetDoctype === 'Sales Invoice'
+										? 'bg-white text-blue-600 shadow-sm'
+										: 'text-gray-500 hover:text-gray-700'
+								"
+								:title="__('Sales Invoice')"
+							>
+								<svg
+									class="w-4 h-4"
+									fill="none"
+									stroke="currentColor"
+									viewBox="0 0 24 24"
+								>
+									<path
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										stroke-width="2"
+										d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+									/>
+								</svg>
+								<span class="hidden sm:inline">{{ __("Invoice") }}</span>
+							</button>
+							<button
+								type="button"
+								@click="selectDocType('Sales Order')"
+								class="h-full px-2.5 text-xs font-semibold rounded-lg transition-all duration-200 flex items-center gap-1.5"
+								:class="
+									cartStore.targetDoctype === 'Sales Order'
+										? 'bg-white text-orange-600 shadow-sm'
+										: 'text-gray-500 hover:text-gray-700'
+								"
+								:title="__('Sales Order')"
+							>
+								<svg
+									class="w-4 h-4"
+									fill="none"
+									stroke="currentColor"
+									viewBox="0 0 24 24"
+								>
+									<path
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										stroke-width="2"
+										d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"
+									/>
+								</svg>
+								<span class="hidden sm:inline">{{ __("Order") }}</span>
+							</button>
+						</div>
+					</div>
+				</div>
+
+				<!-- Customer Dropdown -->
+				<div
+					v-if="customerSearchFocused || customerSearch.trim().length >= 2"
+					class="absolute z-50 mt-0.5 w-full bg-white border border-gray-200 rounded-md shadow-lg max-h-48 overflow-hidden will-change-transform"
+				>
+					<!-- Frequent Customers Header (when showing suggestions) -->
+					<div
+						v-if="
+							customerSearchFocused &&
+							customerSearch.trim().length < 2 &&
+							customerResults.length > 0
+						"
+						class="px-2 py-1 bg-gray-50 border-b border-gray-200"
+					>
+						<span
+							class="text-[10px] font-medium text-gray-500 uppercase tracking-wide"
+						>
+							{{ __("Frequent Customers") }}
+						</span>
+					</div>
+
+					<!-- Customer Results -->
+					<div
+						v-if="customerResults.length > 0"
+						class="max-h-48 overflow-y-auto overscroll-contain"
+					>
+						<button
+							type="button"
+							v-for="(cust, index) in customerResults"
+							:key="cust.name"
+							@mousedown.prevent="selectCustomer(cust)"
+							:class="[
+								'w-full text-start px-2 py-1.5 flex items-center gap-1.5 border-b border-gray-100 last:border-0 touch-manipulation select-none cursor-pointer active:bg-blue-200',
+								index === selectedIndex
+									? 'bg-blue-100'
+									: 'hover:bg-blue-50 active:bg-blue-100',
+							]"
+						>
+							<div
+								class="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 pointer-events-none"
+							>
+								<FeatherIcon
+									v-if="isPhoneName(cust.customer_name)"
+									name="phone"
+									class="w-3 h-3 text-blue-600"
+								/>
+								<span v-else class="text-[10px] font-bold text-blue-600">{{
+									getInitials(cust.customer_name)
+								}}</span>
+							</div>
+							<div class="flex-1 min-w-0 pointer-events-none">
+								<p
+									dir="auto"
+									class="text-[11px] font-semibold text-gray-900 truncate"
+								>
+									{{ cust.customer_name }}
+								</p>
+								<p
+									v-if="customerAddress(cust)"
+									dir="auto"
+									class="text-[9.5px] text-gray-500 truncate"
+								>
+									📍 {{ customerAddress(cust) }}
+								</p>
+								<p
+									v-if="cust.mobile_no || cust.custom_vehicle_no"
+									dir="ltr"
+									class="text-[9px] text-gray-600 text-start flex items-center gap-1.5"
+								>
+									<span v-if="cust.mobile_no">{{ cust.mobile_no }}</span>
+									<span v-if="cust.custom_vehicle_no">{{ cust.custom_vehicle_no }}</span>
+								</p>
+							</div>
 						</button>
 					</div>
 
-					<!-- Customer Dropdown -->
-					<div
-						v-if="customerSearch.trim().length >= 2"
-						class="absolute z-50 mt-0.5 w-full bg-white border border-gray-200 rounded-md shadow-lg max-h-48 overflow-hidden"
-					>
-						<!-- Customer Results -->
-						<div v-if="customerResults.length > 0" class="max-h-48 overflow-y-auto">
-							<button
-								type="button"
-								v-for="(cust, index) in customerResults"
-								:key="cust.name"
-								@click="selectCustomer(cust)"
-								:class="[
-									'w-full text-start px-2 py-1.5 flex items-center gap-1.5 border-b border-gray-100 last:border-0 transition-colors duration-75',
-									index === selectedIndex ? 'bg-blue-100' : 'hover:bg-blue-50'
-								]"
-							>
-								<div class="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
-									<span class="text-[10px] font-bold text-blue-600">{{ getInitials(cust.customer_name) }}</span>
-								</div>
-								<div class="flex-1 min-w-0">
-									<p class="text-[11px] font-semibold text-gray-900 truncate">{{ cust.customer_name }}</p>
-									<p v-if="cust.address || cust.primary_address || cust.customer_address" class="text-[9.5px] text-gray-500 truncate flex items-center gap-1">
-										<span class="flex-shrink-0">📍</span>
-										<span class="truncate">{{ cust.address || cust.primary_address || cust.customer_address }}</span>
-									</p>
-									<div class="flex items-center gap-1.5">
-										<span v-if="cust.mobile_no" class="text-[9px] text-gray-600">{{ cust.mobile_no }}</span>
-										<span v-if="cust.custom_vehicle_no" class="text-[9px] text-gray-600">{{ cust.custom_vehicle_no }}</span>
-									</div>
-								</div>
-							</button>
-						</div>
-
-						<!-- No Results + Create New Option -->
-						<div v-else-if="customerSearch.trim().length >= 2">
-							<div class="px-2 py-1.5 text-center text-[11px] font-medium text-gray-700 border-b border-gray-100">
-								{{ __('No results for "{0}"', [customerSearch]) }}
-							</div>
-						</div>
-
-						<!-- Create New Customer Option -->
-						<button
-							type="button"
-							v-if="customerSearch.trim().length >= 2"
-							@click="createNewCustomer"
-							class="w-full text-start px-2 py-1.5 hover:bg-green-50 flex items-center gap-1.5 transition-colors border-t border-gray-200"
+					<!-- No Results + Create New Option -->
+					<div v-else-if="customerSearch.trim().length >= 2">
+						<div
+							class="px-2 py-1.5 text-center text-[11px] font-medium text-gray-700 border-b border-gray-100"
 						>
-							<div class="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
-								<svg class="w-3 h-3 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-								</svg>
-							</div>
-							<div class="flex-1">
-								<p class="text-[11px] font-medium text-green-700">{{  __('Create New Customer') }}</p>
-								<p class="text-[9px] text-green-600">"{{ customerSearch }}"</p>
-							</div>
+							{{ __('No results for "{0}"', [customerSearch]) }}
+						</div>
+					</div>
+
+					<!-- Create New Customer Option -->
+					<button
+						type="button"
+						v-if="customerSearch.trim().length >= 2"
+						@mousedown.prevent="createNewCustomer"
+						class="w-full text-start px-2 py-1.5 hover:bg-green-50 active:bg-green-100 flex items-center gap-1.5 border-t border-gray-200 touch-manipulation select-none cursor-pointer"
+					>
+						<div
+							class="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0 pointer-events-none"
+						>
+							<svg
+								class="w-3 h-3 text-green-600"
+								fill="none"
+								stroke="currentColor"
+								viewBox="0 0 24 24"
+							>
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									stroke-width="2"
+									d="M12 4v16m8-8H4"
+								/>
+							</svg>
+						</div>
+						<div class="flex-1 pointer-events-none">
+							<p class="text-[11px] font-medium text-green-700">
+								{{ __("Create New Customer") }}
+							</p>
+							<p class="text-[9px] text-green-600">"{{ customerSearch }}"</p>
+						</div>
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- Action Buttons Section -->
+		<div v-if="items.length > 0" class="px-2 py-2 border-b border-gray-200 bg-white">
+			<div class="flex items-center justify-between gap-2 mb-1.5">
+				<h2 class="text-xs font-bold text-gray-900 flex-shrink-0">{{ __("Cart Items") }}</h2>
+
+				<!-- Search within cart: instant in-memory filter by item code / name -->
+				<div class="relative flex-1 min-w-0 max-w-xs">
+					<svg
+						class="absolute start-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none"
+						fill="none"
+						stroke="currentColor"
+						viewBox="0 0 24 24"
+						stroke-width="2"
+					>
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"
+						/>
+					</svg>
+					<input
+						v-model="cartSearch"
+						type="text"
+						:placeholder="__('Search in cart by item code or name')"
+						:aria-label="__('Search items in cart')"
+						class="w-full ps-7 pe-7 py-1 text-[11px] border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-400 focus:border-blue-400 bg-white"
+					/>
+					<button
+						v-if="cartSearch"
+						type="button"
+						@click="cartSearch = ''"
+						class="absolute end-1.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-0.5 touch-manipulation"
+						:aria-label="__('Clear cart search')"
+						:title="__('Clear search')"
+					>
+						<FeatherIcon name="x" class="w-3.5 h-3.5" />
+					</button>
+				</div>
+				<div class="flex items-center gap-1">
+					<!-- Clear Cart Button -->
+					<button
+						@click="$emit('clear-cart')"
+						class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors touch-manipulation"
+						type="button"
+						:title="__('Clear all items')"
+					>
+						<svg
+							class="w-4 h-4"
+							fill="none"
+							stroke="currentColor"
+							viewBox="0 0 24 24"
+							stroke-width="2"
+						>
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V5a2 2 0 00-2-2h-2a2 2 0 00-2 2v2M4 7h16"
+							/>
+						</svg>
+						<span>{{ __("Clear") }}</span>
+					</button>
+					<!-- Sort Dropdown -->
+					<div class="relative" ref="cartSortContainer">
+						<button
+							@click="toggleCartSortDropdown"
+							:class="[
+								'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors touch-manipulation',
+								cartSortBy
+									? 'text-blue-600 hover:bg-blue-50'
+									: 'text-gray-600 hover:bg-gray-50',
+							]"
+							:title="
+								cartSortBy
+									? cartSortOrder === 'asc'
+										? __('Sorted by {0} A-Z', [getCartSortLabel()])
+										: __('Sorted by {0} Z-A', [getCartSortLabel()])
+									: __('Sort cart items')
+							"
+							:aria-label="__('Sort cart items')"
+							type="button"
+						>
+							<svg
+								class="w-4 h-4"
+								fill="none"
+								stroke="currentColor"
+								viewBox="0 0 24 24"
+								stroke-width="2"
+							>
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"
+								/>
+							</svg>
+							<span>{{ __("Sort") }}</span>
 						</button>
-                                        </div>
-                                </div>
-                        </div>
-                </div>
 
-                <!-- Action Buttons Section -->
-                <div v-if="items.length > 0" class="px-2 py-2 border-b border-gray-200 bg-white">
-                        <div class="flex items-center justify-between gap-2 mb-1.5">
-                                <h2 class="text-xs font-bold text-gray-900 flex-shrink-0">{{ __('Cart Items') }}</h2>
+						<!-- Sort Dropdown Menu -->
+						<div
+							v-if="showCartSortDropdown"
+							@click.stop
+							class="absolute end-0 mt-1 w-52 bg-white rounded-lg shadow-xl border border-gray-200 z-[9999]"
+						>
+							<div class="py-2">
+								<div
+									class="px-3 py-2 text-xs font-semibold text-gray-500 uppercase border-b border-gray-100"
+								>
+									{{ __("Sort Cart") }}
+								</div>
+								<div class="py-1">
+									<!-- No Sorting (clear) -->
+									<button
+										@click="handleCartSortToggle(null)"
+										:class="[
+											'w-full px-3 py-2 text-sm transition-colors flex items-center justify-between group',
+											!cartSortBy
+												? 'bg-blue-50 text-blue-700'
+												: 'text-gray-700 hover:bg-gray-50',
+										]"
+										type="button"
+									>
+										<span class="flex items-center gap-2.5">
+											<svg
+												class="w-4 h-4 text-gray-400 group-hover:text-gray-600"
+												fill="none"
+												stroke="currentColor"
+												viewBox="0 0 24 24"
+											>
+												<path
+													stroke-linecap="round"
+													stroke-linejoin="round"
+													stroke-width="2"
+													d="M6 18L18 6M6 6l12 12"
+												/>
+											</svg>
+											<span>{{ __("No Sorting") }}</span>
+										</span>
+									</button>
 
-                                <!-- Search within cart: instant in-memory filter by item code / name -->
-                                <div class="relative flex-1 min-w-0 max-w-xs">
-                                        <svg class="absolute start-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
-                                        </svg>
-                                        <input
-                                                v-model="cartSearch"
-                                                type="text"
-                                                :placeholder="__('Search in cart by item code or name')"
-                                                :aria-label="__('Search items in cart')"
-                                                class="w-full ps-7 pe-7 py-1 text-[11px] border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-400 focus:border-blue-400 bg-white"
-                                        />
-                                        <button
-                                                v-if="cartSearch"
-                                                type="button"
-                                                @click="cartSearch = ''"
-                                                class="absolute end-1.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-0.5 touch-manipulation"
-                                                :aria-label="__('Clear cart search')"
-                                                :title="__('Clear search')"
-                                        >
-                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                                                </svg>
-                                        </button>
-                                </div>
+									<div class="h-px bg-gray-100 my-1"></div>
 
-                                <button
-                                        @click="$emit('clear-cart')"
-                                        class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors touch-manipulation"
-                                        type="button"
-                                        :title="__('Clear all items')"
-                                >
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V5a2 2 0 00-2-2h-2a2 2 0 00-2 2v2M4 7h16"/>
-                                        </svg>
-                                        <span>{{ __('Clear') }}</span>
-                                </button>
-                        </div>
+									<!-- Sort Options Loop -->
+									<button
+										v-for="option in CART_SORT_OPTIONS"
+										:key="option.field"
+										@click="handleCartSortToggle(option.field)"
+										:class="[
+											'w-full px-3 py-2 text-sm transition-colors flex items-center justify-between group',
+											cartSortBy === option.field
+												? 'bg-blue-50 text-blue-700'
+												: 'text-gray-700 hover:bg-gray-50',
+										]"
+										type="button"
+									>
+										<span class="flex items-center gap-2.5">
+											<svg
+												class="w-4 h-4 text-gray-400 group-hover:text-gray-600"
+												fill="none"
+												stroke="currentColor"
+												viewBox="0 0 24 24"
+											>
+												<path
+													stroke-linecap="round"
+													stroke-linejoin="round"
+													stroke-width="2"
+													:d="option.icon"
+												/>
+											</svg>
+											<span>{{ option.label }}</span>
+										</span>
+										<!-- Sort direction icon -->
+										<svg
+											class="w-5 h-5"
+											:class="
+												cartSortBy === option.field
+													? 'text-blue-600'
+													: 'text-gray-300'
+											"
+											fill="none"
+											stroke="currentColor"
+											viewBox="0 0 24 24"
+										>
+											<path
+												stroke-linecap="round"
+												stroke-linejoin="round"
+												stroke-width="2"
+												:d="
+													CART_SORT_ICONS[
+														getCartSortIconState(option.field)
+													]
+												"
+											/>
+										</svg>
+									</button>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
 
-                        <!-- Offers & Coupon Buttons -->
-                        <div class="flex gap-2">
-                                <!-- View All Offers Button -->
-                                <button
-                                        type="button"
-                                        @click="$emit('show-offers')"
-                                        class="relative flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 hover:border-green-400 hover:from-green-100 hover:to-emerald-100 hover:shadow-sm transition-all min-w-0 touch-manipulation active:scale-[0.98]"
-                                        :aria-label="__('View all available offers')"
-                                >
-                                        <svg class="w-3.5 h-3.5 text-green-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
-                                        </svg>
-                                        <span class="text-[11px] font-bold text-green-700">{{ __('Offers') }}</span>
-                                        <span
-                                                v-if="appliedOfferCount > 0 || offersStore.autoEligibleCount > 0"
-                                                class="bg-green-600 text-white text-[9px] font-bold rounded-full px-1.5 py-0.5 flex-shrink-0 min-w-[16px] text-center"
-                                        >
-                                                {{ appliedOfferCount > 0 ? appliedOfferCount : offersStore.autoEligibleCount }}
-                                        </span>
-                                </button>
+			<!-- Offers & Coupon Buttons -->
+			<div class="flex gap-2">
+				<!-- View All Offers Button -->
+				<button
+					type="button"
+					@click="$emit('show-offers')"
+					class="relative flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 hover:border-green-400 hover:from-green-100 hover:to-emerald-100 hover:shadow-sm transition-all min-w-0 touch-manipulation active:scale-[0.98]"
+					:aria-label="__('View all available offers')"
+				>
+					<svg
+						class="w-3.5 h-3.5 text-green-600 flex-shrink-0"
+						fill="none"
+						stroke="currentColor"
+						viewBox="0 0 24 24"
+						stroke-width="2"
+					>
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
+						/>
+					</svg>
+					<span class="text-[11px] font-bold text-green-700">{{ __("Offers") }}</span>
+					<!-- Badge shows ONLY applied offers count - NOT eligible/pending offers -->
+					<!-- This prevents confusion where offers show as "applied" before backend validation -->
+					<span
+						v-if="appliedOfferCount > 0"
+						class="bg-green-600 text-white text-[9px] font-bold rounded-full px-1.5 py-0.5 flex-shrink-0 min-w-[16px] text-center"
+					>
+						{{ appliedOfferCount }}
+					</span>
+				</button>
 
-                                <!-- Enter Coupon Code Button -->
-                                <button
-                                        type="button"
-                                        @click="$emit('apply-coupon')"
-                                        class="relative flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-gradient-to-r from-purple-50 to-violet-50 border border-purple-200 hover:border-purple-400 hover:from-purple-100 hover:to-violet-100 hover:shadow-sm transition-all min-w-0 touch-manipulation active:scale-[0.98]"
-                                        :aria-label="__('Apply coupon code')"
-                                >
-                                        <svg class="w-3.5 h-3.5 text-purple-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fill-rule="evenodd" d="M4 2a2 2 0 00-2 2v11a3 3 0 106 0V4a2 2 0 00-2-2H4zm1 14a1 1 0 100-2 1 1 0 000 2zm5-1.757l4.9-4.9a2 2 0 000-2.828L13.485 5.1a2 2 0 00-2.828 0L10 5.757v8.486zM16 18H9.071l6-6H16a2 2 0 012 2v2a2 2 0 01-2 2z" clip-rule="evenodd"/>
-                                        </svg>
-                                        <span class="text-[11px] font-bold text-purple-700">{{ __('Coupon') }}</span>
-                                        <span v-if="availableGiftCards.length > 0" class="bg-purple-600 text-white text-[9px] font-bold rounded-full px-1.5 py-0.5 flex-shrink-0 min-w-[16px] text-center">
-                                                {{ availableGiftCards.length }}
-                                        </span>
-                                </button>
-                        </div>
+				<!-- Applied coupon: code and saving, × removes it -->
+				<div
+					v-if="cartStore.appliedCoupon"
+					class="flex-1 flex items-center min-w-0 rounded-lg border border-emerald-300 bg-emerald-50"
+				>
+					<button
+						type="button"
+						@click="$emit('apply-coupon')"
+						class="flex-1 flex items-center gap-1.5 px-2.5 py-2 min-w-0 text-start"
+						:aria-label="__('Coupon')"
+					>
+						<FeatherIcon
+							name="tag"
+							class="w-3.5 h-3.5 text-emerald-700 flex-shrink-0"
+						/>
+						<span class="text-xs font-bold text-emerald-800 truncate" dir="ltr">
+							{{ cartStore.appliedCoupon.code }} −{{
+								formatCurrency(cartStore.appliedCoupon.amount)
+							}}
+						</span>
+					</button>
+					<button
+						type="button"
+						@click="cartStore.removeDiscountFromCart()"
+						class="w-10 h-9 flex items-center justify-center text-emerald-800 hover:text-red-700 flex-shrink-0"
+						:aria-label="__('Remove coupon {0}', [cartStore.appliedCoupon.code])"
+						:title="__('Remove coupon {0}', [cartStore.appliedCoupon.code])"
+					>
+						<FeatherIcon name="x" class="w-4 h-4" />
+					</button>
+				</div>
+				<!-- Enter Coupon Code Button -->
+				<button
+					v-else
+					type="button"
+					@click="$emit('apply-coupon')"
+					class="relative flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-gradient-to-r from-purple-50 to-violet-50 border border-purple-200 hover:border-purple-400 hover:from-purple-100 hover:to-violet-100 hover:shadow-sm transition-all min-w-0 touch-manipulation active:scale-[0.98]"
+					:aria-label="__('Apply coupon code')"
+				>
+					<svg
+						class="w-3.5 h-3.5 text-purple-600 flex-shrink-0"
+						fill="currentColor"
+						viewBox="0 0 20 20"
+					>
+						<path
+							fill-rule="evenodd"
+							d="M4 2a2 2 0 00-2 2v11a3 3 0 106 0V4a2 2 0 00-2-2H4zm1 14a1 1 0 100-2 1 1 0 000 2zm5-1.757l4.9-4.9a2 2 0 000-2.828L13.485 5.1a2 2 0 00-2.828 0L10 5.757v8.486zM16 18H9.071l6-6H16a2 2 0 012 2v2a2 2 0 01-2 2z"
+							clip-rule="evenodd"
+						/>
+					</svg>
+					<span class="text-[11px] font-bold text-purple-700">{{ __("Coupon") }}</span>
+					<span
+						v-if="availableGiftCards.length > 0"
+						class="bg-purple-600 text-white text-[9px] font-bold rounded-full px-1.5 py-0.5 flex-shrink-0 min-w-[16px] text-center"
+					>
+						{{ availableGiftCards.length }}
+					</span>
+				</button>
+			</div>
 
-                        <!-- Review select-all bar (POS Setting "Require Cart Item Review"): tick all cart lines from the top -->
-                        <div
-                                v-if="requireCartItemReview && items.length > 0"
-                                data-test="review-select-all-bar"
-                                class="mt-2 flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold"
-                                :class="allReviewed
-                                        ? 'bg-green-50 border-green-200 text-green-700'
-                                        : 'bg-amber-50 border-amber-200 text-amber-700'"
-                        >
-                                <button
-                                        type="button"
-                                        role="checkbox"
-                                        data-test="review-select-all-top"
-                                        :aria-checked="allReviewed ? 'true' : reviewedCount > 0 ? 'mixed' : 'false'"
-                                        :aria-label="allReviewed ? __('Clear all review ticks') : __('Mark all items as reviewed')"
-                                        @click="toggleAllReviewed"
-                                        class="flex items-center gap-1.5 text-gray-700 hover:text-gray-900 touch-manipulation active:scale-95 transition-transform"
-                                >
-                                        <span
-                                                class="flex items-center justify-center w-4 h-4 rounded border-2 transition-colors"
-                                                :class="allReviewed
-                                                        ? 'bg-green-600 border-green-600 text-white'
-                                                        : reviewedCount > 0
-                                                                ? 'bg-amber-500 border-amber-500 text-white'
-                                                                : 'bg-white border-gray-300'"
-                                        >
-                                                <svg v-if="allReviewed" class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                                                </svg>
-                                                <svg v-else-if="reviewedCount > 0" class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14"/>
-                                                </svg>
-                                        </span>
-                                        <span class="font-semibold underline underline-offset-2">
-                                                {{ allReviewed ? __('Clear all') : __('Select all') }}
-                                        </span>
-                                </button>
-                                <span>{{ __('{0} of {1} items reviewed', [reviewedCount, items.length]) }}</span>
-                        </div>
-                </div>
+			<!-- Review select-all bar (POS Setting "Require Cart Item Review"): Select all left, count right -->
+			<div
+				v-if="requireCartItemReview && items.length > 0"
+				data-test="review-select-all-bar"
+				class="mt-2 flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold"
+				:class="
+					allReviewed
+						? 'bg-green-50 border-green-200 text-green-700'
+						: 'bg-amber-50 border-amber-200 text-amber-700'
+				"
+			>
+				<button
+					type="button"
+					role="checkbox"
+					data-test="review-select-all-top"
+					:aria-checked="allReviewed ? 'true' : reviewedCount > 0 ? 'mixed' : 'false'"
+					:aria-label="
+						allReviewed ? __('Clear all review ticks') : __('Mark all items as reviewed')
+					"
+					@click="toggleAllReviewed"
+					class="flex items-center gap-1.5 text-gray-700 hover:text-gray-900 touch-manipulation active:scale-95 transition-transform"
+				>
+					<span
+						class="flex items-center justify-center w-4 h-4 rounded border-2 transition-colors"
+						:class="
+							allReviewed
+								? 'bg-green-600 border-green-600 text-white'
+								: reviewedCount > 0
+									? 'bg-amber-500 border-amber-500 text-white'
+									: 'bg-white border-gray-300'
+						"
+					>
+						<FeatherIcon v-if="allReviewed" name="check" class="w-3 h-3" />
+						<FeatherIcon v-else-if="reviewedCount > 0" name="minus" class="w-3 h-3" />
+					</span>
+					<span class="font-semibold underline underline-offset-2">
+						{{ allReviewed ? __("Clear all") : __("Select all") }}
+					</span>
+				</button>
+				<span>{{ __("{0} of {1} items reviewed", [reviewedCount, items.length]) }}</span>
+			</div>
+		</div>
 
 		<!-- Cart Items -->
 		<div class="flex-1 overflow-y-auto p-0.5 sm:p-1.5 bg-gray-50">
-			<div v-if="items.length === 0" class="flex flex-col items-center justify-center h-full px-3 sm:px-4 py-6">
+			<div
+				v-if="items.length === 0"
+				class="flex flex-col items-center justify-center min-h-full px-3 sm:px-4 py-6"
+			>
 				<!-- Empty Cart Icon & Message -->
-				<div class="w-14 h-14 sm:w-16 sm:h-16 bg-gray-100 rounded-full flex items-center justify-center mb-3">
+				<div
+					class="w-14 h-14 sm:w-16 sm:h-16 bg-gray-100 rounded-full flex items-center justify-center mb-3"
+				>
 					<svg
 						class="h-7 w-7 sm:h-8 sm:w-8 text-gray-400"
 						fill="none"
@@ -387,9 +934,11 @@
 						/>
 					</svg>
 				</div>
-				<p class="text-xs sm:text-sm font-semibold text-gray-900 mb-1">{{ __('Your cart is empty') }}</p>
+				<p class="text-xs sm:text-sm font-semibold text-gray-900 mb-1">
+					{{ __("Your cart is empty") }}
+				</p>
 				<p class="text-[10px] sm:text-xs text-gray-500 mb-5 sm:mb-6">
-					{{ __('Select items to start or choose a quick action') }}
+					{{ __("Select items to start or choose a quick action") }}
 				</p>
 
 				<!-- Quick Actions Grid -->
@@ -401,13 +950,32 @@
 						class="flex flex-col items-center justify-center p-3 sm:p-4 bg-white border border-gray-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 active:bg-blue-100 transition-colors shadow-sm hover:shadow touch-manipulation group"
 						:title="__('View current shift details')"
 					>
-						<div class="w-9 h-9 sm:w-10 sm:h-10 bg-blue-50 rounded-full flex items-center justify-center mb-2 group-hover:bg-blue-100 transition-colors">
-							<svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+						<div
+							class="w-9 h-9 sm:w-10 sm:h-10 bg-blue-50 rounded-full flex items-center justify-center mb-2 group-hover:bg-blue-100 transition-colors"
+						>
+							<svg
+								class="w-5 h-5 text-blue-600"
+								fill="none"
+								stroke="currentColor"
+								viewBox="0 0 24 24"
+							>
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									stroke-width="2"
+									d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+								/>
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									stroke-width="2"
+									d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+								/>
 							</svg>
 						</div>
-						<span class="text-[11px] sm:text-xs font-semibold text-gray-700">{{ __('View Shift') }}</span>
+						<span class="text-[11px] sm:text-xs font-semibold text-gray-700">{{
+							__("View Shift")
+						}}</span>
 					</button>
 
 					<!-- Draft Invoices -->
@@ -415,14 +983,28 @@
 						type="button"
 						@click="$emit('show-drafts')"
 						class="flex flex-col items-center justify-center p-3 sm:p-4 bg-white border border-gray-200 rounded-lg hover:border-purple-300 hover:bg-purple-50 active:bg-purple-100 transition-colors shadow-sm hover:shadow touch-manipulation group"
-						:title="__('View draft invoices')"
+						:title="__('Draft Invoices')"
 					>
-						<div class="w-9 h-9 sm:w-10 sm:h-10 bg-purple-50 rounded-full flex items-center justify-center mb-2 group-hover:bg-purple-100 transition-colors">
-							<svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+						<div
+							class="w-9 h-9 sm:w-10 sm:h-10 bg-purple-50 rounded-full flex items-center justify-center mb-2 group-hover:bg-purple-100 transition-colors"
+						>
+							<svg
+								class="w-5 h-5 text-purple-600"
+								fill="none"
+								stroke="currentColor"
+								viewBox="0 0 24 24"
+							>
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									stroke-width="2"
+									d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+								/>
 							</svg>
 						</div>
-						<span class="text-[11px] sm:text-xs font-semibold text-gray-700">{{ __('Draft Invoices') }}</span>
+						<span class="text-[11px] sm:text-xs font-semibold text-gray-700">{{
+							__("Draft Invoices")
+						}}</span>
 					</button>
 
 					<!-- Invoice History -->
@@ -432,12 +1014,26 @@
 						class="flex flex-col items-center justify-center p-3 sm:p-4 bg-white border border-gray-200 rounded-lg hover:border-gray-300 hover:bg-gray-50 active:bg-gray-100 transition-colors shadow-sm hover:shadow touch-manipulation group"
 						:title="__('View invoice history')"
 					>
-						<div class="w-9 h-9 sm:w-10 sm:h-10 bg-gray-50 rounded-full flex items-center justify-center mb-2 group-hover:bg-gray-100 transition-colors">
-							<svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+						<div
+							class="w-9 h-9 sm:w-10 sm:h-10 bg-gray-50 rounded-full flex items-center justify-center mb-2 group-hover:bg-gray-100 transition-colors"
+						>
+							<svg
+								class="w-5 h-5 text-gray-600"
+								fill="none"
+								stroke="currentColor"
+								viewBox="0 0 24 24"
+							>
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									stroke-width="2"
+									d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+								/>
 							</svg>
 						</div>
-						<span class="text-[11px] sm:text-xs font-semibold text-gray-700">{{ __('Invoice History') }}</span>
+						<span class="text-[11px] sm:text-xs font-semibold text-gray-700">{{
+							__("Invoice History")
+						}}</span>
 					</button>
 
 					<!-- Return Invoice -->
@@ -447,12 +1043,56 @@
 						class="flex flex-col items-center justify-center p-3 sm:p-4 bg-white border border-gray-200 rounded-lg hover:border-red-300 hover:bg-red-50 active:bg-red-100 transition-colors shadow-sm hover:shadow touch-manipulation group"
 						:title="__('Process return invoice')"
 					>
-						<div class="w-9 h-9 sm:w-10 sm:h-10 bg-red-50 rounded-full flex items-center justify-center mb-2 group-hover:bg-red-100 transition-colors">
-							<svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
+						<div
+							class="w-9 h-9 sm:w-10 sm:h-10 bg-red-50 rounded-full flex items-center justify-center mb-2 group-hover:bg-red-100 transition-colors"
+						>
+							<svg
+								class="w-5 h-5 text-red-600"
+								fill="none"
+								stroke="currentColor"
+								viewBox="0 0 24 24"
+							>
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									stroke-width="2"
+									d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"
+								/>
 							</svg>
 						</div>
-						<span class="text-[11px] sm:text-xs font-semibold text-gray-700">{{ __('Return Invoice') }}</span>
+						<span class="text-[11px] sm:text-xs font-semibold text-gray-700">{{
+							__("Return Invoice")
+						}}</span>
+					</button>
+
+					<!-- POS Expense -->
+					<button
+						v-if="allowPosExpense"
+						type="button"
+						@click="$emit('show-expense')"
+						class="flex flex-col items-center justify-center p-3 sm:p-4 bg-white border border-gray-200 rounded-lg hover:border-amber-300 hover:bg-amber-50 active:bg-amber-100 transition-colors shadow-sm hover:shadow touch-manipulation group"
+						:title="__('Record POS expense')"
+					>
+						<div
+							class="w-9 h-9 sm:w-10 sm:h-10 bg-amber-50 rounded-full flex items-center justify-center mb-2 group-hover:bg-amber-100 transition-colors"
+						>
+							<svg
+								class="w-5 h-5 text-amber-600"
+								fill="none"
+								stroke="currentColor"
+								viewBox="0 0 24 24"
+							>
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									stroke-width="2"
+									d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"
+								/>
+							</svg>
+						</div>
+						<span class="text-[11px] sm:text-xs font-semibold text-gray-700">{{
+							__("POS Expense")
+						}}</span>
 					</button>
 
 					<!-- Close Shift -->
@@ -462,12 +1102,26 @@
 						class="flex flex-col items-center justify-center p-3 sm:p-4 bg-white border border-gray-200 rounded-lg hover:border-orange-300 hover:bg-orange-50 active:bg-orange-100 transition-colors shadow-sm hover:shadow touch-manipulation group"
 						:title="__('Close current shift')"
 					>
-						<div class="w-9 h-9 sm:w-10 sm:h-10 bg-orange-50 rounded-full flex items-center justify-center mb-2 group-hover:bg-orange-100 transition-colors">
-							<svg class="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+						<div
+							class="w-9 h-9 sm:w-10 sm:h-10 bg-orange-50 rounded-full flex items-center justify-center mb-2 group-hover:bg-orange-100 transition-colors"
+						>
+							<svg
+								class="w-5 h-5 text-orange-600"
+								fill="none"
+								stroke="currentColor"
+								viewBox="0 0 24 24"
+							>
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									stroke-width="2"
+									d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+								/>
 							</svg>
 						</div>
-						<span class="text-[11px] sm:text-xs font-semibold text-gray-700">{{ __('Close Shift') }}</span>
+						<span class="text-[11px] sm:text-xs font-semibold text-gray-700">{{
+							__("Close Shift")
+						}}</span>
 					</button>
 
 					<!-- Create Customer -->
@@ -477,84 +1131,11 @@
 						class="flex flex-col items-center justify-center p-3 sm:p-4 bg-white border border-gray-200 rounded-lg hover:border-green-300 hover:bg-green-50 active:bg-green-100 transition-colors shadow-sm hover:shadow touch-manipulation group"
 						:title="__('Create new customer')"
 					>
-						<div class="w-9 h-9 sm:w-10 sm:h-10 bg-green-50 rounded-full flex items-center justify-center mb-2 group-hover:bg-green-100 transition-colors">
-							<svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
-							</svg>
-						</div>
-						<span class="text-[11px] sm:text-xs font-semibold text-gray-700">{{ __('Create Customer') }}</span>
-					</button>
-				</div>
-			</div>
-
-			<div v-else class="flex flex-col gap-0.5 sm:gap-1">
-				<!-- No cart line matches the search query -->
-				<div
-					v-if="cartSearchQuery && cartMatchCount === 0"
-					class="flex flex-col items-center justify-center py-6 px-3 text-center"
-				>
-					<p class="text-xs font-semibold text-gray-600">{{ __('Not in cart') }}</p>
-					<p class="text-[11px] text-gray-400 mt-0.5">
-						{{ __('No added item matches "{0}"', [cartSearch.trim()]) }}
-					</p>
-				</div>
-
-				<div
-					v-for="item in displayedItems"
-					v-show="itemMatchesSearch(item)"
-					:key="lineRef(item)"
-					data-test="cart-line"
-					@click="openEditDialog(item)"
-					class="border rounded-md p-1.5 sm:p-2 hover:border-blue-300 hover:shadow-md transition-all duration-200 active:scale-[0.99] cursor-pointer group"
-					:class="cartSearchQuery && itemMatchesSearch(item)
-						? 'border-blue-400 ring-1 ring-blue-300 bg-blue-50/40'
-						: requireCartItemReview && isItemReviewed(item)
-							? 'border-green-300 bg-green-50/40'
-							: 'border-gray-200 bg-white'"
-				>
-					<div class="flex gap-1.5 sm:gap-2">
-						<!-- Review Checkbox (POS Setting "Require Cart Item Review"): every line must be ticked before checkout -->
-						<div v-if="requireCartItemReview" class="flex-shrink-0 flex items-center" @click.stop>
-							<button
-								type="button"
-								role="checkbox"
-								data-test="cart-line-review"
-								:aria-checked="isItemReviewed(item) ? 'true' : 'false'"
-								:aria-label="__('Mark {0} as reviewed', [item.item_name])"
-								:title="isItemReviewed(item) ? __('Reviewed') : __('Mark as reviewed')"
-								@click="toggleItemReviewed(item)"
-								class="flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded border-2 transition-colors touch-manipulation active:scale-90"
-								:class="isItemReviewed(item)
-									? 'bg-green-600 border-green-600 text-white hover:bg-green-700'
-									: 'bg-white border-gray-300 hover:border-green-500'"
-							>
-								<svg
-									v-if="isItemReviewed(item)"
-									class="w-3.5 h-3.5 sm:w-4 sm:h-4"
-									fill="none"
-									stroke="currentColor"
-									viewBox="0 0 24 24"
-								>
-									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
-								</svg>
-							</button>
-						</div>
-
-						<!-- Item Image Thumbnail -->
-						<div class="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg flex-shrink-0 flex items-center justify-center overflow-hidden border border-gray-200">
-							<img
-								v-if="item.image"
-								:src="item.image"
-								:alt="item.item_name"
-								loading="lazy"
-								width="48"
-								height="48"
-								decoding="async"
-								class="w-full h-full object-cover"
-							/>
+						<div
+							class="w-9 h-9 sm:w-10 sm:h-10 bg-green-50 rounded-full flex items-center justify-center mb-2 group-hover:bg-green-100 transition-colors"
+						>
 							<svg
-								v-else
-								class="h-5 w-5 sm:h-6 sm:w-6 text-gray-400"
+								class="w-5 h-5 text-green-600"
 								fill="none"
 								stroke="currentColor"
 								viewBox="0 0 24 24"
@@ -563,285 +1144,703 @@
 									stroke-linecap="round"
 									stroke-linejoin="round"
 									stroke-width="2"
-									d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+									d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"
 								/>
 							</svg>
 						</div>
+						<span class="text-[11px] sm:text-xs font-semibold text-gray-700">{{
+							__("Create Customer")
+						}}</span>
+					</button>
 
-						<!-- Item Content -->
-						<div class="flex-1 min-w-0 flex flex-col justify-center">
-							<!-- Header: Item Name, Badges & Delete -->
-							<div class="flex items-start justify-between gap-0.5 mb-0.5">
-								<div class="flex items-start gap-1.5 flex-1 min-w-0 flex-wrap">
-									<h4 class="text-xs sm:text-sm font-extrabold text-gray-900 break-words leading-tight">
-										<span v-if="item.item_code">{{ item.item_code }} : </span>{{ item.item_name }}
-									</h4>
-									<!-- Free Item Badge -->
-									<span
-										v-if="item.free_qty && item.free_qty > 0"
-										class="inline-flex items-center px-1.5 py-0.5 bg-green-600 text-white rounded-full text-[9px] font-bold flex-shrink-0"
-										:title="__('{0} free item(s) included', [item.free_qty])"
-									>
-										<svg class="w-2.5 h-2.5 me-0.5" fill="currentColor" viewBox="0 0 20 20">
-											<path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/>
-										</svg>
-										{{ __('+{0} FREE',  [item.free_qty]) }}
-									</span>
-									<!-- Discount Badge -->
-									<div
-										v-if="item.discount_amount && item.discount_amount > 0"
-										class="inline-flex items-center px-1.5 py-0.5 bg-gradient-to-r from-red-50 to-orange-50 text-red-700 rounded-full text-[9px] font-bold border border-red-200 flex-shrink-0"
-									>
-										<svg class="w-2.5 h-2.5 me-0.5" fill="currentColor" viewBox="0 0 20 20">
-											<path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM7 9a1 1 0 000 2h6a1 1 0 100-2H7z" clip-rule="evenodd"/>
-										</svg>
-										{{ __('{0}%', [Number(item.discount_percentage).toFixed(0)]) }}
-									</div>
-								</div>
+					<!-- Shift History -->
+					<button
+						type="button"
+						@click="$emit('show-shift-history')"
+						class="flex flex-col items-center justify-center p-3 sm:p-4 bg-white border border-gray-200 rounded-lg hover:border-indigo-300 hover:bg-indigo-50 active:bg-indigo-100 transition-colors shadow-sm hover:shadow touch-manipulation group"
+						:title="__('View shift history')"
+					>
+						<div
+							class="w-9 h-9 sm:w-10 sm:h-10 bg-indigo-50 rounded-full flex items-center justify-center mb-2 group-hover:bg-indigo-100 transition-colors"
+						>
+							<svg
+								class="w-5 h-5 text-indigo-600"
+								fill="none"
+								stroke="currentColor"
+								viewBox="0 0 24 24"
+							>
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									stroke-width="2"
+									d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
+								/>
+							</svg>
+						</div>
+						<span class="text-[11px] sm:text-xs font-semibold text-gray-700">{{
+							__("Shift History")
+						}}</span>
+					</button>
+				</div>
+			</div>
+
+			<div v-else ref="cartListRef" class="flex flex-col gap-1">
+				<!-- No cart line matches the search query -->
+				<div
+					v-if="cartSearchQuery && cartMatchCount === 0"
+					class="flex flex-col items-center justify-center py-6 px-3 text-center"
+				>
+					<p class="text-xs font-semibold text-gray-600">{{ __("Not in cart") }}</p>
+					<p class="text-[11px] text-gray-400 mt-0.5">
+						{{ __('No added item matches "{0}"', [cartSearch.trim()]) }}
+					</p>
+				</div>
+				<template
+					v-for="item in displayCartItems"
+					:key="lineKey(item) + (item.is_free_item ? '-free' : '')"
+				>
+					<!-- Free gift: its own mini line under the line that earned it, no quantity controls -->
+					<div
+						v-if="isLockedFreeRow(item)"
+						v-show="itemMatchesSearch(item)"
+						:class="[
+							'flex items-center gap-2 rounded-md border border-[#0f7a4a]/30 bg-[#e9f5ef] p-2',
+							item._giftOf ? 'ms-6 -mt-0.5' : '',
+						]"
+					>
+						<div
+							class="w-10 h-10 sm:w-12 sm:h-12 flex-shrink-0 rounded-lg overflow-hidden bg-white border border-[#0f7a4a]/20 flex items-center justify-center"
+						>
+							<img
+								v-if="giftImage(item)"
+								:src="giftImage(item)"
+								:alt="item.item_name"
+								loading="lazy"
+								class="w-full h-full object-cover"
+							/>
+							<FeatherIcon v-else name="gift" class="w-5 h-5 text-[#0f7a4a]" />
+						</div>
+						<div class="flex-1 min-w-0">
+							<span
+								class="inline-flex items-center gap-1 rounded-full bg-[#0f7a4a] px-2 py-0.5 text-[11px] font-bold text-white"
+							>
+								<FeatherIcon name="gift" class="w-3 h-3" />{{ __("Free gift") }}
+							</span>
+							<div
+								dir="auto"
+								class="mt-0.5 text-sm font-semibold text-[#1d2433] leading-snug line-clamp-2"
+							>
+								{{ item.item_name }}
+							</div>
+						</div>
+						<div class="flex-shrink-0 text-end tabular-nums">
+							<div class="text-sm font-bold text-[#0f7a4a]">
+								{{ __("Free of charge") }}
+							</div>
+							<div
+								v-if="giftValue(item) > 0"
+								class="text-xs text-gray-500 line-through"
+							>
+								<bdi>{{ formatCurrency(giftValue(item)) }}</bdi>
+							</div>
+							<div class="text-xs text-gray-600 inline-flex items-center gap-1">
+								<bdi>{{ formatQuantity(item.quantity) }}</bdi
+								><span aria-hidden="true">×</span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Paid line -->
+					<div
+						v-else
+						v-show="itemMatchesSearch(item)"
+						:data-line-key="lineKey(item)"
+						data-test="cart-line"
+						@click="openEditDialog(item)"
+						:class="[
+							'rounded-md border bg-white p-2 cursor-pointer motion-safe:transition-colors motion-safe:duration-500',
+							flashKey === lineKey(item)
+								? 'border-blue-400 bg-blue-50'
+								: cartSearchQuery
+									? 'border-blue-400 ring-1 ring-blue-300 bg-blue-50/40'
+									: requireCartItemReview && isItemReviewed(item)
+										? 'border-green-300 bg-green-50/40'
+										: 'border-gray-200 hover:border-blue-300',
+							lineSaving(item) > 0 ? 'border-s-[3px] border-s-[#0f7a4a]' : '',
+						]"
+					>
+						<div class="flex gap-2">
+							<!-- Review Checkbox (POS Setting "Require Cart Item Review") -->
+							<div
+								v-if="requireCartItemReview"
+								class="flex-shrink-0 flex items-center"
+								@click.stop
+							>
 								<button
 									type="button"
-									@click.stop="$emit('remove-item', lineRef(item), item.uom)"
-									class="text-gray-400 hover:text-red-600 active:text-red-700 transition-colors flex-shrink-0 p-0.5 -m-0.5 touch-manipulation active:scale-90"
-									:aria-label="__('Remove {0}', [item.item_name])"
-									:title="__('Remove item')"
+									role="checkbox"
+									data-test="cart-line-review"
+									:aria-checked="isItemReviewed(item) ? 'true' : 'false'"
+									:aria-label="__('Mark {0} as reviewed', [item.item_name])"
+									:title="isItemReviewed(item) ? __('Reviewed') : __('Mark as reviewed')"
+									@click="toggleItemReviewed(item)"
+									class="flex items-center justify-center w-6 h-6 rounded border-2 transition-colors touch-manipulation active:scale-90"
+									:class="
+										isItemReviewed(item)
+											? 'bg-green-600 border-green-600 text-white hover:bg-green-700'
+											: 'bg-white border-gray-300 hover:border-green-500'
+									"
 								>
-									<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-									</svg>
+									<FeatherIcon v-if="isItemReviewed(item)" name="check" class="w-4 h-4" />
 								</button>
 							</div>
 
-							<!-- Single Row: Quantity Counter, UOM, Price & Total -->
-							<div class="flex items-center justify-between gap-1.5">
-								<div class="flex items-center gap-1.5" @click.stop>
-									<!-- Quantity Counter -->
-									<!-- For serial items, show serial badge with edit button -->
-									<div v-if="item.has_serial_no && item.serial_no"
+							<!-- Item Image Thumbnail -->
+							<div
+								class="w-10 h-10 sm:w-12 sm:h-12 bg-gray-50 rounded-lg flex-shrink-0 flex items-center justify-center overflow-hidden border border-gray-200"
+							>
+								<img
+									v-if="item.image"
+									:src="item.image"
+									:alt="item.item_name"
+									loading="lazy"
+									width="48"
+									height="48"
+									decoding="async"
+									class="w-full h-full object-cover"
+								/>
+								<FeatherIcon v-else name="image" class="h-5 w-5 text-gray-400" />
+							</div>
+
+							<div class="flex-1 min-w-0">
+								<!-- Name and line total; the total wraps under the name below 1100px -->
+								<div
+									class="flex flex-col min-[1100px]:flex-row min-[1100px]:items-start gap-x-2"
+								>
+									<h4
+										dir="auto"
+										class="flex-1 min-w-0 text-sm font-semibold text-gray-900 leading-snug break-words"
+									>
+										<span v-if="item.item_code" dir="ltr">{{ item.item_code }} : </span
+										>{{ item.item_name }}
+									</h4>
+									<div class="flex-shrink-0 tabular-nums min-[1100px]:text-end">
+										<div class="text-base font-bold text-[#1d2433]">
+											{{ formatCurrency(getLineAmount(item)) }}
+										</div>
+										<div
+											v-if="lineSaving(item) > 0"
+											class="text-xs text-gray-500 line-through"
+										>
+											{{
+												formatCurrency(
+													getLineAmount(item) + lineSaving(item)
+												)
+											}}
+										</div>
+									</div>
+								</div>
+
+								<!-- Meta row: unit price, gift split, batch, serial, unit -->
+								<div
+									class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-gray-600 mt-0.5"
+								>
+									<!-- Quantity × price as separate boxes, so they order with the page direction -->
+									<span class="inline-flex items-center gap-1 tabular-nums">
+										<bdi>{{ formatQuantity(item.quantity) }}</bdi>
+										<span aria-hidden="true">×</span>
+										<s v-if="getLineStrikePrice(item)" class="text-gray-500"
+											><bdi>{{
+												formatCurrency(getLineStrikePrice(item))
+											}}</bdi></s
+										>
+										<span
+											v-if="hasMultipleMrpLines(item)"
+											class="font-extrabold text-purple-700"
+											>{{ __("MRP") }}</span
+										>
+										<bdi
+											:class="
+												getLineStrikePrice(item)
+													? 'font-semibold text-[#0f7a4a]'
+													: hasMultipleMrpLines(item)
+														? 'font-bold text-purple-700'
+														: ''
+											"
+											>{{ formatCurrency(getLineNetRate(item)) }}</bdi
+										>
+									</span>
+									<!-- Discount Badge (hide when same-item free gift is bundled on this line) -->
+									<div
+										v-if="
+											!isGwpItem(item) &&
+											!hasBundledSameItemFree(item) &&
+											item.discount_amount &&
+											item.discount_amount > 0
+										"
+										:class="[
+											'inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold border flex-shrink-0',
+											getLineSourceBadgeClass(item),
+										]"
+										:title="getLineSourceTitle(item)"
+									>
+										<svg
+											class="w-2.5 h-2.5 me-0.5"
+											fill="currentColor"
+											viewBox="0 0 20 20"
+										>
+											<path
+												fill-rule="evenodd"
+												d="M10 18a8 8 0 100-16 8 8 0 000 16zM7 9a1 1 0 000 2h6a1 1 0 100-2H7z"
+												clip-rule="evenodd"
+											/>
+										</svg>
+										<span v-if="getLineSourceShort(item)" class="me-0.5">{{
+											getLineSourceShort(item)
+										}}</span>
+										{{
+											__("{0}%", [
+												Number(getItemDiscountPercent(item)).toFixed(0),
+											])
+										}}
+									</div>
+									<span
+										v-if="item._bundledFreeQty > 0"
+										class="font-semibold text-emerald-700"
+									>
+										{{
+											__("{0} = {1} + {2} gift", [
+												formatQuantity(getDisplayQuantity(item)),
+												formatQuantity(item.quantity),
+												formatQuantity(item._bundledFreeQty),
+											])
+										}}
+									</span>
+									<span v-if="item.batch_no" :class="batchExpiryClass(item)">
+										{{ __("Batch {0}", [item.batch_no]) }}
+										<template v-if="batchExpiry(item)">
+											·
+											{{
+												__("expires {0}", [formatDate(batchExpiry(item))])
+											}}
+										</template>
+									</span>
+									<span
+										v-if="item.serial_no"
+										dir="ltr"
+										:title="serialList(item).join(', ')"
+									>
+										SN …{{ serialList(item).at(-1)?.slice(-6) }}
+										<template v-if="serialList(item).length > 1">
+											+{{ serialList(item).length - 1 }}
+										</template>
+									</span>
+									<span
+										v-if="(item.uom || item.stock_uom) !== item.stock_uom"
+										class="font-semibold text-gray-700"
+									>
+										{{ item.uom }}
+									</span>
+									<span
+										v-if="item.sales_person"
+										class="text-blue-700 truncate max-w-[8rem]"
+										:title="item.sales_person_name || item.sales_person"
+									>
+										{{ item.sales_person_name || item.sales_person }}
+									</span>
+								</div>
+
+								<!-- Controls: quantity, unit, remove -->
+								<div class="flex items-center gap-2 mt-1.5" @click.stop>
+									<!-- Serial items: count + edit serials -->
+									<div
+										v-if="item.has_serial_no && item.serial_no"
 										class="flex items-center gap-1"
 									>
-										<!-- Serial count badge -->
-										<div class="flex items-center bg-blue-50 border border-blue-200 rounded px-1.5 h-6 sm:h-7">
-											<FeatherIcon name="hash" class="w-3 h-3 text-blue-500 me-0.5" />
-											<span class="text-xs sm:text-sm font-bold text-blue-700">{{ item.quantity }}</span>
-										</div>
-										<!-- Edit button -->
+										<span
+											class="flex items-center h-10 px-2 rounded-md bg-blue-50 border border-blue-200 text-sm font-bold text-blue-700 tabular-nums"
+										>
+											<FeatherIcon
+												name="hash"
+												class="w-3.5 h-3.5 me-0.5"
+											/>{{ item.quantity }}
+										</span>
 										<button
 											type="button"
 											@click="openEditDialog(item)"
-											class="flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 bg-blue-500 hover:bg-blue-600 active:bg-blue-700 text-white rounded transition-colors shadow-sm"
+											class="w-10 h-10 max-[1100px]:w-11 max-[1100px]:h-11 flex items-center justify-center rounded-md border border-gray-200 text-blue-700 hover:bg-blue-50"
 											:title="__('Edit serials')"
+											:aria-label="__('Edit serials')"
 										>
-											<FeatherIcon name="edit-2" class="w-3 h-3" />
+											<FeatherIcon name="edit-2" class="w-4 h-4" />
 										</button>
 									</div>
-									<!-- For non-serial items, show normal quantity controls -->
-									<div v-else class="flex items-center bg-gray-50 border border-gray-200 rounded overflow-hidden">
+									<!-- Quantity stepper (total units, including a carved gift) -->
+									<div
+										v-else
+										:class="[
+											'flex items-center border rounded-md overflow-hidden',
+											item.is_resolved_barcode
+												? 'border-amber-300 bg-amber-50'
+												: 'border-gray-200 bg-white',
+										]"
+									>
 										<button
 											type="button"
 											@click="decrementQuantity(item)"
-											class="w-6 h-6 sm:w-7 sm:h-7 bg-white hover:bg-gray-100 active:bg-gray-200 flex items-center justify-center font-bold text-gray-700 transition-colors touch-manipulation border-e border-gray-200"
+											:disabled="item.is_resolved_barcode"
+											class="w-10 h-10 max-[1100px]:w-11 max-[1100px]:h-11 flex items-center justify-center text-gray-700 hover:bg-gray-100 active:bg-gray-200 disabled:text-gray-300 disabled:hover:bg-transparent touch-manipulation"
 											:aria-label="__('Decrease quantity')"
-											:title="__('Decrease quantity')"
+											:title="
+												item.is_resolved_barcode
+													? __('Quantity locked (barcode item)')
+													: __('Decrease quantity')
+											"
 										>
-											<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M20 12H4"/>
-											</svg>
+											<FeatherIcon name="minus" class="w-4 h-4" />
 										</button>
 										<input
-											:value="getItemDisplayQty(item)"
+											:value="formatQuantity(getItemDisplayQty(item))"
 											@input="updateQuantity(item, $event.target.value, $event)"
-											@blur="handleQuantityBlur(item, $event)"
+											@blur="handleQuantityBlur(item)"
 											@keydown.enter="$event.target.blur()"
-											type="number"
-											min="0.0001"
-											step="any"
+											type="text"
 											inputmode="decimal"
-											class="w-10 sm:w-12 h-6 sm:h-7 text-center bg-white border-0 text-xs sm:text-sm font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+											dir="ltr"
+											:disabled="item.is_resolved_barcode"
+											class="w-14 h-10 max-[1100px]:h-11 text-center border-x border-gray-200 text-sm font-bold tabular-nums bg-transparent focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-600 disabled:text-amber-700"
 											:aria-label="__('Quantity')"
+											:title="
+												item.is_resolved_barcode
+													? __('Quantity locked (barcode item)')
+													: ''
+											"
 										/>
 										<button
 											type="button"
 											@click="incrementQuantity(item)"
-											class="w-6 h-6 sm:w-7 sm:h-7 bg-white hover:bg-gray-100 active:bg-gray-200 flex items-center justify-center font-bold text-gray-700 transition-colors touch-manipulation border-s border-gray-200"
+											:disabled="item.is_resolved_barcode"
+											class="w-10 h-10 max-[1100px]:w-11 max-[1100px]:h-11 flex items-center justify-center text-gray-700 hover:bg-gray-100 active:bg-gray-200 disabled:text-gray-300 disabled:hover:bg-transparent touch-manipulation"
 											:aria-label="__('Increase quantity')"
-											:title="__('Increase quantity')"
+											:title="
+												item.is_resolved_barcode
+													? __('Quantity locked (barcode item)')
+													: __('Increase quantity')
+											"
 										>
-											<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"/>
-											</svg>
+											<FeatherIcon name="plus" class="w-4 h-4" />
 										</button>
 									</div>
 
-									<!-- Loss of Order Badge beside qty -->
+									<!-- Loss of Order badge beside qty: sold/ordered - lost -->
 									<div
 										v-if="getItemOrderLoss(item)"
-										class="inline-flex items-center gap-1 px-1.5 h-6 sm:h-7 rounded text-[10px] sm:text-xs font-semibold bg-orange-50 text-orange-700 border border-orange-200 whitespace-nowrap shadow-xs"
+										class="inline-flex items-center gap-1 px-1.5 h-10 rounded-md text-xs font-semibold bg-orange-50 text-orange-700 border border-orange-200 whitespace-nowrap"
 										:title="getItemOrderLoss(item).title"
 									>
-										<span>{{ getItemOrderLoss(item).text }}</span>
+										<span dir="ltr">{{ getItemOrderLoss(item).text }}</span>
 										<button
 											type="button"
-											class="text-orange-500 hover:text-orange-800 focus:outline-none ml-0.5 cursor-pointer font-bold leading-none"
+											class="text-orange-500 hover:text-orange-800 focus:outline-none ms-0.5 font-bold leading-none"
 											:title="__('Clear order loss and reset to available stock')"
+											:aria-label="__('Clear order loss and reset to available stock')"
 											@click.stop="clearItemOrderLoss(item)"
 										>
 											&times;
 										</button>
 									</div>
 
-									<!-- UOM Selector Dropdown -->
-									<div class="relative group/uom">
+									<!-- UOM Selector Dropdown (only when the item has other units) -->
+									<div
+										v-if="item.item_uoms && item.item_uoms.length > 0"
+										class="relative group/uom"
+									>
 										<button
 											type="button"
-											@click="toggleUomDropdown(lineRef(item))"
-											:disabled="!item.item_uoms || item.item_uoms.length === 0"
-											:class="[
-												'h-6 sm:h-7 text-[10px] sm:text-xs font-bold rounded ps-2 pe-5 transition-all touch-manipulation flex items-center justify-center min-w-[45px]',
-												item.item_uoms && item.item_uoms.length > 0
-													? 'bg-blue-500 text-white border border-blue-400 hover:bg-blue-600 active:scale-95 cursor-pointer'
-													: 'bg-gray-100 text-gray-500 border border-gray-200 cursor-not-allowed opacity-60'
-											]"
-											:title="item.item_uoms && item.item_uoms.length > 0 ? __('Click to change unit') : __('Only one unit available')"
+											@click="toggleUomDropdown(item)"
+											:disabled="item.is_resolved_barcode"
+											class="h-10 max-[1100px]:h-11 px-3 flex items-center gap-1 rounded-md border border-gray-200 text-sm font-semibold text-gray-700 hover:border-blue-400 disabled:text-amber-700 disabled:bg-amber-50"
+											:title="
+												item.is_resolved_barcode
+													? __('UOM locked (barcode item)')
+													: __('Click to change unit')
+											"
 										>
-											{{ item.uom || item.stock_uom || __('Nos', null, 'UOM') }}
+											{{
+												item.uom ||
+												item.stock_uom ||
+												__("Nos", null, "UOM")
+											}}
+											<FeatherIcon
+												name="chevron-down"
+												:class="[
+													'w-3.5 h-3.5 transition-transform',
+													openUomDropdown === lineKey(item)
+														? 'rotate-180'
+														: '',
+												]"
+											/>
 										</button>
-										<svg
-											:class="[
-												'absolute end-1.5 top-1/2 -translate-y-1/2 w-2.5 h-2.5 pointer-events-none transition-transform',
-												openUomDropdown === lineRef(item) ? 'rotate-180' : '',
-												item.item_uoms && item.item_uoms.length > 0 ? 'text-white' : 'text-gray-400'
-											]"
-											fill="none" stroke="currentColor" viewBox="0 0 24 24"
-										>
-											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
-										</svg>
 										<div
-											v-if="openUomDropdown === lineRef(item) && item.item_uoms && item.item_uoms.length > 0"
-											class="absolute top-full start-0 mt-0.5 bg-white border border-blue-300 rounded shadow-xl z-50 min-w-full overflow-hidden"
+											v-if="
+												openUomDropdown === lineKey(item)
+											"
+											class="absolute top-full start-0 mt-0.5 bg-white border border-gray-200 rounded-md shadow-xl z-50 min-w-full overflow-hidden"
 										>
 											<button
+												v-for="uom in [
+													item.stock_uom,
+													...item.item_uoms.map((u) => u.uom),
+												]"
+												:key="uom"
 												type="button"
-												@click="selectUom(item, item.stock_uom)"
+												@click="selectUom(item, uom)"
 												:class="[
-													'w-full text-start px-2 py-1.5 text-[10px] sm:text-xs font-semibold transition-colors border-b border-gray-100',
-													(item.uom || item.stock_uom) === item.stock_uom ? 'bg-blue-50 text-blue-700' : 'text-gray-700 hover:bg-blue-50'
+													'w-full text-start px-3 py-2.5 text-sm font-semibold border-b border-gray-100 last:border-0',
+													(item.uom || item.stock_uom) === uom
+														? 'bg-blue-50 text-blue-700'
+														: 'text-gray-700 hover:bg-blue-50',
 												]"
 											>
-												{{ item.stock_uom || __('Nos', null, 'UOM') }}
-											</button>
-											<button
-												v-for="uomData in item.item_uoms"
-												:key="uomData.uom"
-												type="button"
-												@click="selectUom(item, uomData.uom)"
-												:class="[
-													'w-full text-start px-2 py-1.5 text-[10px] sm:text-xs font-semibold transition-colors border-b border-gray-100 last:border-0',
-													(item.uom || item.stock_uom) === uomData.uom ? 'bg-blue-50 text-blue-700' : 'text-gray-700 hover:bg-blue-50'
-												]"
-											>
-												{{ uomData.uom }}
+												{{ uom || __("Nos", null, "UOM") }}
 											</button>
 										</div>
 									</div>
-
-									<!-- Price. Labelled MRP once the same item is on the
-									     invoice at more than one, so the two lines can be
-									     told apart at a glance. -->
-									<span
-										class="text-[10px] sm:text-xs font-bold"
-										:class="hasMultipleMrpLines(item) ? 'text-purple-700' : 'text-gray-700'"
-									>
-										<span v-if="hasMultipleMrpLines(item)" class="font-extrabold">{{ __('MRP') }} </span>{{ formatCurrency(item.rate) }}
-									</span>
 
 									<!-- Bill the same item again at another MRP -->
 									<button
 										v-if="allowMultipleMrp"
 										type="button"
-										@click.stop="$emit('add-mrp-line', item)"
-										class="h-6 sm:h-7 px-1.5 rounded border border-purple-200 bg-purple-50 text-purple-700 hover:bg-purple-100 active:scale-95 transition-all text-[10px] sm:text-xs font-bold touch-manipulation flex items-center gap-0.5"
+										@click="$emit('add-mrp-line', item)"
+										class="h-10 max-[1100px]:h-11 px-2 flex items-center gap-0.5 rounded-md border border-purple-200 bg-purple-50 text-purple-700 hover:bg-purple-100 text-xs font-bold touch-manipulation"
 										:aria-label="__('Add {0} at another MRP', [item.item_name])"
 										:title="__('Add this item again at a different MRP')"
 									>
 										<FeatherIcon name="plus" class="w-3 h-3" />
-										{{ __('MRP') }}
+										{{ __("MRP") }}
+									</button>
+
+									<button
+										type="button"
+										@click="$emit('remove-item', lineRef(item), item.uom)"
+										class="ms-auto w-10 h-10 max-[1100px]:w-11 max-[1100px]:h-11 flex items-center justify-center rounded-md text-gray-500 hover:text-red-700 hover:bg-red-50 touch-manipulation"
+										:aria-label="__('Remove {0}', [item.item_name])"
+										:title="__('Remove item')"
+									>
+										<FeatherIcon name="trash-2" class="w-4 h-4" />
 									</button>
 								</div>
 
-								<!-- Item Total -->
-								<div class="text-end flex-shrink-0">
-									<div class="text-xs sm:text-sm font-bold text-blue-600 leading-none">
-										{{ formatCurrency(item.amount || item.rate * item.quantity) }}
+								<!-- Saving: its own full-size line with the offer name -->
+								<!-- Saving: what the customer gets and keeps; the offer's name on its own line -->
+								<div
+									v-if="lineSaving(item) > 0"
+									class="mt-1.5 rounded-md bg-[#e9f5ef] px-2 py-1 text-sm text-[#0f7a4a]"
+								>
+									<div class="flex items-center justify-between gap-2">
+										<span class="flex items-center gap-1.5 min-w-0 font-bold">
+											<FeatherIcon
+												:name="isGiftSaving(item) ? 'gift' : 'tag'"
+												class="w-4 h-4 flex-shrink-0"
+											/>
+											<span class="truncate">{{ savingTitle(item) }}</span>
+										</span>
+										<span class="font-bold tabular-nums flex-shrink-0">
+											{{
+												__("You save {0}", [
+													formatCurrency(lineSaving(item)),
+												])
+											}}
+										</span>
+									</div>
+									<div
+										v-if="savingSource(item)"
+										dir="auto"
+										class="truncate text-xs text-[#0f7a4a]/80 ps-[22px]"
+										:title="savingSource(item)"
+									>
+										{{ savingSource(item) }}
 									</div>
 								</div>
+
+								<!-- PN-130: price breakdown (original − discount = final, labelled by source) -->
+								<div
+									v-if="getLineBreakdownView(item)"
+									class="mt-0.5 flex items-center justify-between gap-1 text-[10px] leading-tight"
+									data-testid="line-price-breakdown"
+								>
+									<span
+										:class="[
+											'font-semibold truncate',
+											getLineSourceTextClass(item),
+										]"
+										>{{ getLineBreakdownView(item).label }}</span
+									>
+									<span class="text-gray-500 whitespace-nowrap" dir="ltr">
+										<span class="line-through">{{
+											formatCurrency(getLineBreakdownView(item).original)
+										}}</span>
+										<span class="mx-0.5">−</span>
+										<span :class="getLineSourceTextClass(item)">{{
+											formatCurrency(getLineBreakdownView(item).discount)
+										}}</span>
+										<span class="mx-0.5">=</span>
+										<strong class="text-gray-800">{{
+											formatCurrency(getLineBreakdownView(item).final)
+										}}</strong>
+									</span>
+								</div>
+								<!-- PN-130: why F&F did / did not apply on this line -->
+								<p
+									v-if="getFnfLineNoteView(item)"
+									:class="[
+										'mt-0.5 text-[10px] leading-snug',
+										fnfToneClass(getFnfLineNoteView(item).tone),
+									]"
+									data-testid="fnf-line-note"
+								>
+									{{ getFnfLineNoteView(item).text }}
+								</p>
 							</div>
 						</div>
 					</div>
-				</div>
+				</template>
 			</div>
 		</div>
 
 		<!-- Totals Summary -->
 		<div class="p-1.5 sm:p-2 bg-white border-t border-gray-200">
+			<!-- PN-130: Friends & Family cashier messages (applied / cap / exclusions / comparison) -->
+			<div
+				v-if="fnfCartMessages.length > 0"
+				class="mb-1.5 rounded-md border border-pink-200 bg-pink-50 px-2 py-1 flex flex-col gap-0.5"
+				role="status"
+				aria-live="polite"
+				data-testid="fnf-cart-messages"
+			>
+				<p
+					v-for="msg in fnfCartMessages"
+					:key="msg.key"
+					:class="['text-[10px] sm:text-[11px] leading-snug', fnfToneClass(msg.tone)]"
+				>
+					{{ msg.text }}
+				</p>
+			</div>
 			<!-- Summary Details -->
 			<div v-if="items.length > 0" class="mb-1.5">
 				<div class="flex items-center justify-between text-xs text-gray-600 mb-0.5">
-					<span class="font-medium">{{ __('Total Quantity') }}</span>
-					<span class="font-bold text-gray-900 text-center min-w-[60px]">{{ formatQuantity(totalQuantity) }}</span>
+					<span class="font-medium">{{ __("Total Quantity") }}</span>
+					<span class="font-bold text-gray-900 text-center min-w-[60px]">{{
+						formatQuantity(totalQuantity)
+					}}</span>
 				</div>
 				<div class="flex items-center justify-between text-xs text-gray-600">
-					<span class="font-medium">{{ __('Subtotal') }}</span>
-					<span class="font-bold text-gray-900 text-center min-w-[60px]">{{ formatCurrency(subtotal) }}</span>
+					<span class="font-medium">{{ __("Subtotal") }}</span>
+					<span class="font-bold text-gray-900 text-center min-w-[60px]">{{
+						formatCurrency(displaySubtotal)
+					}}</span>
 				</div>
 			</div>
 
 			<!-- Summary Details (continued) -->
 			<div v-if="items.length > 0" class="mb-1.5">
-				<!-- Discount Display - Highlighted -->
-				<div v-if="discountAmount > 0" class="flex items-center justify-between mb-0.5 bg-red-50 rounded px-1.5 py-1 -mx-0.5">
-					<div class="flex items-center gap-1">
-						<svg class="w-3.5 h-3.5 text-red-600" fill="currentColor" viewBox="0 0 20 20">
-							<path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM7 9a1 1 0 000 2h6a1 1 0 100-2H7z" clip-rule="evenodd"/>
-						</svg>
-						<span class="text-xs font-bold text-red-700">{{ __('Discount') }}</span>
+				<!-- Discount Display: savings in green, with the applied coupon -->
+				<div
+					v-if="displayDiscountAmount > 0"
+					class="flex items-center justify-between gap-2 mb-0.5 bg-emerald-50 rounded px-1.5 py-1 -mx-0.5"
+				>
+					<div class="flex items-center gap-1.5 min-w-0">
+						<FeatherIcon
+							name="tag"
+							class="w-3.5 h-3.5 text-emerald-700 flex-shrink-0"
+						/>
+						<span class="text-xs font-bold text-emerald-800">{{
+							__("Customer saves")
+						}}</span>
+						<span
+							v-if="cartStore.appliedCoupon"
+							class="inline-flex items-center rounded-full border border-emerald-300 bg-white ps-2 text-[11px] font-bold text-emerald-800 min-w-0"
+						>
+							<span class="truncate" dir="ltr">{{
+								cartStore.appliedCoupon.code
+							}}</span>
+							<button
+								type="button"
+								@click="cartStore.removeDiscountFromCart()"
+								class="w-7 h-6 flex items-center justify-center hover:text-red-700"
+								:aria-label="
+									__('Remove coupon {0}', [cartStore.appliedCoupon.code])
+								"
+							>
+								<FeatherIcon name="x" class="w-3 h-3" />
+							</button>
+						</span>
 					</div>
-					<span class="text-sm font-extrabold text-red-600 text-center min-w-[60px]">{{ formatCurrency(discountAmount) }}</span>
+					<span class="text-sm font-extrabold text-emerald-700 tabular-nums" dir="ltr">
+						−{{ formatCurrency(displayDiscountAmount) }}
+					</span>
+				</div>
+				<!-- PN-130: discount split by source (F&F vs promotion vs coupon…) -->
+				<div
+					v-for="row in discountBreakdownRows"
+					:key="row.key"
+					class="flex items-center justify-between text-[10px] px-1.5 -mx-0.5 mb-0.5"
+					data-testid="discount-breakdown-row"
+				>
+					<span :class="['font-medium', row.textClass]">{{ row.label }}</span>
+					<span class="font-semibold text-gray-700 text-center min-w-[60px]"
+						>-{{ formatCurrency(row.amount) }}</span
+					>
 				</div>
 
 				<div class="flex items-center justify-between text-xs text-gray-600">
 					<div class="flex items-center gap-1">
-						<svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+						<svg
+							class="w-3.5 h-3.5 text-gray-500"
+							fill="none"
+							stroke="currentColor"
+							viewBox="0 0 24 24"
+						>
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+							/>
 						</svg>
-						<span class="font-medium">{{ __('Tax') }}</span>
+						<span class="font-medium">{{ __("Tax") }}</span>
 					</div>
-					<span class="font-bold text-gray-900 text-center min-w-[60px]">{{ formatCurrency(taxAmount) }}</span>
+					<span class="font-bold text-gray-900 text-center min-w-[60px]">{{
+						formatCurrency(taxAmount)
+					}}</span>
 				</div>
 			</div>
 
 			<!-- Grand Total -->
 			<div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-2.5 mb-1.5">
 				<div class="flex items-center justify-between">
-					<span class="text-sm font-extrabold text-gray-900">{{ __('Grand Total') }}</span>
-					<span class="text-lg sm:text-xl font-extrabold text-blue-600 text-center min-w-[60px]">
-						{{ formatCurrency(grandTotal) }}
+					<span class="text-sm font-extrabold text-gray-900">{{
+						__("Grand Total")
+					}}</span>
+					<span
+						class="text-lg sm:text-xl font-extrabold text-blue-600 text-center min-w-[60px]"
+					>
+						{{ formatCurrency(displayGrandTotal) }}
 					</span>
 				</div>
 			</div>
 
-			<!-- Review progress (POS Setting "Require Cart Item Review"): select-all lives in the bar under Offers/Coupon -->
+			<!-- Review progress (POS Setting "Require Cart Item Review") -->
 			<p
 				v-if="requireCartItemReview && items.length > 0"
 				data-test="review-progress"
 				class="text-[11px] font-semibold mb-1 flex items-center gap-1 flex-wrap"
 				:class="unreviewedItems.length === 0 ? 'text-green-700' : 'text-amber-700'"
 			>
-				<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
-					<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-				</svg>
-				<span>{{ __('{0} of {1} items reviewed', [reviewedCount, items.length]) }}</span>
+				<FeatherIcon name="check" class="w-3 h-3" />
+				<span>{{ __("{0} of {1} items reviewed", [reviewedCount, items.length]) }}</span>
 				<span v-if="reviewedCount === 0" class="font-normal text-gray-500">
-					— {{ __('tick items to checkout') }}
+					— {{ __("tick items to checkout") }}
 				</span>
 			</p>
 
@@ -851,21 +1850,35 @@
 				<button
 					type="button"
 					data-test="checkout-button"
-					@click="handleCheckout"
+					@click="handleProceedToPayment"
 					:disabled="!canCheckout"
 					:class="[
 						'flex-1 py-2.5 px-3 rounded-lg font-bold text-xs text-white transition-all flex items-center justify-center touch-manipulation',
 						!canCheckout
 							? 'bg-gray-300 cursor-not-allowed'
-							: 'bg-blue-600 hover:bg-blue-700 active:bg-blue-800 shadow-lg hover:shadow-xl active:scale-[0.98]'
+							: 'bg-blue-600 hover:bg-blue-700 active:bg-blue-800 shadow-lg hover:shadow-xl active:scale-[0.98]',
 					]"
 					:aria-label="__('Proceed to payment')"
-					:title="canCheckout || !requireCartItemReview ? __('Proceed to payment') : __('Tick at least one item to checkout')"
+					:title="
+						canCheckout || !requireCartItemReview
+							? __('Proceed to payment')
+							: __('Tick at least one item to checkout')
+					"
 				>
-					<svg class="w-4 h-4 me-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-						<path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+					<svg
+						class="w-4 h-4 me-1.5"
+						fill="none"
+						stroke="currentColor"
+						viewBox="0 0 24 24"
+						stroke-width="2"
+					>
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"
+						/>
 					</svg>
-					<span>{{ __('Checkout') }}</span>
+					<span>{{ __("Checkout") }}</span>
 				</button>
 
 				<!-- Hold Order Button (Secondary - 50% width) -->
@@ -880,24 +1893,30 @@
 						'flex-1 py-2.5 px-2 rounded-lg font-semibold text-xs transition-all touch-manipulation flex items-center justify-center',
 						isSavingDraft
 							? 'bg-orange-100 text-orange-400 cursor-not-allowed opacity-75'
-							: 'text-orange-700 bg-orange-50 hover:bg-orange-100 active:bg-orange-200 active:scale-[0.98]'
+							: 'text-orange-700 bg-orange-50 hover:bg-orange-100 active:bg-orange-200 active:scale-[0.98]',
 					]"
-					:aria-label="isSavingDraft ? __('Saving draft...') : __('Hold order as draft')"
+					:aria-label="isSavingDraft ? __('Saving draft...') : __('Hold')"
 				>
-					<svg
+					<FeatherIcon
 						v-if="isSavingDraft"
+						name="loader"
 						class="animate-spin w-4 h-4 me-1.5 text-orange-600"
-						xmlns="http://www.w3.org/2000/svg"
+					/>
+					<svg
+						v-else
+						class="w-4 h-4 me-1.5"
 						fill="none"
+						stroke="currentColor"
 						viewBox="0 0 24 24"
+						stroke-width="2"
 					>
-						<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-						<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"
+						/>
 					</svg>
-					<svg v-else class="w-4 h-4 me-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-						<path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/>
-					</svg>
-					<span>{{ isSavingDraft ? __('Saving...') : __('Hold', null, 'order') }}</span>
+					<span>{{ isSavingDraft ? __("Saving...") : __("Hold") }}</span>
 				</button>
 			</div>
 		</div>
@@ -1006,33 +2025,62 @@
  * IMPORTS
  * ============================================================================
  */
-import { usePOSCartStore } from "@/stores/posCart"
-import { usePOSOffersStore } from "@/stores/posOffers"
-import { usePOSOrderLossStore } from "@/stores/orderLoss"
-import { usePOSSettingsStore } from "@/stores/posSettings"
-import { useStockStore } from "@/stores/stock"
-import { useToast } from "@/composables/useToast"
-import { formatCurrency as formatCurrencyUtil } from "@/utils/currency"
-import { useFormatters } from "@/composables/useFormatters"
-import { isOffline } from "@/utils/offline"
-import { FeatherIcon } from "frappe-ui"
-import { offlineWorker } from "@/utils/offline/workerClient"
-import { createResource } from "frappe-ui"
-import { computed, onBeforeUnmount, onMounted, ref, watch, nextTick } from "vue"
-import EditItemDialog from "./EditItemDialog.vue"
+import { promoApi } from "@/utils/promoApi";
+import { usePOSCartStore } from "@/stores/posCart";
+import { usePOSSettingsStore } from "@/stores/posSettings";
+import { usePOSOffersStore } from "@/stores/posOffers";
+import { useCustomerSearchStore } from "@/stores/customerSearch";
+import { DEFAULT_CURRENCY, formatCurrency as formatCurrencyUtil } from "@/utils/currency";
+import { useFormatters } from "@/composables/useFormatters";
+import { useCartSort } from "@/composables/useCartSort";
+import { isOffline } from "@/utils/offline";
+import { nestFreeRows } from "@/utils/gwpSameItemFreeRows";
+import { useItemSearchStore } from "@/stores/itemSearch";
+import { offlineWorker } from "@/utils/offline/workerClient";
+import { logger } from "@/utils/logger";
+import { FeatherIcon } from "frappe-ui";
+import { useStockStore } from "@/stores/stock";
+import { usePOSOrderLossStore } from "@/stores/orderLoss";
+import { useToast } from "@/composables/useToast";
+
+const log = logger.create("InvoiceCart");
+import { createResource } from "frappe-ui";
+import { computed, onBeforeUnmount, onMounted, ref, watch, nextTick } from "vue";
+import EditItemDialog from "./EditItemDialog.vue";
+import { useLocale } from "@/composables/useLocale";
+import {
+	buildFnfCartMessages,
+	discountTotalsBySource,
+	fnfLineNote,
+	LINE_SOURCE,
+	lineBreakdown,
+	lineDiscountSource,
+	lineSourceLabel,
+	lineSourceShortLabel,
+	pickLocalizedMessage,
+} from "@/utils/friendsAndFamily";
+import {
+	getDisplayQuantity as getDisplayQuantityForLine,
+	resolvePaidQuantityFromDisplay as resolvePaidQtyForLine,
+} from "@/utils/gwpSameItemFreeRows";
 
 /**
  * ============================================================================
  * STORES & COMPOSABLES
  * ============================================================================
  */
-const cartStore = usePOSCartStore()      // Pinia store for cart state management
-const offersStore = usePOSOffersStore()  // Pinia store for offers/promotions
-const settingsStore = usePOSSettingsStore()
-const stockStore = useStockStore()
-const orderLossStore = usePOSOrderLossStore()
-const { showError, showWarning } = useToast()
-const { formatQuantity } = useFormatters() // Quantity formatting utilities
+const cartStore = usePOSCartStore(); // Pinia store for cart state management
+const settingsStore = usePOSSettingsStore(); // Pinia store for POS settings
+const offersStore = usePOSOffersStore(); // Pinia store for offers/promotions
+const customerSearchStore = useCustomerSearchStore(); // Pinia store for customer search
+const { formatQuantity, formatDate } = useFormatters(); // Quantity and date formatting utilities
+const stockStore = useStockStore();
+const orderLossStore = usePOSOrderLossStore();
+const { showError, showWarning } = useToast();
+
+function handleProceedToPayment() {
+	handleCheckout();
+}
 
 /**
  * ============================================================================
@@ -1072,9 +2120,10 @@ const props = defineProps({
 		default: 0,
 	},
 	posProfile: String,
+	company: String,
 	currency: {
 		type: String,
-		default: "USD",
+		default: DEFAULT_CURRENCY,
 	},
 	appliedOffers: {
 		type: Array,
@@ -1084,6 +2133,10 @@ const props = defineProps({
 		type: Array,
 		default: () => [],
 	},
+	allowPosExpense: {
+		type: Boolean,
+		default: false,
+	},
 	isSavingDraft: {
 		type: Boolean,
 		default: false,
@@ -1092,7 +2145,7 @@ const props = defineProps({
 		type: String,
 		default: null,
 	},
-})
+});
 
 /**
  * ============================================================================
@@ -1101,51 +2154,349 @@ const props = defineProps({
  * Events emitted to parent component for cart operations
  */
 const emit = defineEmits([
-	"close-draft",        // () - Close currently loaded draft and release lock
-	"update-quantity",    // (lineRef, newQty, uom?) - Update line quantity
-	"remove-item",        // (lineRef, uom?) - Remove line from cart
-	"select-customer",    // (customer) - Select/change customer
-	"create-customer",    // (searchText) - Open create customer dialog
+	"update-quantity", // (itemCode, newQty, uom?) - Update item quantity
+	"remove-item", // (itemCode, uom?) - Remove item from cart
+	"select-customer", // (customer) - Select/change customer
+	"edit-customer", // (customer) - Open edit customer dialog
+	"create-customer", // (searchText) - Open create customer dialog
 	"proceed-to-payment", // () - Navigate to payment screen
-	"clear-cart",         // () - Clear all items from cart
-	"save-draft",         // () - Save current cart as draft/hold order
-	"apply-coupon",       // () - Open coupon application dialog
-	"show-coupons",       // () - Show available coupons
-	"show-offers",        // () - Show available offers dialog
-	"remove-offer",       // (offerId) - Remove applied offer
-	"update-uom",         // (lineRef, newUom) - Change line's unit of measure
-	"edit-item",          // (item) - Open item edit dialog
-	"add-mrp-line",       // (item) - Bill this item again at a different MRP
-	"view-shift",         // () - View current shift details
-	"show-drafts",        // () - Show draft/held orders
-	"show-history",       // () - Show invoice history
-	"show-return",        // () - Open return invoice dialog
-	"close-shift",        // () - Close current shift
-])
+	"clear-cart", // () - Clear all items from cart
+	"save-draft", // () - Save current cart as draft/hold order
+	"apply-coupon", // () - Open coupon application dialog
+	"show-coupons", // () - Show available coupons
+	"show-offers", // () - Show available offers dialog
+	"remove-offer", // (offerId) - Remove applied offer
+	"update-uom", // (itemCode, newUom) - Change item's unit of measure
+	"edit-item", // (item) - Open item edit dialog
+	"view-shift", // () - View current shift details
+	"show-drafts", // () - Show draft/held orders
+	"show-history", // () - Show invoice history
+	"show-return", // () - Open return invoice dialog
+	"show-expense", // () - Open POS expense dialog
+	"close-shift", // () - Close current shift
+	"show-shift-history", // () - Open shift history dialog
+	"close-draft", // () - Close the draft being edited and release its lock
+	"add-mrp-line", // (item) - Bill this item again at another MRP
+	// "create-sales-order", // () - Create Sales Order // Removed as per instruction
+]);
+
+// Cart sort composable (must be after defineProps)
+const {
+	cartSortBy,
+	cartSortOrder,
+	showCartSortDropdown,
+	sortedItems,
+	CART_SORT_OPTIONS,
+	CART_SORT_ICONS,
+	toggleCartSortDropdown,
+	handleCartSortToggle,
+	getCartSortLabel,
+	getCartSortIconState,
+} = useCartSort(
+	() => props.items,
+	computed(() => settingsStore.cartLifo)
+);
 
 /**
- * ============================================================================
- * REACTIVE STATE
+ * Display cart lines with each free gift nested under the line that earned it.
+ * Same-SKU GWP gifts carved out of a line (buy 2 get 1 free → 2 paid + 1 free
+ * after 3 scans) count in that line's `_bundledFreeQty`.
+ */
+const displayCartItems = computed(() => nestFreeRows(sortedItems.value));
+
+// Last-touched line: highlighted for 600ms and scrolled into view
+const cartListRef = ref(null);
+const flashKey = ref(null);
+let flashTimer = null;
+
+// The line's own id (au multi-MRP), falling back to item_code for lines held by an older build.
+const lineRef = (item) => item.line_id || item.item_code;
+
+function lineKey(item) {
+	return item.line_id || `${item.item_code}-${item.uom || ""}`;
+}
+
+const itemSearchStore = useItemSearchStore();
+
+/** Normalised "search in cart" query. Empty string means "show everything". */
+const cartSearchQuery = computed(() => cartSearch.value.trim().toLowerCase());
+
+/**
+ * Instant in-memory match test for a single cart line.
+ *
+ * Mirrors the customer search: zero-latency, no server round-trip.
+ * Matches on item_code and item_name so the operator can confirm whether a;
+ * given part is already in the cart. An empty query matches every line.
+ *
+ * @param {Object} item Cart line;
+ * @returns {Boolean} True when the line should stay visible;
+ */
+const itemMatchesSearch = (item) => {
+	const query = cartSearchQuery.value;
+	if (!query) return true;
+
+	const code = (item.item_code || "").toLowerCase();
+	const name = (item.item_name || "").toLowerCase();
+
+	return code.includes(query) || name.includes(query);
+}
+
+/** Number of cart lines matching the current query — drives the "not in cart" hint. */
+const cartMatchCount = computed(() => {
+	if (!cartSearchQuery.value) return props.items.length;
+	return props.items.filter(itemMatchesSearch).length;
+});
+
+/** Clear the cart search whenever the cart empties, so a stale query can't hide a fresh cart. */
+watch(
+	() => props.items.length,
+	(length) => {
+		if (length === 0) cartSearch.value = "";
+	},
+);
+
+/**
+ * POS Setting "Require Cart Item Review". When off, no checkbox or progress;
+ * line is rendered and checkout only needs a non-empty cart.
+ */
+const requireCartItemReview = computed(
+	() => settingsStore.requireCartItemReview,
+);
+
+/** POS Setting "Allow Multiple MRP Per Item". */
+const allowMultipleMrp = computed(() => settingsStore.allowsMultipleMrp());
+
+// A line's price only needs to announce itself as an MRP when the item is on;
+// more than one line.
+const multiLineItemCodes = computed(() => {
+	const seen = new Map();
+	for (const item of props.items) {
+		seen.set(item.item_code, (seen.get(item.item_code) || 0) + 1);
+	}
+	return new Set(
+		[...seen.entries()].filter(([, count]) => count > 1).map(([code]) => code),
+	);
+});
+
+/** True when this item is billed on more than one line of this invoice. */
+const hasMultipleMrpLines = (item) =>
+	multiLineItemCodes.value.has(item.item_code);
+
+
+/**
+ * Cart lines the operator has ticked during the final review before checkout.
+ * Keyed by the line itself, so a tick survives quantity/price edits but not the;
+ * line being removed. Purely a visual confirmation aid: it is never written to;
+ * the invoice.
+ */
+const reviewedItems = ref(new Set());
+
+/** Identity of a cart line for the reviewed set. */
+const reviewKey = (item) => lineRef(item);
+
+/** True when the operator has ticked this cart line. */
+const isItemReviewed = (item) => reviewedItems.value.has(reviewKey(item));
+
+/** Toggle the reviewed tick on a cart line. */
+const toggleItemReviewed = (item) => {
+	const key = reviewKey(item);
+	const next = new Set(reviewedItems.value);
+	if (next.has(key)) next.delete(key);
+	else next.add(key);
+	reviewedItems.value = next;
+}
+
+/**
+ * Drop reviewed ticks for lines that left the cart (removed, cleared, or the;
+ * invoice was submitted), so a stale tick never carries over to a new line;
+ * with the same code.
+ */
+watch(
+	() => props.items.map(reviewKey),
+	(keys) => {
+		if (reviewedItems.value.size === 0) return;
+		const live = new Set(keys);
+		const next = new Set(
+			[...reviewedItems.value].filter((key) => live.has(key)),
+		);
+		if (next.size !== reviewedItems.value.size) reviewedItems.value = next;
+	},
+);
+
+/** Number of cart lines the operator has ticked. */
+const reviewedCount = computed(() => props.items.filter(isItemReviewed).length);
+
+/** Cart lines not yet ticked — while any exist, checkout stays blocked. */
+const unreviewedItems = computed(() =>
+	props.items.filter((item) => !isItemReviewed(item)),
+);
+
+/**
+ * Checkout needs a non-empty cart and, when review is required, at least one;
+ * ticked line — only ticked lines are ever invoiced.
+ */
+const canCheckout = computed(
+	() =>
+		!props.isSavingDraft &&
+		props.items.length > 0 &&
+		(!requireCartItemReview.value || reviewedCount.value > 0),
+);
+
+/** Whether the "unreviewed items will be removed" confirmation is open. */
+const showUnreviewedDialog = ref(false);
+
+/** Rows that fit in the unreviewed list before it scrolls; drives the "scroll to see all" hint. */
+const UNREVIEWED_LIST_VISIBLE_ROWS = 8;
+
+/**
+ * Expanded mode widens the confirmation dialog, lets the list grow taller and;
+ * wraps item code + name instead of truncating, so long names are readable.
+ */
+const unreviewedDialogExpanded = ref(false);
+
+/** Reopen the dialog in its compact size each time. */
+watch(showUnreviewedDialog, (open) => {
+	if (!open) unreviewedDialogExpanded.value = false;
+});
+
+/** Every cart line is ticked. */
+const allReviewed = computed(
+	() => props.items.length > 0 && unreviewedItems.value.length === 0,
+);
+
+/** Tick every line at once, or clear every tick when all are already ticked. */
+function toggleAllReviewed() {
+	reviewedItems.value = allReviewed.value
+		? new Set()
+		: new Set(props.items.map(reviewKey));
+}
+
+/** True while unticked lines are being removed and offers resettle. */
+const removingUnreviewed = ref(false);
+
+/**
+ * Checkout entry point. With review required, every line ticked goes straight;
+ * to payment; unticked lines first need the cashier to confirm their removal.
+ */
+function handleCheckout() {
+	if (props.isSavingDraft || props.items.length === 0) return;
+	if (requireCartItemReview.value) {
+		if (reviewedCount.value === 0) {
+			showWarning(__("Tick the items you have reviewed before checkout"));
+			return;
+		}
+		if (unreviewedItems.value.length > 0) {
+			showUnreviewedDialog.value = true;
+			return;
+		}
+	}
+	emit("proceed-to-payment");
+}
+
+/**
+ * Wait for the cart store's offer recalculation (triggered by the removals,
+ * flush: "post" + server calls) to settle, so the payment screen opens with;
+ * final totals instead of having discounts change under the cashier. The;
+ * timeout keeps checkout usable if the offers endpoint hangs.
+ */
+async function waitForOffersToSettle(timeoutMs = 10000) {
+	await nextTick();
+	const start = Date.now();
+	while (cartStore.offersRecalcInProgress && Date.now() - start < timeoutMs) {
+		await new Promise((resolve) => setTimeout(resolve, 50));
+	}
+}
+
+/**
+ * Drop every unreviewed line from the cart, wait for offers to resettle, then;
+ * proceed to payment with what is left.
+ */
+async function confirmCheckoutReviewedOnly() {
+	if (removingUnreviewed.value) return;
+	removingUnreviewed.value = true;
+	try {
+		const dropped = unreviewedItems.value.map((item) => ({
+			ref: lineRef(item),
+			uom: item.uom,
+		}));
+		for (const { ref, uom } of dropped) {
+			cartStore.removeItem(ref, uom);
+		}
+		if (dropped.length > 0) {
+			showWarning(
+				__("{0} unreviewed item(s) removed from cart", [dropped.length]),
+			);
+		}
+		await waitForOffersToSettle();
+		showUnreviewedDialog.value = false;
+		emit("proceed-to-payment");
+	} finally {
+		removingUnreviewed.value = false;
+	}
+}
+
+
+function listedItem(item) {
+	return itemSearchStore.allItems?.find((i) => i.item_code === item.item_code);
+}
+
+// What a free gift would normally cost, so the cashier can tell the customer its value
+function giftValue(item) {
+	const listed = listedItem(item);
+	const unit = Number.parseFloat(listed?.price_list_rate ?? listed?.rate) || 0;
+	return unit * (Number.parseFloat(item.quantity) || 0);
+}
+
+// Gift picture from the free row, else from the item list (some offer engines send none)
+function giftImage(item) {
+	return item.image || listedItem(item)?.image || null;
+}
+
+watch(
+	() => props.items.filter((i) => !i.is_free_item).map((i) => `${lineKey(i)}=${i.quantity}`),
+	async (lines, oldLines = []) => {
+		const touched = lines.find((line) => !oldLines.includes(line));
+		if (!touched) return;
+		flashKey.value = touched.slice(0, touched.lastIndexOf("="));
+		clearTimeout(flashTimer);
+		flashTimer = setTimeout(() => {
+			flashKey.value = null;
+		}, 600);
+		await nextTick();
+		cartListRef.value
+			?.querySelector(`[data-line-key="${CSS.escape(flashKey.value || "")}"]`)
+			?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+	}
+);
+
+/**
+ * Reactive State
  * ============================================================================
  */
 // Customer search state
-const customerSearch = ref("")              // Current search query
-const customerSearchContainer = ref(null)   // Ref to search container for click-outside detection
-const allCustomers = ref([])                // All customers loaded in memory for instant filtering
-const customersLoaded = ref(false)          // Flag indicating customers are ready
-const selectedIndex = ref(-1)               // Keyboard navigation index for search results
-const availableGiftCards = ref([])          // Available gift cards for current customer
-const previousCustomer = ref(null)          // Store previous customer for restore on blur
-
-// Cart search state - filters the already-added cart lines by item code / name
-const cartSearch = ref("")                  // Current in-cart search query
+const customerSearch = ref(""); // Current search query
+const customerSearchContainer = ref(null); // Ref to search container for click-outside detection
+const customerSearchFocused = ref(false); // Track if search input is focused
+const customerSearchInputRef = ref(null); // Ref to the native search input element
+// Use Pinia store for allCustomers (shared with CustomerDialog, synced on customer creation)
+const allCustomers = computed(() => customerSearchStore.allCustomers);
+const customersLoaded = computed(() => customerSearchStore.allCustomers.length > 0);
+const selectedIndex = ref(-1); // Keyboard navigation index for search results
+const availableGiftCards = ref([]); // Available gift cards for current customer
+const previousCustomer = ref(null); // Store previous customer for restore on blur
+const changingCustomer = ref(false); // Search shown over the selected customer
 
 // Edit item dialog state
-const showEditDialog = ref(false)           // Controls edit dialog visibility
-const selectedItem = ref(null)              // Item being edited
+const showEditDialog = ref(false); // Controls edit dialog visibility
+const selectedItem = ref(null); // Item being edited
 
 // UOM dropdown state - tracks which item's UOM dropdown is open (by item_code)
-const openUomDropdown = ref(null)
+const openUomDropdown = ref(null);
+
+const cartSearch = ref(""); // Current in-cart search query
+
+// Cart sort dropdown container (template ref for outside-click detection)
+const cartSortContainer = ref(null);
 
 /**
  * ============================================================================
@@ -1156,141 +2507,40 @@ const openUomDropdown = ref(null)
  */
 
 /**
- * Customers Resource
+ * Customer Loading
  *
- * Fetches all customers for the current POS Profile.
- * - Loads all customers into memory for instant in-memory filtering
- * - Caches customers in service worker for offline support
- * - On mount: First checks cache, then refreshes from server if online
- *
- * @endpoint pos_next.api.customers.get_customers
- * @cache Service Worker IndexedDB
+ * Uses the shared customerSearchStore for customer data.
+ * This ensures customers are synced across all components (InvoiceCart, CustomerDialog).
+ * New customers are immediately available after creation without page refresh.
  */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const customersResource = createResource({
-	url: "pos_next.api.customers.get_customers",
-	makeParams() {
-                return {
-                        search_term: "", // Empty to get all customers
-                        pos_profile: props.posProfile,
-                        limit: 0, // Get all customers
-                }
-        },
-	auto: false, // Don't auto-load - check offline status first
-	async onSuccess(data) {
-		const customers = data?.message || data || []
-		allCustomers.value = customers
-		customersLoaded.value = true
-
-		// Also cache in worker for offline support
-		await offlineWorker.cacheCustomers(customers)
-	},
-	onError(error) {
-		console.error("Error loading customers:", error)
-	},
-})
-
-// Load customers from cache first (instant), then from server if online
-;(async () => {
-        try {
-                // Always try cache first for instant load
-                const cachedCustomers = await offlineWorker.searchCachedCustomers("", 0)
-                if (cachedCustomers && cachedCustomers.length > 0) {
-                        allCustomers.value = cachedCustomers
-			customersLoaded.value = true
-		}
-	} catch (error) {
-		console.error("Error loading customers from cache:", error)
-	}
-
-	// Only fetch from server if online (to refresh cache)
-	if (!isOffline()) {
-		customersResource.reload()
-	}
-})()
-
-/**
- * Offers Resource
- *
- * Fetches all promotional offers for the current POS Profile.
- * - Loads available offers and stores them in Pinia offers store
- * - Only fetches when online (offers not cached for offline use)
- * - Used for the "Offers" button badge count and offers dialog
- *
- * @endpoint pos_next.api.offers.get_offers
- */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const offersResource = createResource({
-	url: "pos_next.api.offers.get_offers",
-	makeParams() {
-		return {
-			pos_profile: props.posProfile,
-			customer: props.customer?.name || props.customer || "",
-		}
-	},
-	auto: false, // Don't auto-load - check offline status first
-	onSuccess(data) {
-		const offers = data?.message || data || []
-		offersStore.setAvailableOffers(offers)
-	},
-	onError(error) {
-		console.error("Error loading offers:", error)
-	},
-})
-
-/**
- * Offers are customer-specific: a Pricing Rule can be restricted via
- * "Applicable For" (Customer / Customer Group / Territory). Until a customer is
- * selected we cannot know which offers apply, so nothing is shown. Offers are
- * (re)fetched whenever the selected customer changes so only the rules valid for
- * that customer's group/territory are listed.
- */
-function refreshOffers() {
-	const customer = props.customer?.name || props.customer
-
-	// Always drop the previous customer's offers first. Otherwise, while the new
-	// customer's offers are still loading, offers targeted at the previous
-	// customer group would remain eligible and could be auto-applied.
-	offersStore.clearOffers()
-
-	if (customer && props.posProfile && !isOffline()) {
-		offersResource.reload()
-	}
+// Load customers via the shared Pinia store (if not already loaded)
+if (props.posProfile) {
+	customerSearchStore.loadAllCustomers(props.posProfile);
 }
 
-function handleHoldOrder() {
-	if (props.isSavingDraft) {
-		return
-	}
-
-	const customerValue = props.customer?.name || props.customer
-
-	if (!customerValue) {
-		showWarning(__("Please select a customer before holding the order"))
-		return
-	}
-
-	emit("save-draft")
-}
-
-// Fetch offers whenever the POS profile OR customer becomes available / changes.
-// Using an immediate watcher (instead of a one-shot call during setup) avoids a
-// mount-time race: if posProfile/customer isn't ready on first render, the fetch
-// used to be skipped with nothing to retrigger it, so offers only appeared after
-// a full page reload / cache clear. The watcher re-runs as soon as a prop lands.
+// Load offers on component init (uses shared store method to prevent duplicate fetches)
+// ensureOffersFetched handles both online/offline cases and caching
+// au: offers are customer-targeted, so refetch whenever profile or customer changes.
 watch(
 	() => [props.posProfile, props.customer?.name || props.customer],
-	() => refreshOffers(),
-	{ immediate: true },
-)
+	([posProfile, customerName]) => {
+		if (posProfile) offersStore.ensureOffersFetched(posProfile, customerName || null);
+	},
+	{ immediate: true }
+);
 
-// Re-fetch when connectivity is restored - a transient offline state at load
-// would otherwise skip the fetch with no retry.
-function handleBackOnline() {
-	refreshOffers()
+function handleHoldOrder() {
+	if (props.isSavingDraft) return;
+	if (!(props.customer?.name || props.customer)) {
+		showWarning(__("Please select a customer before holding the order"));
+		return;
+	}
+	emit("save-draft");
 }
-onMounted(() => window.addEventListener("online", handleBackOnline))
-onBeforeUnmount(() => window.removeEventListener("online", handleBackOnline))
+
+function customerAddress(cust) {
+	return cust?.address || cust?.primary_address || cust?.customer_address || "";
+}
 
 /**
  * Gift Cards Resource
@@ -1303,18 +2553,53 @@ onBeforeUnmount(() => window.removeEventListener("online", handleBackOnline))
  * @endpoint pos_next.api.offers.get_active_coupons
  */
 const giftCardsResource = createResource({
-	url: "pos_next.api.offers.get_active_coupons",
+	url: promoApi.getActiveCoupons(),
 	makeParams() {
+		const customerName = props.customer?.name || props.customer;
 		return {
-			customer: props.customer?.name || props.customer,
-			company: props.posProfile, // Will get company from profile
-		}
+			customer: customerName,
+			company: props.company,
+		};
 	},
 	auto: false,
 	onSuccess(data) {
-		availableGiftCards.value = data?.message || data || []
+		availableGiftCards.value = data?.message || data || [];
 	},
-})
+});
+
+const customerLpInfo = ref({
+	wallet_enabled: false,
+	balance_points: 0,
+	balance_iqd: 0,
+});
+
+const customerLpResource = createResource({
+	url: "pos_next.api.wallet.get_wallet_info",
+	makeParams() {
+		const customerName = props.customer?.name || props.customer;
+		return {
+			customer: customerName,
+			company: props.company,
+			pos_profile: props.posProfile,
+		};
+	},
+	auto: false,
+	onSuccess(data) {
+		const payload = data?.message || data || {};
+		customerLpInfo.value = {
+			wallet_enabled: Boolean(payload.wallet_enabled),
+			balance_points: Number(payload.balance_points) || 0,
+			balance_iqd: Number(payload.balance_iqd ?? payload.wallet_balance) || 0,
+		};
+	},
+	onError() {
+		customerLpInfo.value = {
+			wallet_enabled: false,
+			balance_points: 0,
+			balance_iqd: 0,
+		};
+	},
+});
 
 /**
  * Watch for customer changes to load their gift cards.
@@ -1324,15 +2609,38 @@ const giftCardsResource = createResource({
 watch(
 	() => props.customer,
 	(newCustomer) => {
-		if (newCustomer && props.posProfile && !isOffline()) {
-			giftCardsResource.reload()
+		const customerName = newCustomer?.name || newCustomer;
+		if (customerName && props.company && !isOffline()) {
+			giftCardsResource.reload();
 		} else {
-			availableGiftCards.value = []
+			availableGiftCards.value = [];
 		}
-		// Offer (re)fetching on customer change is handled by the combined
-		// posProfile/customer watcher above.
-	},
-)
+
+		if (customerName && props.company && props.posProfile && !isOffline()) {
+			customerLpResource.reload();
+		} else {
+			customerLpInfo.value = {
+				wallet_enabled: false,
+				balance_points: 0,
+				balance_iqd: 0,
+			};
+		}
+	}
+);
+
+// Refresh wallet / LP balance after a completed sale when the cart is cleared
+// but the same customer stays selected (watch on customer alone won't re-fire).
+watch(
+	() => props.items?.length ?? 0,
+	(newLen, oldLen) => {
+		if (oldLen > 0 && newLen === 0) {
+			const customerName = props.customer?.name || props.customer;
+			if (customerName && props.company && props.posProfile && !isOffline()) {
+				customerLpResource.reload();
+			}
+		}
+	}
+);
 
 /**
  * ============================================================================
@@ -1345,7 +2653,65 @@ watch(
  * Used for the badge on the "Offers" button.
  * @returns {Number} Count of applied offers
  */
-const appliedOfferCount = computed(() => (props.appliedOffers || []).length)
+const appliedOfferCount = computed(() => (props.appliedOffers || []).length);
+
+/**
+ * Pre-computed customer lookup map for O(1) access by ID.
+ * Rebuilt when allCustomers changes.
+ */
+const customerMap = computed(() => {
+	const map = new Map();
+	for (const cust of allCustomers.value) {
+		map.set(cust.name, cust);
+	}
+	return map;
+});
+
+const customerSearchIndex = new Map();
+
+watch(allCustomers, () => customerSearchIndex.clear());
+
+function getCustomerIndex(cust) {
+	let idx = customerSearchIndex.get(cust);
+	if (!idx) {
+		const name = (cust.customer_name || "").toLowerCase();
+		idx = {
+			name,
+			mobile: (cust.mobile_no || "").toLowerCase(),
+			id: (cust.name || "").toLowerCase(),
+			vehicle: (cust.custom_vehicle_no || "").toLowerCase(),
+			address: (cust.address || cust.primary_address || cust.customer_address || "").toLowerCase(),
+			nameWords: name.split(" "),
+		}
+		customerSearchIndex.set(cust, idx);
+	}
+	return idx;
+}
+
+function scoreCustomer(idx, term) {
+	const { name, mobile, id, vehicle, address, nameWords } = idx;
+
+	if (name === term) return 100;
+	if (name.startsWith(term)) return 90;
+	if (mobile === term) return 88;
+	if (vehicle === term) return 86;
+	if (mobile.startsWith(term)) return 82;
+	if (vehicle.startsWith(term)) return 80;
+
+	for (const word of nameWords) {
+		if (word.startsWith(term)) return 78;
+	}
+
+	if (name.includes(term)) return 60;
+	if (mobile.includes(term)) return 55;
+	if (vehicle.includes(term)) return 52;
+	if (id.startsWith(term)) return 45;
+	if (id.includes(term)) return 30;
+	if (address.startsWith(term)) return 25;
+	if (address.includes(term)) return 15;
+
+	return 0;
+}
 
 /**
  * Instant customer search results with in-memory filtering.
@@ -1356,303 +2722,45 @@ const appliedOfferCount = computed(() => (props.appliedOffers || []).length)
  *
  * @returns {Array} Filtered customer objects matching search query
  */
-const customerSearchIndex = new Map()
-
-watch(allCustomers, () => customerSearchIndex.clear())
-
-function getCustomerIndex(cust) {
-	let idx = customerSearchIndex.get(cust)
-	if (!idx) {
-		const name = (cust.customer_name || "").toLowerCase()
-		idx = {
-			name,
-			mobile: (cust.mobile_no || "").toLowerCase(),
-			id: (cust.name || "").toLowerCase(),
-			vehicle: (cust.custom_vehicle_no || "").toLowerCase(),
-			address: (cust.address || cust.primary_address || cust.customer_address || "").toLowerCase(),
-			nameWords: name.split(" "),
-		}
-		customerSearchIndex.set(cust, idx)
-	}
-	return idx
-}
-
-function scoreCustomer(idx, term) {
-	const { name, mobile, id, vehicle, address, nameWords } = idx
-
-	if (name === term) return 100
-	if (name.startsWith(term)) return 90
-	if (mobile === term) return 88
-	if (vehicle === term) return 86
-	if (mobile.startsWith(term)) return 82
-	if (vehicle.startsWith(term)) return 80
-
-	for (const word of nameWords) {
-		if (word.startsWith(term)) return 78
-	}
-
-	if (name.includes(term)) return 60
-	if (mobile.includes(term)) return 55
-	if (vehicle.includes(term)) return 52
-	if (id.startsWith(term)) return 45
-	if (id.includes(term)) return 30
-	if (address.startsWith(term)) return 25
-	if (address.includes(term)) return 15
-
-	return 0
-}
-
 const customerResults = computed(() => {
-	const searchValue = customerSearch.value.trim().toLowerCase()
+	const searchValue = customerSearch.value.trim().toLowerCase();
 
+	// When focused with no/short search term, show frequent customers (top 5)
 	if (searchValue.length < 2) {
-		return []
+		if (customerSearchFocused.value) {
+			// Get frequent customer IDs from the store
+			// const frequentIds = customerSearchStore.frequentCustomers.slice(0, 5);
+			// if (frequentIds.length > 0) {
+			// 	const frequentCustomers = [];
+			// 	for (const id of frequentIds) {
+			// 		const cust = customerMap.value.get(id);
+			// 		if (cust) frequentCustomers.push(cust);
+			// 	}
+			// 	return frequentCustomers;
+			// }
+			// If no frequent customers, show first 5 from the list
+			return allCustomers.value.slice(0, 10);
+		}
+		return [];
 	}
 
-	const matches = []
+	// Instant in-memory ranked filter (name, mobile, vehicle no., ID, address)
+	const matches = [];
 	for (const cust of allCustomers.value) {
-		const score = scoreCustomer(getCustomerIndex(cust), searchValue)
-		if (score > 0) matches.push({ cust, score })
+		const score = scoreCustomer(getCustomerIndex(cust), searchValue);
+		if (score > 0) matches.push({ cust, score });
 	}
-
-	matches.sort((a, b) => b.score - a.score)
-	return matches.slice(0, 20).map((entry) => entry.cust)
-})
+	matches.sort((a, b) => b.score - a.score);
+	return matches.slice(0, 20).map((entry) => entry.cust);
+});
 
 /**
  * Reset keyboard selection index when search results change.
  * Ensures the selection doesn't point to a non-existent result.
  */
 watch(customerResults, () => {
-	selectedIndex.value = -1
-})
-
-/** Normalised "search in cart" query. Empty string means "show everything". */
-const cartSearchQuery = computed(() => cartSearch.value.trim().toLowerCase())
-
-/**
- * Instant in-memory match test for a single cart line.
- *
- * Mirrors the customer search: zero-latency, no server round-trip.
- * Matches on item_code and item_name so the operator can confirm whether a
- * given part is already in the cart. An empty query matches every line.
- *
- * @param {Object} item Cart line
- * @returns {Boolean} True when the line should stay visible
- */
-const itemMatchesSearch = (item) => {
-	const query = cartSearchQuery.value
-	if (!query) return true
-
-	const code = (item.item_code || "").toLowerCase()
-	const name = (item.item_name || "").toLowerCase()
-
-	return code.includes(query) || name.includes(query)
-}
-
-/** Number of cart lines matching the current query — drives the "not in cart" hint. */
-const cartMatchCount = computed(() => {
-	if (!cartSearchQuery.value) return props.items.length
-	return props.items.filter(itemMatchesSearch).length
-})
-
-/** Clear the cart search whenever the cart empties, so a stale query can't hide a fresh cart. */
-watch(
-	() => props.items.length,
-	(length) => {
-		if (length === 0) cartSearch.value = ""
-	},
-)
-
-/**
- * POS Setting "Require Cart Item Review". When off, no checkbox or progress
- * line is rendered and checkout only needs a non-empty cart.
- */
-const requireCartItemReview = computed(
-	() => settingsStore.requireCartItemReview,
-)
-
-/** POS Setting "Allow Multiple MRP Per Item". */
-const allowMultipleMrp = computed(() => settingsStore.allowsMultipleMrp())
-
-// A line's price only needs to announce itself as an MRP when the item is on
-// more than one line.
-const multiLineItemCodes = computed(() => {
-	const seen = new Map()
-	for (const item of props.items) {
-		seen.set(item.item_code, (seen.get(item.item_code) || 0) + 1)
-	}
-	return new Set(
-		[...seen.entries()].filter(([, count]) => count > 1).map(([code]) => code),
-	)
-})
-
-/** True when this item is billed on more than one line of this invoice. */
-const hasMultipleMrpLines = (item) =>
-	multiLineItemCodes.value.has(item.item_code)
-
-// The line's own id, falling back to item_code for lines held by an older build.
-const lineRef = (item) => item.line_id || item.item_code
-
-/**
- * Cart lines the operator has ticked during the final review before checkout.
- * Keyed by the line itself, so a tick survives quantity/price edits but not the
- * line being removed. Purely a visual confirmation aid: it is never written to
- * the invoice.
- */
-const reviewedItems = ref(new Set())
-
-/** Identity of a cart line for the reviewed set. */
-const reviewKey = (item) => lineRef(item)
-
-/** True when the operator has ticked this cart line. */
-const isItemReviewed = (item) => reviewedItems.value.has(reviewKey(item))
-
-/** Toggle the reviewed tick on a cart line. */
-const toggleItemReviewed = (item) => {
-	const key = reviewKey(item)
-	const next = new Set(reviewedItems.value)
-	if (next.has(key)) next.delete(key)
-	else next.add(key)
-	reviewedItems.value = next
-}
-
-/**
- * Drop reviewed ticks for lines that left the cart (removed, cleared, or the
- * invoice was submitted), so a stale tick never carries over to a new line
- * with the same code.
- */
-watch(
-	() => props.items.map(reviewKey),
-	(keys) => {
-		if (reviewedItems.value.size === 0) return
-		const live = new Set(keys)
-		const next = new Set(
-			[...reviewedItems.value].filter((key) => live.has(key)),
-		)
-		if (next.size !== reviewedItems.value.size) reviewedItems.value = next
-	},
-)
-
-/** Number of cart lines the operator has ticked. */
-const reviewedCount = computed(() => props.items.filter(isItemReviewed).length)
-
-/** Cart lines not yet ticked — while any exist, checkout stays blocked. */
-const unreviewedItems = computed(() =>
-	props.items.filter((item) => !isItemReviewed(item)),
-)
-
-/**
- * Checkout needs a non-empty cart and, when review is required, at least one
- * ticked line — only ticked lines are ever invoiced.
- */
-const canCheckout = computed(
-	() =>
-		!props.isSavingDraft &&
-		props.items.length > 0 &&
-		(!requireCartItemReview.value || reviewedCount.value > 0),
-)
-
-/** Whether the "unreviewed items will be removed" confirmation is open. */
-const showUnreviewedDialog = ref(false)
-
-/** Rows that fit in the unreviewed list before it scrolls; drives the "scroll to see all" hint. */
-const UNREVIEWED_LIST_VISIBLE_ROWS = 8
-
-/**
- * Expanded mode widens the confirmation dialog, lets the list grow taller and
- * wraps item code + name instead of truncating, so long names are readable.
- */
-const unreviewedDialogExpanded = ref(false)
-
-/** Reopen the dialog in its compact size each time. */
-watch(showUnreviewedDialog, (open) => {
-	if (!open) unreviewedDialogExpanded.value = false
-})
-
-/** Every cart line is ticked. */
-const allReviewed = computed(
-	() => props.items.length > 0 && unreviewedItems.value.length === 0,
-)
-
-/** Tick every line at once, or clear every tick when all are already ticked. */
-function toggleAllReviewed() {
-	reviewedItems.value = allReviewed.value
-		? new Set()
-		: new Set(props.items.map(reviewKey))
-}
-
-/** True while unticked lines are being removed and offers resettle. */
-const removingUnreviewed = ref(false)
-
-/**
- * Checkout entry point. With review required, every line ticked goes straight
- * to payment; unticked lines first need the cashier to confirm their removal.
- */
-function handleCheckout() {
-	if (props.isSavingDraft || props.items.length === 0) return
-	if (requireCartItemReview.value) {
-		if (reviewedCount.value === 0) {
-			showWarning(__("Tick the items you have reviewed before checkout"))
-			return
-		}
-		if (unreviewedItems.value.length > 0) {
-			showUnreviewedDialog.value = true
-			return
-		}
-	}
-	emit("proceed-to-payment")
-}
-
-/**
- * Wait for the cart store's offer recalculation (triggered by the removals,
- * flush: "post" + server calls) to settle, so the payment screen opens with
- * final totals instead of having discounts change under the cashier. The
- * timeout keeps checkout usable if the offers endpoint hangs.
- */
-async function waitForOffersToSettle(timeoutMs = 10000) {
-	await nextTick()
-	const start = Date.now()
-	while (cartStore.offersRecalcInProgress && Date.now() - start < timeoutMs) {
-		await new Promise((resolve) => setTimeout(resolve, 50))
-	}
-}
-
-/**
- * Drop every unreviewed line from the cart, wait for offers to resettle, then
- * proceed to payment with what is left.
- */
-async function confirmCheckoutReviewedOnly() {
-	if (removingUnreviewed.value) return
-	removingUnreviewed.value = true
-	try {
-		const dropped = unreviewedItems.value.map((item) => ({
-			ref: lineRef(item),
-			uom: item.uom,
-		}))
-		for (const { ref, uom } of dropped) {
-			cartStore.removeItem(ref, uom)
-		}
-		if (dropped.length > 0) {
-			showWarning(
-				__("{0} unreviewed item(s) removed from cart", [dropped.length]),
-			)
-		}
-		await waitForOffersToSettle()
-		showUnreviewedDialog.value = false
-		emit("proceed-to-payment")
-	} finally {
-		removingUnreviewed.value = false
-	}
-}
-
-/**
- * Cart lines newest-first, so the item just added is visible without scrolling.
- * This is display-only: props.items keeps its insertion order, which is the
- * order the lines are written to the invoice.
- * @returns {Array} Cart items in reverse insertion order
- */
-const displayedItems = computed(() => [...props.items].reverse())
+	selectedIndex.value = -1;
+});
 
 /**
  * Total quantity of all items in cart (including free items).
@@ -1661,11 +2769,62 @@ const displayedItems = computed(() => [...props.items].reverse())
  */
 const totalQuantity = computed(() => {
 	return props.items.reduce((sum, item) => {
-		const qty = item.quantity || 0
-		const freeQty = item.free_qty || 0
-		return sum + qty + freeQty
-	}, 0)
-})
+		const qty = item.quantity || 0;
+		// For dedicated free item rows, quantity IS the free qty — don't double-count
+		const freeQty = item.is_free_item ? 0 : item.free_qty || 0;
+		return sum + qty + freeQty;
+	}, 0);
+});
+
+/**
+ * Display subtotal adjusted for tax-inclusive mode.
+ *
+ * When tax is inclusive, the raw subtotal from the store includes tax.
+ * For clear cashier display, we show:
+ * - Subtotal: Net amount (before tax) = gross - tax
+ * - Tax: The extracted tax amount
+ * - Grand Total: gross amount = Subtotal + Tax
+ *
+ * When tax is exclusive, subtotal is already net (before tax).
+ *
+ * @returns {Number} Subtotal amount to display (net amount before tax)
+ */
+const displaySubtotal = computed(() => {
+	if (cartStore.taxInclusive) {
+		// Tax inclusive: subtotal from store is gross (includes tax)
+		// Display the net amount (before tax) for clarity
+		return props.subtotal - props.taxAmount;
+	}
+	// Tax exclusive: subtotal is already net (before tax)
+	return props.subtotal;
+});
+
+/**
+ * Display grand total that visually equals Subtotal + Tax - Discount.
+ *
+ * This ensures the math is intuitive for cashiers:
+ * Grand Total = displaySubtotal + Tax - Discount
+ *
+ * @returns {Number} Grand total amount to display
+ */
+const displayGrandTotal = computed(() => {
+	return displaySubtotal.value + props.taxAmount - displayDiscountAmount.value;
+});
+
+/**
+ * Sum line discounts directly from cart items for instant, exact footer display.
+ * Avoids waiting on incremental cache updates after offer application.
+ */
+const displayDiscountAmount = computed(() => {
+	const lineDiscounts = props.items.reduce(
+		(sum, item) => sum + (Number.parseFloat(item.discount_amount) || 0),
+		0
+	);
+	const storeDiscount = Number.parseFloat(props.discountAmount) || 0;
+	// Prefer the larger value: store total includes header/additional discounts;
+	// line sum is fresher when offer stamps land before the incremental cache.
+	return Math.max(lineDiscounts, storeDiscount);
+});
 
 /**
  * ============================================================================
@@ -1683,7 +2842,47 @@ const totalQuantity = computed(() => {
  * @param {Event} event - Input event from search field
  */
 function handleSearchInput(event) {
-	customerSearch.value = event.target.value
+	customerSearch.value = event.target.value;
+}
+
+// Track if customer history has been loaded this session
+const customerHistoryLoaded = ref(false);
+
+/**
+ * Handle search input focus - shows frequent customers dropdown.
+ */
+function handleSearchFocus() {
+	customerSearchFocused.value = true;
+	// Load customer history only once per session for faster subsequent focuses
+	if (!customerHistoryLoaded.value) {
+		customerSearchStore.loadCustomerHistory();
+		customerHistoryLoaded.value = true;
+	}
+}
+
+/**
+ * Handle search input blur - hides dropdown after a short delay.
+ * Short delay as fallback for keyboard/tab navigation (mousedown.prevent handles click cases).
+ */
+function handleSearchBlur() {
+	// Reduced delay - mousedown.prevent handles most cases, this is just for keyboard nav
+	setTimeout(() => {
+		customerSearchFocused.value = false;
+		// Nothing typed: keep the selected customer
+		if (!customerSearch.value.trim()) changingCustomer.value = false;
+	}, 100);
+}
+
+/** Open customer search over the selected customer, keeping it until another is picked. */
+async function startChangingCustomer() {
+	changingCustomer.value = true;
+	await nextTick();
+	customerSearchInputRef.value?.focus();
+}
+
+/** A customer saved with only a phone number as the name */
+function isPhoneName(name) {
+	return /^\+?[\d\s-]{6,}$/.test(String(name || "").trim());
 }
 
 /**
@@ -1696,61 +2895,52 @@ function handleSearchInput(event) {
  * @param {KeyboardEvent} event - Keyboard event from search input
  */
 function handleKeydown(event) {
-	if (customerResults.value.length === 0) return
+	if (customerResults.value.length === 0) return;
 
 	if (event.key === "ArrowDown") {
-		event.preventDefault()
-		selectedIndex.value = Math.min(
-			selectedIndex.value + 1,
-			customerResults.value.length - 1,
-		)
+		event.preventDefault();
+		selectedIndex.value = Math.min(selectedIndex.value + 1, customerResults.value.length - 1);
 	} else if (event.key === "ArrowUp") {
-		event.preventDefault()
-		selectedIndex.value = Math.max(selectedIndex.value - 1, -1)
+		event.preventDefault();
+		selectedIndex.value = Math.max(selectedIndex.value - 1, -1);
 	} else if (event.key === "Enter") {
-		event.preventDefault()
-		if (
-			selectedIndex.value >= 0 &&
-			selectedIndex.value < customerResults.value.length
-		) {
-			selectCustomer(customerResults.value[selectedIndex.value])
+		event.preventDefault();
+		if (selectedIndex.value >= 0 && selectedIndex.value < customerResults.value.length) {
+			selectCustomer(customerResults.value[selectedIndex.value]);
 		} else if (customerResults.value.length === 1) {
 			// Auto-select if only one result
-			selectCustomer(customerResults.value[0])
+			selectCustomer(customerResults.value[0]);
 		}
 	} else if (event.key === "Escape") {
-		customerSearch.value = ""
+		customerSearch.value = "";
+		changingCustomer.value = false;
 	}
 }
 
 /**
  * Select a customer from search results.
  * Emits select-customer event and resets search state.
+ * Tracks customer selection for frequency-based suggestions.
  * @param {Object} cust - Customer object to select
  */
 function selectCustomer(cust) {
-	emit("select-customer", cust)
-	customerSearch.value = ""
-	selectedIndex.value = -1
-	previousCustomer.value = null
+	// Track selection for frequent customers feature
+	customerSearchStore.trackCustomerSelection(cust.name);
+	emit("select-customer", cust);
+	customerSearch.value = "";
+	selectedIndex.value = -1;
+	customerSearchFocused.value = false;
+	previousCustomer.value = null;
+	changingCustomer.value = false;
 }
 
 /**
- * Switch to edit/search mode for customer.
- * Saves current customer to allow restoring on blur.
- */
-async function editCustomer() {
-	previousCustomer.value = props.customer
-	await clearCustomer()
-}
-
-/**
- * Remove customer permanently.
- * Does not save for restore.
+ * Remove the selected customer.
+ * Clears the customer and focuses the search input.
  */
 async function removeCustomer() {
-	previousCustomer.value = null
-	await clearCustomer()
+	previousCustomer.value = null;
+	await clearCustomer();
 }
 
 /**
@@ -1758,11 +2948,11 @@ async function removeCustomer() {
  * Emits select-customer with null to deselect.
  */
 async function clearCustomer() {
-	emit("select-customer", null)
-	await nextTick()
-	const searchInput = document.getElementById("cart-customer-search")
+	emit("select-customer", null);
+	await nextTick();
+	const searchInput = document.getElementById("cart-customer-search");
 	if (searchInput) {
-		searchInput.focus()
+		searchInput.focus();
 	}
 }
 
@@ -1771,9 +2961,12 @@ async function clearCustomer() {
  * Pre-fills the new customer name with the search query.
  */
 function createNewCustomer() {
+	const searchValue = customerSearch.value;
+	// Close dropdown immediately
+	customerSearch.value = "";
+	customerSearchFocused.value = false;
 	// Emit event to open customer creation dialog
-	emit("create-customer", customerSearch.value)
-	customerSearch.value = ""
+	emit("create-customer", searchValue);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1788,12 +2981,150 @@ function createNewCustomer() {
  * @returns {String} 2-letter initials (uppercase)
  */
 function getInitials(name) {
-	if (!name) return "?"
-	const parts = name.split(" ")
+	if (!name || !name.trim()) return "?";
+	const parts = name.trim().split(/\s+/).filter(Boolean);
+	if (parts.length === 0) return "?";
+	const first = Array.from(parts[0])[0] || "?";
 	if (parts.length >= 2) {
-		return (parts[0][0] + parts[1][0]).toUpperCase()
+		const second = Array.from(parts[1])[0] || "?";
+		return (first + second).toUpperCase();
 	}
-	return name.substring(0, 2).toUpperCase()
+	return Array.from(parts[0]).slice(0, 2).join("").toUpperCase();
+}
+
+/**
+ * Effective discount % for badges. Coupon max_amount caps are stored as
+ * absolute amounts (discount_percentage=0), so derive % from amount/base.
+ */
+function isLockedFreeRow(item) {
+	return Boolean(item?.is_free_item || item?._isStandaloneFreeRow);
+}
+
+const getDisplayQuantity = getDisplayQuantityForLine;
+
+function serialList(item) {
+	return String(item?.serial_no || "")
+		.split("\n")
+		.filter((s) => s.trim());
+}
+
+function batchExpiry(item) {
+	return item?.batch_expiry_date || item?.expiry_date || null;
+}
+
+/** Amber when the batch expires within 30 days */
+function batchExpiryClass(item) {
+	const expiry = batchExpiry(item);
+	return expiry && new Date(expiry) - Date.now() < 30 * 86400000
+		? "text-amber-700 font-semibold"
+		: "";
+}
+
+/** "20% off (Fairy 3 pcs)": the discount and the offer or coupon that gave it */
+// Money the customer keeps on this line, from an offer, a gift or a coupon
+function lineSaving(item) {
+	return Number.parseFloat(item?.discount_amount) || 0;
+}
+
+function isGwpItem(item) {
+	return item?.discount_source === "gwp" || Number.parseFloat(item?.gwp_free_qty) > 0;
+}
+
+function hasBundledSameItemFree(item) {
+	if (item?.is_free_item || item?._isStandaloneFreeRow) {
+		return false;
+	}
+	const bundled = Number.parseFloat(item?._bundledFreeQty) || 0;
+	if (bundled > 0) return true;
+	if ((Number.parseFloat(item?.free_qty) || 0) > 0) return true;
+	return item?.discount_source === "free_item";
+}
+
+function isGiftSaving(item) {
+	return ["free_item", "gwp"].includes(item?.discount_source);
+}
+
+function savingOffer(item) {
+	const rules = Array.isArray(item.pricing_rules)
+		? item.pricing_rules
+		: String(item.pricing_rules || "").split(",");
+	return (props.appliedOffers || []).find(
+		(o) => rules.includes(o.code) || (o.rules || []).some((r) => rules.includes(r))
+	);
+}
+
+// What the customer gets on this line: "1 free", "20% off", "Coupon WELCOME10"
+function savingTitle(item) {
+	if (item.coupon_code) {
+		// A coupon stacked on a promotion names both
+		const pre = Number(item.pre_coupon_discount?.discount_percentage) || 0;
+		return pre > 0
+			? __("{0}% off + Coupon {1}", [pre.toFixed(0), item.coupon_code])
+			: __("Coupon {0}", [item.coupon_code]);
+	}
+	if (isGiftSaving(item)) {
+		const unit = Number.parseFloat(item.price_list_rate || item.rate) || 0;
+		const units = unit ? Math.round(lineSaving(item) / unit) : 0;
+		if (units > 0) return __("{0} free", [units]);
+	}
+	return __("{0}% off", [Number(getItemDiscountPercent(item)).toFixed(0)]);
+}
+
+// The offer that gave it, shown quieter beside the title
+function savingSource(item) {
+	return item.coupon_code ? "" : savingOffer(item)?.name || "";
+}
+
+const resolvePaidQuantityFromDisplay = resolvePaidQtyForLine;
+
+/**
+ * Net line amount. Uses `??` so a legitimate 0 (100% discount / free item)
+ * is not replaced by the full rate × qty.
+ */
+function getLineAmount(item) {
+	const amount = item?.amount;
+	if (amount !== null && amount !== undefined && amount !== "") {
+		return Number.parseFloat(amount) || 0;
+	}
+	return (Number.parseFloat(item?.rate) || 0) * (Number.parseFloat(item?.quantity) || 0);
+}
+
+/** Effective unit price after line discount (0 for a fully free line). */
+function getLineNetRate(item) {
+	const qty = Number.parseFloat(item?.quantity ?? item?.qty) || 0;
+	const hasDiscount =
+		(Number.parseFloat(item?.discount_amount) || 0) > 0 ||
+		(Number.parseFloat(item?.discount_percentage) || 0) > 0 ||
+		item?.is_free_item;
+	const rate = Number.parseFloat(item?.rate) || 0;
+	if (hasDiscount && qty > 0) {
+		// Gross (tax-mode independent) unit price after discount
+		const discount = Number.parseFloat(item?.discount_amount) || 0;
+		if (discount > 0) return Math.max(0, rate - discount / qty);
+		if (item?.is_free_item) return getLineAmount(item) / qty;
+		const pct = Number.parseFloat(item?.discount_percentage) || 0;
+		return Math.max(0, rate * (1 - pct / 100));
+	}
+	return rate;
+}
+
+/** Original list price to show struck through, or null when there is no discount. */
+function getLineStrikePrice(item) {
+	const list = Number.parseFloat(item?.price_list_rate ?? item?.rate) || 0;
+	const net = getLineNetRate(item);
+	return list > net + 0.0001 ? list : null;
+}
+
+function getItemDiscountPercent(item) {
+	const pct = Number.parseFloat(item?.discount_percentage) || 0;
+	if (pct > 0) return pct;
+	const discountAmount = Number.parseFloat(item?.discount_amount) || 0;
+	if (discountAmount <= 0) return 0;
+	const qty = Number.parseFloat(item?.quantity || item?.qty) || 0;
+	const rate = Number.parseFloat(item?.price_list_rate || item?.rate) || 0;
+	const base = qty * rate;
+	if (base <= 0) return 0;
+	return (discountAmount / base) * 100;
 }
 
 /**
@@ -1804,8 +3135,147 @@ function getInitials(name) {
  * @returns {String} Formatted currency string (e.g., "$1,234.56")
  */
 function formatCurrency(amount) {
-	return formatCurrencyUtil(Number.parseFloat(amount || 0), props.currency)
+	return formatCurrencyUtil(Number.parseFloat(amount || 0), props.currency);
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Friends & Family (PN-130): badge, line breakdown, cashier messages
+// ─────────────────────────────────────────────────────────────────────────────
+const { locale } = useLocale();
+
+const fnfCustomerBadge = computed(() => {
+	const eligibility = cartStore.fnfEligibility;
+	if (!eligibility?.eligible) return null;
+	const pct = Number(eligibility.discountPercentage || 0);
+	const override = cartStore.fnfCouponOverride;
+	return {
+		text: __("F&F {0}%", [String(Number(pct.toFixed(2)))]),
+		muted: Boolean(override),
+		title: override
+			? __("Coupon {0} applied instead of Friends & Family", [override.code || ""])
+			: pickLocalizedMessage(eligibility.customerMessage, locale.value) ||
+			  __("Friends & Family customer"),
+	};
+});
+
+const fnfCartMessages = computed(() =>
+	buildFnfCartMessages({
+		result: cartStore.fnfResult,
+		eligibility: cartStore.fnfEligibility,
+		couponOverride: cartStore.fnfCouponOverride,
+		locale: locale.value,
+		formatAmount: formatCurrency,
+		hasItems: props.items.length > 0,
+	})
+);
+
+const SOURCE_STYLES = {
+	[LINE_SOURCE.FRIENDS_AND_FAMILY]: {
+		badge: "bg-pink-50 text-pink-700 border-pink-200",
+		text: "text-pink-700",
+	},
+	[LINE_SOURCE.COUPON]: {
+		badge: "bg-purple-50 text-purple-700 border-purple-200",
+		text: "text-purple-700",
+	},
+	[LINE_SOURCE.PROMOTION]: {
+		badge: "bg-gradient-to-r from-red-50 to-orange-50 text-red-700 border-red-200",
+		text: "text-red-600",
+	},
+	[LINE_SOURCE.MANUAL]: {
+		badge: "bg-gradient-to-r from-red-50 to-orange-50 text-red-700 border-red-200",
+		text: "text-gray-600",
+	},
+};
+
+function sourceStyle(item) {
+	return SOURCE_STYLES[lineDiscountSource(item)] || SOURCE_STYLES[LINE_SOURCE.MANUAL];
+}
+
+function getLineSourceBadgeClass(item) {
+	return sourceStyle(item).badge;
+}
+
+function getLineSourceTextClass(item) {
+	return sourceStyle(item).text;
+}
+
+function getLineSourceShort(item) {
+	return lineSourceShortLabel(lineDiscountSource(item));
+}
+
+function getLineSourceTitle(item) {
+	return lineSourceLabel(lineDiscountSource(item));
+}
+
+/** Breakdown for discounted paid lines (free / gift lines keep their own badge). */
+function getLineBreakdownView(item) {
+	if (!item || item.is_free_item || item._isStandaloneFreeRow) return null;
+	if (isGwpItem(item) || hasBundledSameItemFree(item)) return null;
+	const view = lineBreakdown(item);
+	if (
+		view.discount <= 0 ||
+		view.source === LINE_SOURCE.FREE ||
+		view.source === LINE_SOURCE.NONE
+	) {
+		return null;
+	}
+	return { ...view, label: lineSourceLabel(view.source) };
+}
+
+/** F&F reason note, only while the customer is in the program. */
+function getFnfLineNoteView(item) {
+	if (!item || item.is_free_item) return null;
+	if (!cartStore.fnfEligibility?.eligible && !cartStore.fnfResult) return null;
+	if (cartStore.fnfCouponOverride) return null;
+	return fnfLineNote(item, { locale: locale.value });
+}
+
+function fnfToneClass(tone) {
+	switch (tone) {
+		case "success":
+			return "text-pink-800 font-semibold";
+		case "warning":
+			return "text-amber-700 font-medium";
+		case "info":
+			return "text-blue-700";
+		default:
+			return "text-gray-500";
+	}
+}
+
+const discountBreakdownRows = computed(() => {
+	const totals = discountTotalsBySource(props.items);
+	const rows = [];
+	const push = (key, label, amount, textClass) => {
+		if (amount > 0.004) rows.push({ key, label, amount, textClass });
+	};
+	push(
+		LINE_SOURCE.FRIENDS_AND_FAMILY,
+		__("Friends & Family discount"),
+		totals[LINE_SOURCE.FRIENDS_AND_FAMILY],
+		"text-pink-700"
+	);
+	push(
+		LINE_SOURCE.PROMOTION,
+		__("Promotion discount"),
+		totals[LINE_SOURCE.PROMOTION],
+		"text-red-600"
+	);
+	push(LINE_SOURCE.COUPON, __("Coupon discount"), totals[LINE_SOURCE.COUPON], "text-purple-700");
+	push(LINE_SOURCE.MANUAL, __("Manual discount"), totals[LINE_SOURCE.MANUAL], "text-gray-600");
+	const header = Number.parseFloat(cartStore.additionalDiscount) || 0;
+	const coupon = cartStore.appliedCoupon;
+	push(
+		"header",
+		coupon ? __("Coupon {0}", [coupon.code || coupon.name || ""]) : __("Invoice discount"),
+		header,
+		coupon ? "text-purple-700" : "text-gray-600"
+	);
+	// A single unlabelled manual discount needs no breakdown.
+	if (rows.length === 1 && rows[0].key === LINE_SOURCE.MANUAL) return [];
+	return rows;
+});
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Quantity Control Functions
@@ -1822,29 +3292,29 @@ function formatCurrency(amount) {
 function getSmartStep(quantity) {
 	// Check if it's a whole number
 	if (quantity === Math.floor(quantity)) {
-		return 1
+		return 1;
 	}
 
 	// Round to 4 decimal places to avoid floating point errors
-	const rounded = Math.round(quantity * 10000) / 10000
+	const rounded = Math.round(quantity * 10000) / 10000;
 
 	// Check if it's a multiple of 0.5
-	if (Math.abs((rounded % 0.5)) < 0.0001) {
-		return 0.5
+	if (Math.abs(rounded % 0.5) < 0.0001) {
+		return 0.5;
 	}
 
 	// Check if it's a multiple of 0.25
-	if (Math.abs((rounded % 0.25)) < 0.0001) {
-		return 0.25
+	if (Math.abs(rounded % 0.25) < 0.0001) {
+		return 0.25;
 	}
 
 	// Check if it's a multiple of 0.1
-	if (Math.abs((rounded % 0.1)) < 0.0001) {
-		return 0.1
+	if (Math.abs(rounded % 0.1) < 0.0001) {
+		return 0.1;
 	}
 
 	// For other decimals, use 0.01 for fine control
-	return 0.01
+	return 0.01;
 }
 
 /**
@@ -1853,71 +3323,40 @@ function getSmartStep(quantity) {
  *
  * @param {Object} item - Cart item to increment
  */
-function getItemAvailableStock(item) {
-	const serverStock = stockStore.server.get(item.item_code)?.qty ?? item.actual_qty ?? item.stock_qty ?? 0
-	const reservedQty = stockStore.reserved.get(item.item_code) || 0
-	return serverStock - reservedQty
-}
-
-/**
- * Offer a refused quantity up as lost demand, without ever getting in the way.
- *
- * `available` is the quantity the line could still reach, so the cashier is
- * asked about the gap between that and what was actually wanted.
- */
-function captureShortfall(item, requestedQty, availableQty, source) {
-	try {
-		orderLossStore.recordShortfall({ item, requestedQty, availableQty, source })
-	} catch (error) {
-		console.warn("Loss of order: could not capture shortfall", error)
-	}
-}
-
-function getItemDisplayQty(item) {
-	if (item?.ordered_qty !== undefined && item?.ordered_qty !== null && item.ordered_qty > 0) {
-		return item.ordered_qty
-	}
-	return item?.quantity ?? 1
-}
-
-function clearItemOrderLoss(item) {
-	item.ordered_qty = null
-	orderLossStore.removeShortfall(item)
-	if (item.quantity <= 0) {
-		emit("remove-item", lineRef(item), item.uom)
-	} else {
-		emit("update-quantity", lineRef(item), item.quantity, item.uom)
-	}
-}
-
 function incrementQuantity(item) {
-	const currentQty = getItemDisplayQty(item)
-	const isStockItem = item.is_stock_item !== false
-	const shouldCheckStock = settingsStore.shouldEnforceStockValidation() || settingsStore.shouldRecordOrderLoss()
+	if (item.is_resolved_barcode || isLockedFreeRow(item)) return;
 
+	// au order-loss: at 0 stock, record demand (or refuse) instead of overselling
+	const isStockItem = item.is_stock_item !== false;
+	const shouldCheckStock =
+		settingsStore.shouldEnforceStockValidation() || settingsStore.shouldRecordOrderLoss();
 	if (isStockItem && !item.has_serial_no && !item.has_batch_no && shouldCheckStock) {
-		const availableStock = getItemAvailableStock(item)
-		if (availableStock <= 0) {
-			const currentShortfall = orderLossStore.getShortfall(item)
-			const baseDemanded = item.ordered_qty || currentShortfall?.demanded_qty || item.quantity
-			const step = getSmartStep(baseDemanded)
-			const nextDemanded = baseDemanded + step
+		if (getItemAvailableStock(item) <= 0) {
+			const currentShortfall = orderLossStore.getShortfall(item);
+			const baseDemanded = item.ordered_qty || currentShortfall?.demanded_qty || item.quantity;
+			const nextDemanded = baseDemanded + getSmartStep(baseDemanded);
+			captureShortfall(item, nextDemanded, item.quantity, "Qty Increment");
 			if (settingsStore.shouldRecordOrderLoss()) {
-				item.ordered_qty = nextDemanded
-				captureShortfall(item, nextDemanded, item.quantity, "Qty Increment")
-				emit("update-quantity", lineRef(item), nextDemanded, item.uom)
-				return
+				item.ordered_qty = nextDemanded;
+				emit("update-quantity", lineRef(item), nextDemanded, item.uom);
+				return;
 			}
-			captureShortfall(item, nextDemanded, item.quantity, "Qty Increment")
-			showError(item.is_bundle
-				? __('"{0}" cannot be incremented. Bundle quantity reaches 0.', [item.item_name])
-				: __('"{0}" cannot be incremented. Quantity reaches 0.', [item.item_name]))
-			return
+			showError(
+				item.is_bundle
+					? __('"{0}" cannot be incremented. Bundle quantity reaches 0.', [item.item_name])
+					: __('"{0}" cannot be incremented. Quantity reaches 0.', [item.item_name])
+			);
+			return;
 		}
 	}
-	const step = getSmartStep(currentQty)
-	const newQty = Math.round((currentQty + step) * 10000) / 10000
-	emit("update-quantity", lineRef(item), newQty, item.uom)
+
+	const currentQty = getItemDisplayQty(item);
+	const step = getSmartStep(currentQty);
+	const newPaidQty = resolvePaidQuantityFromDisplay(
+		item,
+		Math.round((currentQty + step) * 10000) / 10000
+	);
+	emit("update-quantity", lineRef(item), newPaidQty, item.uom);
 }
 
 /**
@@ -1927,84 +3366,130 @@ function incrementQuantity(item) {
  * @param {Object} item - Cart item to decrement
  */
 function decrementQuantity(item) {
-	const currentQty = getItemDisplayQty(item)
-	const step = getSmartStep(currentQty)
-	const newQty = Math.round((currentQty - step) * 10000) / 10000
+	if (item.is_resolved_barcode || isLockedFreeRow(item)) return;
 
-	if (newQty <= 0) {
-		// If quantity would be 0 or negative, remove the item
-		emit("remove-item", lineRef(item), item.uom)
+	const currentQty = getItemDisplayQty(item);
+	const step = getSmartStep(currentQty);
+	const newPaidQty = resolvePaidQuantityFromDisplay(
+		item,
+		Math.round((currentQty - step) * 10000) / 10000
+	);
+
+	if (newPaidQty <= 0) {
+		emit("remove-item", lineRef(item), item.uom);
 	} else {
-		emit("update-quantity", lineRef(item), newQty, item.uom)
+		emit("update-quantity", lineRef(item), newPaidQty, item.uom);
 	}
 }
 
 /**
  * Update quantity from direct input (manual typing).
  * Allows any positive number during typing without rounding.
+ * au: above available stock, either records order loss or clamps with an error.
  *
  * @param {Object} item - Cart item to update
  * @param {String} value - New quantity value from input
  * @param {Event} [event] - The DOM input event
  */
 function updateQuantity(item, value, event = null) {
-	const qty = Number.parseFloat(value)
-	// Allow any positive number during typing (don't round yet)
-	if (!isNaN(qty) && qty > 0) {
-		const isStockItem = item.is_stock_item !== false
-		const shouldCheckStock = settingsStore.shouldEnforceStockValidation() || settingsStore.shouldRecordOrderLoss()
+	if (item.is_resolved_barcode || isLockedFreeRow(item)) return;
 
-		if (isStockItem && !item.has_serial_no && !item.has_batch_no && shouldCheckStock) {
-			const availableStock = getItemAvailableStock(item)
-			const maxAvailable = item.quantity + (availableStock || 0)
-			if (qty > maxAvailable) {
-				if (settingsStore.shouldRecordOrderLoss()) {
-					// With loss tracking ON: record shortfall and emit requested quantity
-					item.ordered_qty = qty
-					captureShortfall(item, qty, maxAvailable, "Qty Update")
-					emit("update-quantity", lineRef(item), qty, item.uom)
-					return
-				}
+	const displayQty = Number.parseFloat(value);
+	if (Number.isNaN(displayQty)) return;
 
-				// With loss tracking OFF: show error toast and clamp input
-				showError(__('Cannot set quantity to {0} for "{1}". Only {2} available in stock.', [qty, item.item_name, Math.max(0, Math.floor(maxAvailable))]))
-				const clamped = Math.max(0, Math.floor(maxAvailable))
-				if (clamped > 0 && item.quantity !== clamped) {
-					emit("update-quantity", lineRef(item), clamped, item.uom)
-				}
-				if (event?.target) {
-					event.target.value = clamped
-				}
-				return
+	const paidQty = resolvePaidQuantityFromDisplay(item, displayQty);
+	if (paidQty <= 0) return emit("remove-item", lineRef(item), item.uom);
+
+	const isStockItem = item.is_stock_item !== false;
+	const shouldCheckStock =
+		settingsStore.shouldEnforceStockValidation() || settingsStore.shouldRecordOrderLoss();
+	if (isStockItem && !item.has_serial_no && !item.has_batch_no && shouldCheckStock) {
+		const maxAvailable = item.quantity + (getItemAvailableStock(item) || 0);
+		if (paidQty > maxAvailable) {
+			if (settingsStore.shouldRecordOrderLoss()) {
+				item.ordered_qty = paidQty;
+				captureShortfall(item, paidQty, maxAvailable, "Qty Update");
+				emit("update-quantity", lineRef(item), paidQty, item.uom);
+				return;
 			}
+			const clamped = Math.max(0, Math.floor(maxAvailable));
+			showError(
+				__('Cannot set quantity to {0} for "{1}". Only {2} available in stock.', [
+					paidQty,
+					item.item_name,
+					clamped,
+				])
+			);
+			if (clamped > 0 && item.quantity !== clamped) {
+				emit("update-quantity", lineRef(item), clamped, item.uom);
+			}
+			if (event?.target) event.target.value = clamped;
+			return;
 		}
+	}
 
-		item.ordered_qty = null
-		emit("update-quantity", lineRef(item), qty, item.uom)
+	item.ordered_qty = null;
+	emit("update-quantity", lineRef(item), paidQty, item.uom);
+}
+
+function getItemAvailableStock(item) {
+	const serverStock = stockStore.server.get(item.item_code)?.qty ?? item.actual_qty ?? item.stock_qty ?? 0;
+	const reservedQty = stockStore.reserved.get(item.item_code) || 0;
+	return serverStock - reservedQty;
+}
+
+/**
+ * Offer a refused quantity up as lost demand, without ever getting in the way.
+ *
+ * `available` is the quantity the line could still reach, so the cashier is;
+ * asked about the gap between that and what was actually wanted.
+ */
+function captureShortfall(item, requestedQty, availableQty, source) {
+	try {
+		orderLossStore.recordShortfall({ item, requestedQty, availableQty, source });
+	} catch (error) {
+		console.warn("Loss of order: could not capture shortfall", error);
+	}
+}
+
+function getItemDisplayQty(item) {
+	if (item?.ordered_qty !== undefined && item?.ordered_qty !== null && item.ordered_qty > 0) {
+		return item.ordered_qty;
+	}
+	return getDisplayQuantity(item);
+}
+
+function clearItemOrderLoss(item) {
+	item.ordered_qty = null;
+	orderLossStore.removeShortfall(item);
+	if (item.quantity <= 0) {
+		emit("remove-item", lineRef(item), item.uom);
+	} else {
+		emit("update-quantity", lineRef(item), item.quantity, item.uom);
 	}
 }
 
 function formatQtyNumber(val) {
-	const num = Number(val) || 0
+	const num = Number(val) || 0;
 	return Number.isInteger(num)
 		? num.toString()
-		: num.toFixed(4).replace(/\.?0+$/, "")
+		: num.toFixed(4).replace(/\.?0+$/, "");
 }
 
 function getItemOrderLoss(item) {
-	if (!item?.item_code) return null
-	const shortfall = orderLossStore.getShortfall(item)
-	const sold = Number(item.quantity) || 0
-	let demanded = 0
+	if (!item?.item_code) return null;
+	const shortfall = orderLossStore.getShortfall(item);
+	const sold = Number(item.quantity) || 0;
+	let demanded = 0;
 
 	if (item.ordered_qty !== undefined && item.ordered_qty !== null && Number(item.ordered_qty) > sold) {
-		demanded = Number(item.ordered_qty)
+		demanded = Number(item.ordered_qty);
 	} else if (shortfall) {
-		demanded = Number(shortfall.demanded_qty) || 0
+		demanded = Number(shortfall.demanded_qty) || 0;
 	}
 
-	const lost = Math.max(demanded - sold, 0)
-	if (lost <= 0) return null
+	const lost = Math.max(demanded - sold, 0);
+	if (lost <= 0) return null;
 
 	return {
 		sold,
@@ -2021,21 +3506,23 @@ function getItemOrderLoss(item) {
 
 /**
  * Handle quantity input blur - validate and round.
- * Called when user leaves the quantity input field.
- * - Removes item if quantity is 0 or invalid
- * - Rounds to 4 decimal places for consistency
  *
  * @param {Object} item - Cart item that lost focus
- * @param {Event} [event]
  */
-function handleQuantityBlur(item, event = null) {
-	const displayQty = getItemDisplayQty(item)
-	if (!displayQty || displayQty <= 0) {
-		emit("remove-item", lineRef(item), item.uom)
+function handleQuantityBlur(item) {
+	if (isLockedFreeRow(item)) return;
+	const displayQty = getItemDisplayQty(item);
+	if (!item.quantity || item.quantity <= 0 || !displayQty || displayQty <= 0) {
+		emit("remove-item", lineRef(item), item.uom);
 	} else {
-		const roundedQty = Math.round(displayQty * 10000) / 10000
+		const roundedQty = Math.round(displayQty * 10000) / 10000;
 		if (roundedQty !== displayQty) {
-			emit("update-quantity", lineRef(item), roundedQty, item.uom)
+			emit(
+				"update-quantity",
+				lineRef(item),
+				resolvePaidQuantityFromDisplay(item, roundedQty),
+				item.uom
+			);
 		}
 	}
 }
@@ -2045,35 +3532,33 @@ function handleQuantityBlur(item, event = null) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Change item's unit of measure.
- * Updates via cart store and closes dropdown.
- *
- * @param {Object} item - Cart item to update
- * @param {String} newUom - New unit of measure (e.g., "Kg", "Box")
+ * Toggle UOM dropdown visibility for an item.
+ * Uses unique key combining item_code + uom to handle same item with different UOMs.
  */
-async function handleUomChange(item, newUom) {
-	await cartStore.changeItemUOM(lineRef(item), newUom)
-	openUomDropdown.value = null // Close dropdown after selection
-	// Also emit for parent component compatibility
-	emit("update-uom", lineRef(item), newUom)
+function toggleUomDropdown(item) {
+	const key = lineKey(item);
+	openUomDropdown.value = openUomDropdown.value === key ? null : key;
 }
 
 /**
- * Toggle UOM dropdown visibility. Keyed by line, or an item billed at two MRPs
- * opens both of its dropdowns at once.
+ * Select a UOM from dropdown - changes UOM and closes dropdown
+ * Handles merging if target UOM already exists in cart
  */
-function toggleUomDropdown(ref) {
-	openUomDropdown.value = openUomDropdown.value === ref ? null : ref
-}
+async function selectUom(item, newUom) {
+	// Defense in depth: free/GWP rows stay promotion-owned even if UI disable fails.
+	if (isLockedFreeRow(item)) {
+		openUomDropdown.value = null;
+		return;
+	}
+	if (item.uom === newUom) {
+		openUomDropdown.value = null;
+		return;
+	}
 
-/**
- * Select a UOM from dropdown (convenience wrapper).
- *
- * @param {Object} item - Cart item
- * @param {String} uom - Selected UOM
- */
-function selectUom(item, uom) {
-	handleUomChange(item, uom)
+	const currentUom = item.uom || item.stock_uom;
+	await cartStore.changeItemUOM(lineRef(item), newUom, currentUom);
+	openUomDropdown.value = null;
+	emit("update-uom", lineRef(item), newUom);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -2088,8 +3573,11 @@ function selectUom(item, uom) {
  * @param {Object} item - Cart item to edit
  */
 function openEditDialog(item) {
-	selectedItem.value = { ...item }
-	showEditDialog.value = true
+	// Free / GWP / promo gift rows are promotion-owned — cashier must not
+	// change qty or rate (would oversell free stock beyond the offer).
+	if (isLockedFreeRow(item)) return;
+	selectedItem.value = { ...item };
+	showEditDialog.value = true;
 }
 
 /**
@@ -2099,25 +3587,32 @@ function openEditDialog(item) {
  * @param {Object} updatedItem - Updated item data from dialog
  */
 async function handleUpdateItem(updatedItem) {
-	// Use store method to update item
-	await cartStore.updateItemDetails(lineRef(updatedItem), updatedItem)
+	// Get the original UOM from selectedItem (before any changes)
+	const originalUom = selectedItem.value?.uom || selectedItem.value?.stock_uom;
+	// Use store method to update item, passing original UOM to identify correct item
+	await cartStore.updateItemDetails(lineRef(updatedItem), updatedItem, originalUom);
 	// Also emit for parent component compatibility
-	emit("edit-item", updatedItem)
+	emit("edit-item", updatedItem);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Event Handlers & Lifecycle
 // ─────────────────────────────────────────────────────────────────────────────
 
+function selectDocType(type) {
+	cartStore.setTargetDoctype(type);
+}
+
 /**
  * Handle clicks outside interactive elements.
  * - Closes customer search dropdown when clicking outside
  * - Closes UOM dropdown when clicking outside
+ * - Closes cart sort dropdown when clicking outside
  *
  * @param {MouseEvent} event - Click event
  */
 function handleOutsideClick(event) {
-	const target = event.target
+	const target = event.target;
 
 	// Close customer search if clicking outside
 	if (
@@ -2125,12 +3620,13 @@ function handleOutsideClick(event) {
 		target instanceof Node &&
 		!customerSearchContainer.value.contains(target)
 	) {
-		customerSearch.value = ""
+		customerSearch.value = "";
+		changingCustomer.value = false;
 
 		// Restore previous customer if set and no customer selected
 		if (previousCustomer.value && !props.customer) {
-			emit("select-customer", previousCustomer.value)
-			previousCustomer.value = null
+			emit("select-customer", previousCustomer.value);
+			previousCustomer.value = null;
 		}
 	}
 
@@ -2138,10 +3634,20 @@ function handleOutsideClick(event) {
 	if (openUomDropdown.value !== null) {
 		// Check if click is outside all UOM dropdowns
 		const clickedInsideUomDropdown =
-			target instanceof Element && target.closest(".group\\/uom")
+			target instanceof Element && target.closest(".group\\/uom");
 		if (!clickedInsideUomDropdown) {
-			openUomDropdown.value = null
+			openUomDropdown.value = null;
 		}
+	}
+
+	// Close cart sort dropdown if clicking outside
+	if (
+		showCartSortDropdown.value &&
+		cartSortContainer.value &&
+		target instanceof Node &&
+		!cartSortContainer.value.contains(target)
+	) {
+		showCartSortDropdown.value = false;
 	}
 }
 
@@ -2150,19 +3656,32 @@ function handleOutsideClick(event) {
  * Used for click-outside detection on dropdowns.
  */
 onMounted(() => {
-	if (typeof document === "undefined") return
-	document.addEventListener("click", handleOutsideClick)
-})
+	if (typeof document === "undefined") return;
+	// Use mousedown instead of click to catch events before they are swallowed by other handlers
+	document.addEventListener("mousedown", handleOutsideClick);
+});
 
 /**
  * Component unmounting - cleanup global click listener.
  * Prevents memory leaks by removing event listener.
  */
 onBeforeUnmount(() => {
-	if (typeof document === "undefined") return
-	document.removeEventListener("click", handleOutsideClick)
-})
+	if (typeof document === "undefined") return;
+	document.removeEventListener("mousedown", handleOutsideClick);
+});
+
+defineExpose({
+	focusCustomerSearch() {
+		if (props.customer) {
+			// Show the search over the assigned customer; it stays until another is picked
+			startChangingCustomer();
+		} else {
+			customerSearchInputRef.value?.focus();
+		}
+	},
+});
 </script>
+```
 
 <style scoped>
 /*
