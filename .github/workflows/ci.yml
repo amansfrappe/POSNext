@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - develop
+      - au
       - version-*
   pull_request:
 
