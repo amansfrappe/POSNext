@@ -35,7 +35,6 @@ def _set_invoice_lock_field(name: str, locked: bool) -> None:
 		val = 1 if locked else 0
 		if frappe.db.has_column("Sales Invoice", "posa_is_locked"):
 			frappe.db.set_value("Sales Invoice", name, "posa_is_locked", val, update_modified=False)
-			frappe.db.commit()
 	except Exception as e:
 		frappe.log_error(f"Error setting posa_is_locked={locked} on {name}: {e}", "Draft Lock Error")
 

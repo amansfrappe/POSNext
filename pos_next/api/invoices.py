@@ -15,6 +15,7 @@ from frappe.utils import (
 	format_datetime,
 	get_datetime,
 	get_fullname,
+	getdate,
 	nowdate,
 )
 
@@ -3752,15 +3753,23 @@ def _get_item_offer_brand(item_code, parent_brand=None):
     return parent
 
 
-def _check_item_matches_rule(item_doc, rule_name):
+def _check_item_matches_rule(item_doc, rule_name, posting_date):
     try:
         full_rule = frappe.get_cached_doc("Pricing Rule", rule_name)
         if full_rule.disable:
             return False
 
+        # Transaction rules go through _evaluate_transaction_offers; matching them per line would
+        # stack the cart discount on every item and skip its min_amt check.
         apply_on = full_rule.apply_on
         if apply_on == "Transaction":
-            return True
+            return False
+
+        posting_date = getdate(posting_date)
+        if (full_rule.valid_from and getdate(full_rule.valid_from) > posting_date) or (
+            full_rule.valid_upto and getdate(full_rule.valid_upto) < posting_date
+        ):
+            return False
 
         item_code = item_doc.get("item_code")
 
@@ -4245,7 +4254,9 @@ def apply_offers(invoice_data: str | dict, selected_offers: str | list | None = 
 
 		if selected_offer_names and not applicable_rule_names:
 			applicable_rule_names = [
-				name for name in rule_map if _check_item_matches_rule(item_doc, name)
+				name
+				for name in rule_map
+				if _check_item_matches_rule(item_doc, name, pricing_args.posting_date)
 			]
 
 		if not applicable_rule_names:
