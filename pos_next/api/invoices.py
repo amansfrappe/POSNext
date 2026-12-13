@@ -3529,6 +3529,7 @@ def prepare_return_invoice(invoice_name, pos_opening_shift=None):
 			si.outstanding_amount,
 			si.customer,
 			si.customer_name,
+			si.status,
 			si.net_total,
 			si.total_taxes_and_charges,
 		)
@@ -3638,6 +3639,7 @@ def prepare_return_invoice(invoice_name, pos_opening_shift=None):
 		"customer": invoice_info.customer,
 		"customer_name": invoice_info.customer_name,
 		"posting_date": invoice_info.posting_date,
+		"status": invoice_info.status,
 		"payments": payments_data,
 		"net_total": invoice_info.net_total,
 		"total_taxes_and_charges": invoice_info.total_taxes_and_charges,

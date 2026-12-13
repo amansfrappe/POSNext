@@ -181,9 +181,7 @@ def fingerprint(invoice_name: str) -> dict:
 def other_connection():
 	"""A second database connection with autocommit: what it writes is committed at once, as another
 	request's would be."""
-	import pymysql
-
-	connection = pymysql.connect(**frappe.db.get_connection_settings())
+	connection = frappe.db.create_connection()
 	connection.autocommit(True)
 	return connection
 

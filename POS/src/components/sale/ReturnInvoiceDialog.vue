@@ -1516,6 +1516,7 @@ const fetchInvoiceResource = createResource({
 				payments: origInvoice.payments || [],
 				docstatus: 1, // Already validated by backend
 				is_return: 0,
+				status: origInvoice.status,
 			};
 
 			// Map items for UI display and selection.
