@@ -174,6 +174,13 @@ class TestACashRefund(_AccountingBase):
 		self.assertEqual(sold, [-QTY])
 		self.assertEqual(returned, [1])
 
+	def test_prepared_return_deducts_previous_refunds_from_cash_held(self):
+		original = self._sell()
+		self._return(original, units=1, refund=RATE)
+		prepared = invoices.prepare_return_invoice(original.name)["_original_invoice"]
+		self.assertEqual(prepared["total_received"], QTY * RATE)
+		self.assertEqual(prepared["refundable_balance"], (QTY - 1) * RATE)
+
 	def test_a_second_partial_refund_leaves_the_rest_returnable(self):
 		original = self._sell()
 

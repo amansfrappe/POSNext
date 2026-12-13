@@ -875,31 +875,14 @@
 						<p class="text-xs text-blue-800 mb-2">
 							{{
 								__(
-									"This invoice was partially paid. The refund will be split proportionally."
+									"Refunds are capped at the amount still held. The remainder reduces the outstanding balance."
 								)
 							}}
 						</p>
-						<div class="flex flex-col gap-1 text-xs">
-							<div class="flex justify-between items-center">
-								<span class="text-blue-700">{{ __("Cash Refund:") }}</span>
-								<span class="font-bold text-blue-900">{{
-									formatCurrency(maxRefundableAmount)
-								}}</span>
-							</div>
-							<div
-								v-if="creditAdjustmentAmount > 0"
-								class="flex justify-between items-center"
-							>
-								<span class="text-blue-700">{{ __("Credit Adjustment:") }}</span>
-								<span class="font-bold text-blue-900">{{
-									formatCurrency(creditAdjustmentAmount)
-								}}</span>
-							</div>
-						</div>
 					</div>
 
 					<!-- Regular Payment Methods (only for non-credit sales and not adding to customer credit) -->
-					<div v-if="!isOriginalCreditSale && !addToCustomerCredit">
+					<div v-if="refundTarget > 0">
 						<div
 							class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-3 gap-2"
 						>
@@ -1146,7 +1129,7 @@
 								__(summaryRefundLabel)
 							}}</span>
 							<span class="text-xl sm:text-2xl font-bold text-red-600">{{
-								formatCurrency(summaryRefundAmount)
+								formatCurrency(refundTarget)
 							}}</span>
 						</div>
 					</div>
@@ -1304,6 +1287,7 @@ import { isAuthorizationError } from "@/utils/authorizationError";
 import { useOfflineStatus } from "@/composables/useOfflineStatus";
 import { useToast } from "@/composables/useToast";
 import { getPaymentIcon } from "@/utils/payment";
+import { computeReturnRefund } from "@/utils/returnRefund";
 import {
 	DEFAULT_CURRENCY,
 	DEFAULT_LOCALE,
@@ -1387,6 +1371,7 @@ const selectedSuggestionIndex = ref(-1);
 const isOriginalCreditSale = ref(false);
 const isPartiallyPaid = ref(false);
 const originalPaidAmount = ref(0);
+const refundableBalance = ref(0);
 const originalOutstandingAmount = ref(0);
 
 // UI state
@@ -1537,24 +1522,11 @@ const fetchInvoiceResource = createResource({
 			}));
 			returnItems.value.forEach(normalizeItemQuantity);
 
-			// Calculate payment totals from original invoice for refund handling
-			const totalPaidFromPayments =
-				origInvoice.payments?.reduce((sum, p) => sum + Math.abs(p.amount || 0), 0) || 0;
-			originalPaidAmount.value = origInvoice.paid_amount || totalPaidFromPayments || 0;
+			originalPaidAmount.value = origInvoice.total_received;
+			refundableBalance.value = origInvoice.refundable_balance;
 			originalOutstandingAmount.value = origInvoice.outstanding_amount || 0;
-
-			// Detect credit sale (Pay on Account): no payments recorded OR full amount outstanding.
-			// Credit sales don't require cash refund - they reverse the accounts receivable.
-			const hasNoPayments = !origInvoice.payments || origInvoice.payments.length === 0;
-			const isFullyUnpaid =
-				Math.abs(origInvoice.outstanding_amount - origInvoice.grand_total) < 0.01;
-			isOriginalCreditSale.value =
-				hasNoPayments || (totalPaidFromPayments < 0.01 && isFullyUnpaid);
-
-			// Detect partial payment: some amount paid but still has outstanding balance.
-			// Partial payments require proportional refund calculation.
-			isPartiallyPaid.value =
-				originalPaidAmount.value > 0 && originalOutstandingAmount.value > 0;
+			isOriginalCreditSale.value = originalPaidAmount.value <= 0;
+			isPartiallyPaid.value = !isOriginalCreditSale.value && originalOutstandingAmount.value > 0;
 
 			// Load payment methods if not already loaded
 			if (paymentMethods.value.length === 0 && props.posProfile) {
@@ -1629,7 +1601,7 @@ const createReturnResource = createResource({
 			// A refund is sent as the positive amount handed back; the invoice controller stores it with the return's sign
 			// If addToCustomerCredit is true, send empty payments array so outstanding stays negative
 			// This negative outstanding becomes customer credit balance
-			payments: addToCustomerCredit.value
+			payments: !refundTarget.value
 				? []
 				: refundPayments.value.map((payment) => ({
 						mode_of_payment: payment.mode_of_payment,
@@ -1793,40 +1765,23 @@ const totalPaymentAmount = computed(() =>
 	)
 );
 
-const maxRefundableAmount = computed(() => {
-	if (!originalInvoice.value) return 0;
-	if (!isPartiallyPaid.value && !isOriginalCreditSale.value) return returnTotal.value;
-
-	const grandTotal = Math.abs(originalInvoice.value.grand_total) || 1;
-	const returnRatio = returnTotal.value / grandTotal;
-	return roundCurrency(Math.min(returnTotal.value, originalPaidAmount.value * returnRatio));
+// Round the bill before splitting it: rounding a capped refund up can exceed cash held.
+const returnValue = computed(() =>
+	enableRounding.value ? Math.round(returnTotal.value) : returnTotal.value
+);
+const refundTarget = computed(() => {
+	if (isOriginalCreditSale.value || addToCustomerCredit.value) return 0;
+	return roundCurrency(computeReturnRefund({
+		returnTotal: returnValue.value,
+		outstanding: originalOutstandingAmount.value,
+		totalReceived: originalPaidAmount.value,
+		refundableBalance: refundableBalance.value,
+	}).refund);
 });
-
-// Amount that goes toward credit balance (for partially paid invoices)
-const creditAdjustmentAmount = computed(() =>
-	isPartiallyPaid.value
-		? roundCurrency(Math.max(0, returnTotal.value - maxRefundableAmount.value))
-		: 0
-);
-
-// Summary display helpers for the Return Summary section
-const showPartialBreakdown = computed(() => isPartiallyPaid.value && !isOriginalCreditSale.value);
-const summaryRefundLabel = computed(() =>
-	showPartialBreakdown.value ? "Cash Refund:" : "Refund Amount:"
-);
-// Pre-rounding refund target — the full return value, or the refundable portion when the
-// original invoice was only partially paid.
-const refundBaseAmount = computed(() =>
-	isPartiallyPaid.value ? maxRefundableAmount.value : returnTotal.value
-);
-// The amount refunded and that the payment rows must sum to; whole units when Round Off is on.
-const refundTarget = computed(() =>
-	roundCurrency(enableRounding.value ? Math.round(refundBaseAmount.value) : refundBaseAmount.value)
-);
-const refundRoundingAdjustment = computed(() =>
-	enableRounding.value ? roundCurrency(refundTarget.value - refundBaseAmount.value) : 0
-);
-const summaryRefundAmount = computed(() => refundTarget.value);
+const refundRoundingAdjustment = computed(() => roundCurrency(returnValue.value - returnTotal.value));
+const creditAdjustmentAmount = computed(() => roundCurrency(returnValue.value - refundTarget.value));
+const showPartialBreakdown = computed(() => creditAdjustmentAmount.value > 0);
+const summaryRefundLabel = computed(() => showPartialBreakdown.value ? "Cash Refund:" : "Refund Amount:");
 
 // Cache RTL direction check (only needs to run once per session)
 const isRTL = document.documentElement.dir === "rtl";
@@ -1838,11 +1793,11 @@ const canCreateReturn = computed(() => {
 	const hasSelectedItems = selectedItems.value.length > 0;
 	if (!hasSelectedItems || !hasOpenShift.value) return false;
 	// Credit sale returns and "add to customer credit" returns don't need payment validation
-	if (isOriginalCreditSale.value || addToCustomerCredit.value) return true;
+	if (!refundTarget.value) return true;
 
 	const payments = refundPayments.value;
 	if (isPartiallyPaid.value) {
-		if (!payments.length) return true;
+		if (!payments.length) return false;
 		const hasValidPayments = payments.every(
 			(payment) => payment.mode_of_payment && payment.amount >= 0
 		);
@@ -2307,6 +2262,7 @@ function resetForm() {
 	isOriginalCreditSale.value = false;
 	isPartiallyPaid.value = false;
 	originalPaidAmount.value = 0;
+	refundableBalance.value = 0;
 	originalOutstandingAmount.value = 0;
 
 	// Reset customer credit option
