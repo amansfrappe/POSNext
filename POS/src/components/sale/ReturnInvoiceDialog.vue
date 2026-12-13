@@ -450,10 +450,11 @@
 						</div>
 					</div>
 
-					<!-- Search bar for items (shown when more than 7 items) -->
-					<div v-if="returnItems.length > 7" class="mb-3 relative">
+					<div class="mb-3 relative">
 						<input
 							v-model="itemSearchFilter"
+							@keydown.esc.stop="itemSearchFilter = ''"
+							:aria-label="__('Search items by name or code...')"
 							type="text"
 							:placeholder="__('Search items by name or code...')"
 							class="w-full px-4 py-2.5 ps-10 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
@@ -466,8 +467,8 @@
 
 					<div class="flex flex-col gap-2 max-h-96 overflow-y-auto pe-2">
 						<div
-							v-for="(item, index) in filteredReturnItems"
-							:key="index"
+							v-for="item in filteredReturnItems"
+							:key="item.row_key"
 							@click="toggleItemSelection(item)"
 							:class="[
 								'bg-white border rounded-lg p-3 transition-all duration-200 cursor-pointer',
@@ -786,6 +787,9 @@
 					</div>
 					<p v-if="returnItems.length === 0" class="text-center py-8 text-gray-500">
 						{{ __("No items available for return") }}
+					</p>
+					<p v-else-if="!filteredReturnItems.length" class="text-center py-8 text-gray-500">
+						{{ __('No items match "{0}"', [itemSearchFilter]) }}
 					</p>
 				</div>
 
@@ -1519,8 +1523,10 @@ const fetchInvoiceResource = createResource({
 			// Map items for UI display and selection.
 			// - sales_invoice_item: links to original item row for accurate return tracking
 			// - remaining_qty: maximum quantity user can return for this item
-			returnItems.value = availableItems.map((item) => ({
+			itemSearchFilter.value = "";
+			returnItems.value = availableItems.map((item, index) => ({
 				...item,
+				row_key: item.sales_invoice_item || `${item.item_code}-${index}`,
 				name: item.sales_invoice_item,
 				quantity: item.remaining_qty,
 				selected: false,
@@ -1752,13 +1758,12 @@ const selectedItems = computed(() =>
 );
 
 const filteredReturnItems = computed(() => {
-	if (!itemSearchFilter.value) return returnItems.value;
-	const searchTerm = itemSearchFilter.value.toLowerCase();
-	return returnItems.value.filter(
-		(item) =>
-			item.item_name?.toLowerCase().includes(searchTerm) ||
-			item.item_code?.toLowerCase().includes(searchTerm)
-	);
+	const words = itemSearchFilter.value.toLowerCase().split(/\s+/).filter(Boolean);
+	if (!words.length) return returnItems.value;
+	return returnItems.value.filter((item) => {
+		const text = `${item.item_name || ""} ${item.item_code || ""}`.toLowerCase();
+		return words.every((word) => text.includes(word));
+	});
 });
 
 const hasOpenShift = computed(() => Boolean(props.posOpeningShift));
@@ -2131,7 +2136,7 @@ function selectAllFilteredItems() {
 }
 
 function deselectAllItems() {
-	returnItems.value.forEach((item) => {
+	filteredReturnItems.value.forEach((item) => {
 		item.selected = false;
 	});
 }
@@ -2150,6 +2155,7 @@ function handleKeyboardShortcuts(event) {
 
 	// Ctrl/Cmd+A selects all filtered items (respects search filter)
 	if (isModifierPressed && event.key === "a") {
+		if (event.target?.matches?.("input, textarea")) return;
 		event.preventDefault();
 		selectAllFilteredItems();
 	}
