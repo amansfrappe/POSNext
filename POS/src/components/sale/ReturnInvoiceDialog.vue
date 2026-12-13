@@ -1135,6 +1135,15 @@
 					</div>
 				</div>
 
+				<ReturnOutcome
+					v-if="selectedItems.length"
+					:return-total="returnValue"
+					:refund="refundTarget"
+					:outstanding="originalOutstandingAmount"
+					:net-balance="netBalance"
+					:currency="currency"
+				/>
+
 				<!-- Return Reason -->
 				<div v-if="selectedItems.length > 0">
 					<label class="block text-sm font-medium text-gray-700 mb-2 text-start">
@@ -1282,6 +1291,8 @@
 </template>
 
 <script setup>
+import ReturnOutcome from "@/components/sale/ReturnOutcome.vue";
+import { useCustomerBalance } from "@/composables/useCustomerBalance";
 import { useAuthorization } from "@/composables/useAuthorization";
 import { isAuthorizationError } from "@/utils/authorizationError";
 import { useOfflineStatus } from "@/composables/useOfflineStatus";
@@ -1373,6 +1384,7 @@ const isPartiallyPaid = ref(false);
 const originalPaidAmount = ref(0);
 const refundableBalance = ref(0);
 const originalOutstandingAmount = ref(0);
+const { netBalance, loadBalance, clearBalance } = useCustomerBalance();
 
 // UI state
 const errorDialog = reactive({
@@ -1490,6 +1502,7 @@ const fetchInvoiceResource = createResource({
 				return;
 			}
 
+			loadBalance(data.customer, data.company);
 			// Store original invoice data for display in the UI
 			originalInvoice.value = {
 				name: data.return_against,
@@ -2237,6 +2250,7 @@ async function submitReturnOnce() {
 
 function resetForm() {
 	returnRequests.reset(); // a new return, a new key
+	clearBalance();
 	// Reset invoice and return document state
 	originalInvoice.value = null;
 	preparedReturnDoc.value = null;

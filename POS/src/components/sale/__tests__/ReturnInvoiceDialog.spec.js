@@ -39,6 +39,14 @@ async function openReturn() {
 }
 
 describe("Process Return", () => {
+	it("shows the actual refund, adjustment and balance for a partial payment", async () => {
+		const wrapper = await openReturn();
+		await wrapper.findAll("button").find((button) => button.text() === "Select All").trigger("click");
+		expect(wrapper.vm.refundPayments[0].amount).toBe(40);
+		expect(wrapper.text()).toContain("Adjusted on this bill");
+		expect(wrapper.text()).toContain("Customer balance after return");
+		wrapper.unmount();
+	});
 	it("searches short bills across code and name and clears only visible selections", async () => {
 		const wrapper = await openReturn();
 		const search = wrapper.get('input[placeholder="Search items by name or code..."]');

@@ -533,7 +533,7 @@
 						</div>
 
 						<!-- Promotional offers & coupons (same entry points as cart — usable while paying) -->
-						<div class="px-3 py-2 border-b border-gray-100 bg-gray-50/80 shrink-0">
+						<div v-if="!billSummary" class="px-3 py-2 border-b border-gray-100 bg-gray-50/80 shrink-0">
 							<div class="flex gap-2">
 								<button
 									type="button"
@@ -590,9 +590,15 @@
 
 						<!-- Items List (scrollable, takes available space) -->
 						<div
-							v-if="items.length > 0"
+							v-if="billSummary || items.length > 0"
 							class="flex-1 overflow-y-auto divide-y divide-gray-100 min-h-0"
 						>
+							<BillPaymentSummary
+								v-if="billSummary"
+								v-bind="billSummary"
+								:paying="totalPaid"
+								:currency="currency"
+							/>
 							<div
 								v-for="(item, index) in items"
 								:key="index"
@@ -2105,6 +2111,7 @@
 </template>
 
 <script setup>
+import BillPaymentSummary from "@/components/sale/BillPaymentSummary.vue";
 import { usePOSSettingsStore } from "@/stores/posSettings";
 import {
 	DEFAULT_CURRENCY,
@@ -2147,6 +2154,7 @@ const props = defineProps({
 		type: Boolean,
 		default: false,
 	},
+	billSummary: Object,
 	allowPartialPayment: {
 		type: Boolean,
 		default: false,

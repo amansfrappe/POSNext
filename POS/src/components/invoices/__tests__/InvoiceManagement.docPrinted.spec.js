@@ -151,6 +151,23 @@ describe("InvoiceManagement - Is Doc Printed Status", () => {
 		expect(text).toContain("Is Doc Printed: Yes")
 	})
 
+	it("shows overdue adjustments in both filters and distinguishes them from cash", async () => {
+		currentUnpaidInvoices = [{ ...sampleInvoices[0], status: "Overdue", outstanding_amount: 30, paid_amount: 70 }]
+		const wrapper = mountInvoiceManagement()
+		wrapper.vm.activeTab = "history"
+		await flushPromises()
+		wrapper.vm.activeTab = "partial"
+		await flushPromises()
+		for (const filter of ["partial", "overdue"]) {
+			wrapper.vm.unpaidFilter = filter
+			await nextTick()
+			const row = wrapper.get("tbody tr").text()
+			expect(row).toContain("Overdue")
+			expect(row).toContain("Partly Paid")
+			expect(wrapper.text()).toContain("Paid / Adjusted")
+		}
+	})
+
 	it("renders 'Is Doc Printed' status correctly for invoices in the Unpaid tab", async () => {
 		currentUnpaidInvoices = [
 			{

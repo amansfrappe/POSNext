@@ -230,7 +230,7 @@
 											</div>
 											<div class="text-sm text-gray-800 font-semibold mt-1">
 												{{
-													__("{0} paid", [
+													__("{0} paid / adjusted", [
 														formatCurrency(
 															filteredUnpaidSummary.total_paid
 														),
@@ -322,7 +322,7 @@
 													{{ __("Total Amount") }}
 												</th>
 												<th scope="col" class="px-3 py-2 text-end">
-													{{ __("Paid") }}
+													{{ __("Paid / Adjusted") }}
 												</th>
 												<th scope="col" class="px-3 py-2 text-end">
 													{{ __("Outstanding") }}
@@ -1231,6 +1231,7 @@
 		:currency="currency"
 		:is-offline="false"
 		:allow-partial-payment="true"
+		:bill-summary="selectedBillSummary"
 		@payment-completed="handlePaymentCompleted"
 	/>
 </template>
@@ -1238,6 +1239,7 @@
 <script setup>
 import InvoiceFilters from "@/components/invoices/InvoiceFilters.vue";
 import PaymentDialog from "@/components/sale/PaymentDialog.vue";
+import { useCustomerBalance } from "@/composables/useCustomerBalance";
 import { useEditLock } from "@/composables/useEditLock";
 import { useInvoiceFilters } from "@/composables/useInvoiceFilters";
 import { usePOSPermissions } from "@/composables/usePermissions";
@@ -1565,6 +1567,12 @@ const unpaidSummary = ref({
 });
 const selectedInvoice = ref(null);
 const showPaymentDialog = ref(false);
+const { netBalance, loadBalance } = useCustomerBalance();
+const selectedBillSummary = computed(() => selectedInvoice.value && ({
+	billTotal: selectedInvoice.value.grand_total,
+	outstanding: selectedInvoice.value.outstanding_amount,
+	netBalance: netBalance.value,
+}));
 
 const filteredUnpaidInvoices = computed(() =>
 	filterUnpaidInvoices(unpaidInvoices.value, unpaidFilter.value)
@@ -1871,6 +1879,7 @@ async function selectInvoiceForPayment(invoice) {
 	}
 
 	loadingInvoiceDetails.value = true;
+	loadBalance(invoice.customer, props.company);
 	try {
 		// Fetch full invoice details including items for the payment dialog
 		const details = await call("pos_next.api.partial_payments.get_partial_payment_details", {
