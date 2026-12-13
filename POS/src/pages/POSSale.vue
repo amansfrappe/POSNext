@@ -2928,6 +2928,7 @@ async function handleLoadDraft(draft) {
 		cartStore.invoiceItems = draftData.items;
 		cartStore.setCustomer(draftData.customer);
 		cartStore.currentDraftId = draft.draft_id; // Set current draft ID
+		cartStore.holdDraftKey = draftData.draft_key || null;
 		cartStore.restoreLineCoupon(draftData.applied_coupon);
 		// Bind the cart to the held Sales Invoice so checkout updates and submits
 		// that same document; a save built on a stale version is refused (au).

@@ -230,7 +230,7 @@
 											</div>
 											<div class="text-sm text-gray-800 font-semibold mt-1">
 												{{
-													__("{0} paid", [
+													__("{0} paid / adjusted", [
 														formatCurrency(
 															filteredUnpaidSummary.total_paid
 														),
@@ -322,7 +322,7 @@
 													{{ __("Total Amount") }}
 												</th>
 												<th scope="col" class="px-3 py-2 text-end">
-													{{ __("Paid") }}
+													{{ __("Paid / Adjusted") }}
 												</th>
 												<th scope="col" class="px-3 py-2 text-end">
 													{{ __("Outstanding") }}
@@ -354,6 +354,12 @@
 														]"
 													>
 														{{ __(invoice.status) }}
+													</span>
+													<span
+														v-if="isPartlyPaid(invoice) && !invoice.status?.startsWith('Partly Paid')"
+														class="ms-1 px-2 py-0.5 text-xs font-semibold rounded-full bg-blue-100 text-blue-800"
+													>
+														{{ __("Partly Paid") }}
 													</span>
 													<span
 														:class="[
@@ -1220,11 +1226,13 @@
 		:grand-total="selectedInvoice?.outstanding_amount || 0"
 		:subtotal="selectedInvoice?.grand_total || 0"
 		:items="selectedInvoice?.items || []"
-		:customer="selectedInvoice?.customer_name || selectedInvoice?.customer"
+		:customer="selectedInvoice && { name: selectedInvoice.customer, customer_name: selectedInvoice.customer_name }"
+		:company="company"
 		:pos-profile="posProfile"
 		:currency="currency"
 		:is-offline="false"
 		:allow-partial-payment="true"
+		:bill-summary="selectedBillSummary"
 		@payment-completed="handlePaymentCompleted"
 	/>
 </template>
@@ -1232,6 +1240,7 @@
 <script setup>
 import InvoiceFilters from "@/components/invoices/InvoiceFilters.vue";
 import PaymentDialog from "@/components/sale/PaymentDialog.vue";
+import { useCustomerBalance } from "@/composables/useCustomerBalance";
 import { useEditLock } from "@/composables/useEditLock";
 import { useInvoiceFilters } from "@/composables/useInvoiceFilters";
 import { usePOSPermissions } from "@/composables/usePermissions";
@@ -1240,7 +1249,7 @@ import { usePOSDraftsStore } from "@/stores/posDrafts";
 import { DEFAULT_CURRENCY, formatCurrency as formatCurrencyUtil } from "@/utils/currency";
 import { getInvoiceStatusColor } from "@/utils/invoice";
 import { markDraftPrinted, printDraftReceipt } from "@/utils/printInvoice";
-import { unpaidInvoiceBucket } from "@/utils/unpaidInvoiceBucket";
+import { filterUnpaidInvoices, isOverdue, isPartlyPaid } from "@/utils/invoiceBalance";
 import { useFormatters } from "@/composables/useFormatters";
 import { useToast } from "@/composables/useToast";
 import { useShift } from "@/composables/useShift";
@@ -1559,23 +1568,27 @@ const unpaidSummary = ref({
 });
 const selectedInvoice = ref(null);
 const showPaymentDialog = ref(false);
+const { netBalance, loadBalance } = useCustomerBalance();
+const selectedBillSummary = computed(() => selectedInvoice.value && ({
+	billTotal: selectedInvoice.value.grand_total,
+	outstanding: selectedInvoice.value.outstanding_amount,
+	netBalance: netBalance.value,
+}));
 
-// Filtered unpaid invoices: each invoice sits in exactly one bucket (overdue, partial, unpaid)
-const filteredUnpaidInvoices = computed(() => {
-	if (unpaidFilter.value === "all") return unpaidInvoices.value;
-	return unpaidInvoices.value.filter((inv) => unpaidInvoiceBucket(inv) === unpaidFilter.value);
-});
-
-// Chip counts from the same buckets, so they add up to the tab total
-const unpaidBucketCounts = computed(() =>
-	unpaidInvoices.value.reduce(
-		(counts, inv) => {
-			counts[unpaidInvoiceBucket(inv)]++;
-			return counts;
-		},
-		{ overdue: 0, partial: 0, unpaid: 0 }
-	)
+const filteredUnpaidInvoices = computed(() =>
+	filterUnpaidInvoices(unpaidInvoices.value, unpaidFilter.value)
 );
+
+// Overdue is independent of whether a payment or adjustment has been recorded.
+const unpaidBucketCounts = computed(() => {
+	let partial = 0;
+	let overdue = 0;
+	for (const invoice of unpaidInvoices.value) {
+		if (isPartlyPaid(invoice)) partial++;
+		if (isOverdue(invoice)) overdue++;
+	}
+	return { partial, overdue, unpaid: unpaidInvoices.value.length - partial };
+});
 
 // Filtered summary based on selected filter
 const filteredUnpaidSummary = computed(() => {
@@ -1867,6 +1880,7 @@ async function selectInvoiceForPayment(invoice) {
 	}
 
 	loadingInvoiceDetails.value = true;
+	loadBalance(invoice.customer, props.company);
 	try {
 		// Fetch full invoice details including items for the payment dialog
 		const details = await call("pos_next.api.partial_payments.get_partial_payment_details", {

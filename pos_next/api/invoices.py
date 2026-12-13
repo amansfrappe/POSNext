@@ -571,16 +571,14 @@ def _read_committed(query):
 	Used only after the original invoice row is locked, so no other return of it can commit while
 	this runs. The connection takes no locks and holds none of this request's transaction.
 	"""
-	import pymysql
-
 	sql, params = query.walk()  # frappe's query builder: the statement and its bound values
-	connection = pymysql.connect(
-		**frappe.db.get_connection_settings(), cursorclass=pymysql.cursors.DictCursor, autocommit=True
-	)
+	connection = frappe.db.create_connection()
 	try:
+		connection.autocommit(True)
 		with connection.cursor() as cursor:
 			cursor.execute(sql, params)
-			return [frappe._dict(row) for row in cursor.fetchall()]
+			columns = [column[0] for column in cursor.description]
+			return [frappe._dict(zip(columns, row, strict=True)) for row in cursor.fetchall()]
 	finally:
 		connection.close()
 
@@ -3524,10 +3522,13 @@ def prepare_return_invoice(invoice_name, pos_opening_shift=None):
 			si.posting_date,
 			si.is_pos,
 			si.grand_total,
+			si.rounded_total,
+			si.change_amount,
 			si.paid_amount,
 			si.outstanding_amount,
 			si.customer,
 			si.customer_name,
+			si.status,
 			si.net_total,
 			si.total_taxes_and_charges,
 		)
@@ -3629,6 +3630,7 @@ def prepare_return_invoice(invoice_name, pos_opening_shift=None):
 
 	# Include original invoice data for reference (payments, amounts, etc.)
 	return_dict["_original_invoice"] = {
+		**_cash_position(invoice_info, invoice_name),
 		"name": invoice_name,
 		"grand_total": invoice_info.grand_total,
 		"paid_amount": invoice_info.paid_amount,
@@ -3636,6 +3638,7 @@ def prepare_return_invoice(invoice_name, pos_opening_shift=None):
 		"customer": invoice_info.customer,
 		"customer_name": invoice_info.customer_name,
 		"posting_date": invoice_info.posting_date,
+		"status": invoice_info.status,
 		"payments": payments_data,
 		"net_total": invoice_info.net_total,
 		"total_taxes_and_charges": invoice_info.total_taxes_and_charges,
@@ -3657,8 +3660,9 @@ def prepare_return_invoice(invoice_name, pos_opening_shift=None):
 	def process_return_item(item):
 		"""Process single item for return, returns None if not returnable."""
 		item_ref = item.get("sales_invoice_item") or item.get("item_code")
-		original_qty = abs(flt(item.get("qty", 0)))
-		remaining_qty = original_qty - returned_qty_map.get(item_ref, 0)
+		# make_sales_return already removes submitted return quantities on v16.
+		remaining_qty = abs(flt(item.get("qty", 0)))
+		original_qty = remaining_qty + returned_qty_map.get(item_ref, 0)
 
 		if remaining_qty <= 0:
 			return None
@@ -3667,7 +3671,7 @@ def prepare_return_invoice(invoice_name, pos_opening_shift=None):
 		price_list_rate = flt(item.get("price_list_rate") or item.get("rate"), precision)
 		net_rate = flt(item.get("net_rate") or item.get("rate"), precision)
 		tax_per_unit = (
-			flt(item_tax_map.get(item.get("item_code"), 0) / original_qty, precision) if original_qty else 0
+			flt(item_tax_map.get(item.get("item_code"), 0) / remaining_qty, precision) if remaining_qty else 0
 		)
 
 		# For inclusive taxes, use the original rate (already includes tax) to prevent
@@ -3709,6 +3713,55 @@ def prepare_return_invoice(invoice_name, pos_opening_shift=None):
 		frappe.throw(_("All items from this invoice have already been returned"))
 
 	return return_dict
+
+
+def net_cash_held(pos_paid, change, payment_entries_received, payment_entries_paid, refunded, settled=None):
+	"""Cash still held against an invoice: money received minus money already paid back.
+
+	settled is the amount the invoice's own outstanding shows as cleared (total - outstanding);
+	cash received can never exceed it, which guards against a payment being counted twice.
+	"""
+	received = flt(pos_paid) - flt(change) + flt(payment_entries_received)
+	if settled is not None:
+		received = max(0, min(received, flt(settled)))
+	held = max(0, received - flt(payment_entries_paid) - flt(refunded))
+	return {"total_received": received, "refundable_balance": held}
+
+
+def _cash_position(invoice, invoice_name):
+	"""Cash received against an invoice (POS payments and Payment Entries) and what is still refundable."""
+	# POS Next mirrors the payments taken at the till as Payment Entries whose reference no is the
+	# invoice name; they are already part of paid_amount, so only the other entries are added.
+	pe_rows = frappe.db.sql(
+		"""
+		SELECT pe.payment_type, SUM(per.allocated_amount) AS amount
+		FROM `tabPayment Entry Reference` per
+		INNER JOIN `tabPayment Entry` pe ON pe.name = per.parent
+		WHERE per.reference_doctype = %s AND per.reference_name = %s AND pe.docstatus = 1
+			AND IFNULL(pe.reference_no, '') != per.reference_name
+		GROUP BY pe.payment_type
+		""",
+		["Sales Invoice", invoice_name],
+		as_dict=1,
+	)
+	pe = {row.payment_type: flt(row.amount) for row in pe_rows}
+	refunded = frappe.db.sql(
+		"""
+		SELECT COALESCE(SUM(ABS(paid_amount)), 0)
+		FROM `tabSales Invoice`
+		WHERE return_against = %s AND is_return = 1 AND docstatus = 1
+		""",
+		invoice_name,
+	)[0][0]
+	settled = flt(invoice.rounded_total or invoice.grand_total) - flt(invoice.outstanding_amount)
+	return net_cash_held(
+		invoice.paid_amount,
+		invoice.change_amount,
+		pe.get("Receive"),
+		pe.get("Pay"),
+		refunded,
+		settled,
+	)
 
 
 # ==========================================

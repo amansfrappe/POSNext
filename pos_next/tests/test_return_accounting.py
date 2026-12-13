@@ -174,6 +174,27 @@ class TestACashRefund(_AccountingBase):
 		self.assertEqual(sold, [-QTY])
 		self.assertEqual(returned, [1])
 
+	def test_prepared_return_initially_offers_all_units(self):
+		original = self._sell()
+		prepared = invoices.prepare_return_invoice(original.name)
+		self.assertEqual(prepared["items"][0]["remaining_qty"], QTY)
+		self.assertEqual(prepared["items"][0]["original_qty"], QTY)
+
+	def test_fully_returned_invoice_cannot_be_prepared_again(self):
+		original = self._sell()
+		self._return(original, units=QTY, refund=QTY * RATE)
+		with self.assertRaises(frappe.ValidationError):
+			invoices.prepare_return_invoice(original.name)
+
+	def test_prepared_return_deducts_previous_refunds_from_cash_held(self):
+		original = self._sell()
+		self._return(original, units=1, refund=RATE)
+		prepared = invoices.prepare_return_invoice(original.name)
+		self.assertEqual(prepared["items"][0]["remaining_qty"], QTY - 1)
+		self.assertEqual(prepared["items"][0]["original_qty"], QTY)
+		self.assertEqual(prepared["_original_invoice"]["total_received"], QTY * RATE)
+		self.assertEqual(prepared["_original_invoice"]["refundable_balance"], (QTY - 1) * RATE)
+
 	def test_a_second_partial_refund_leaves_the_rest_returnable(self):
 		original = self._sell()
 

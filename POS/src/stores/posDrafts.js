@@ -7,6 +7,7 @@ import {
 	updateDraft,
 } from "@/utils/draftManager"
 import { getOfflineInvoices } from "@/utils/offline/sync"
+import { randomUuid } from "@/utils/submitRequestId"
 import {
 	clearAllServerDrafts,
 	deleteServerDraft,
@@ -66,6 +67,21 @@ export const usePOSDraftsStore = defineStore("posDrafts", () => {
 	// Reconnect can fire more than once - keep one flush running at a time.
 	let flushingOfflineDrafts = false
 	let attemptedStartupFlush = false
+
+	// A Hold has one slot even across edits. Named drafts already have a durable identity.
+	async function draftKeyFor(draft) {
+		if (draft?.draft_key) return draft.draft_key
+		if (!draft && cartStore.holdDraftKey) return cartStore.holdDraftKey
+		const key = `pos_hold_${randomUuid()}:d0`
+		if (draft) {
+			// Only pre-upgrade drafts lack a key. Never send one we cannot retry.
+			await updateDraft(draft.draft_id, { draft_key: key })
+			draft.draft_key = key
+		} else {
+			cartStore.holdDraftKey = key
+		}
+		return key
+	}
 
 	const useServerDrafts = computed(() =>
 		Boolean(settingsStore.allowServerSideDraftInvoice),
@@ -379,6 +395,8 @@ export const usePOSDraftsStore = defineStore("posDrafts", () => {
 				// Update the bound Sales Invoice rather than holding a duplicate.
 				if (boundInvoice) {
 					payload.name = boundInvoice
+				} else {
+					payload.draft_key = await draftKeyFor(existing)
 				}
 
 				savedDraft = await saveServerDraft(payload)
@@ -413,6 +431,7 @@ export const usePOSDraftsStore = defineStore("posDrafts", () => {
 					coupon_code: cartStore.couponCode || null,
 					// Null unless this cart came from a server draft.
 					invoice_name: boundInvoice,
+					draft_key: boundInvoice ? null : await draftKeyFor(existing),
 					cart_session_id: orderLossStore.sessionId,
 					order_losses: Array.from(orderLossStore.shortfalls.values()),
 					// A fresh hold is not a failed sync - clear any earlier verdict.
@@ -496,6 +515,7 @@ export const usePOSDraftsStore = defineStore("posDrafts", () => {
 				invoice_name: boundInvoiceName(source) || (isServerDraft(source) ? (source.invoice_name || source.draft_id) : null),
 				// Version being resumed; sent back on the next write to catch a clash.
 				modified: source.modified || null,
+				draft_key: source.draft_key,
 				additional_discount: source.additional_discount || 0,
 				coupon_code: source.coupon_code || null,
 				applied_coupon: source.applied_coupon || null,
@@ -598,12 +618,7 @@ export const usePOSDraftsStore = defineStore("posDrafts", () => {
 	 * @returns {Promise<{promoted: number, failed: number}>}
 	 */
 	async function flushOfflineDrafts({ includeFailed = false } = {}) {
-		if (flushingOfflineDrafts || isOffline() || !cartStore.posProfile) {
-			return { promoted: 0, failed: 0 }
-		}
-
-		// Server drafts off: cached drafts are already in the right place.
-		if (!(await resolveServerDraftMode())) {
+		if (flushingOfflineDrafts || isSavingDraft.value || isOffline() || !cartStore.posProfile) {
 			return { promoted: 0, failed: 0 }
 		}
 
@@ -612,6 +627,7 @@ export const usePOSDraftsStore = defineStore("posDrafts", () => {
 		let failed = 0
 
 		try {
+			if (!(await resolveServerDraftMode())) return { promoted, failed }
 			const localDrafts = await getAllDrafts()
 			// Both this flush and the invoice queue run on reconnect. A hold whose
 			// invoice the queue is about to submit belongs to the queue: re-holding
@@ -629,9 +645,9 @@ export const usePOSDraftsStore = defineStore("posDrafts", () => {
 				if (paidOffline.has(boundInvoiceName(draft))) continue
 
 				try {
-					const savedDraft = await saveServerDraft(
-						buildServerPayloadFromDraft(draft),
-					)
+					const payload = buildServerPayloadFromDraft(draft)
+					if (!payload.name) payload.draft_key = await draftKeyFor(draft)
+					const savedDraft = await saveServerDraft(payload)
 
 					// The cart may be sitting on this very draft - move its binding to
 					// the invoice so the next hold updates it instead of duplicating.
