@@ -176,6 +176,7 @@ export const usePOSCartStore = defineStore("posCart", () => {
 	const appliedCoupon = ref(null);
 	const selectionMode = ref("uom"); // 'uom' or 'variant'
 	const currentDraftId = ref(null);
+	const holdDraftKey = ref(null);
 	// True from a cart change until the offer pass it triggers has finished
 	// (debounce + server call). Checkout flows that mutate the cart first wait
 	// for this to clear so the payment screen opens with settled totals.
@@ -439,6 +440,7 @@ export const usePOSCartStore = defineStore("posCart", () => {
 		fnfResult.value = null;
 		fnfCouponOverride.value = null;
 		currentDraftId.value = null;
+		holdDraftKey.value = null;
 		targetDoctype.value = "Sales Invoice";
 
 		// Reset offer processing state
@@ -2994,6 +2996,7 @@ export const usePOSCartStore = defineStore("posCart", () => {
 		appliedCoupon,
 		selectionMode,
 		currentDraftId,
+		holdDraftKey,
 		offerProcessingState, // Offer processing state for UI feedback
 		fnfEligibility, // PN-130: F&F eligibility of the current customer
 		fnfResult, // PN-130: last server F&F decision for the cart

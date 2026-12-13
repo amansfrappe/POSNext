@@ -69,6 +69,16 @@ class TestUpdateInvoiceDraftKey(_SubmitPathBase):
 			as_dict=True,
 		)
 
+	def test_hold_retry_updates_the_same_invoice_with_the_latest_cart(self):
+		settings = frappe.db.get_value("POS Settings", {"pos_profile": self.profile.name})
+		frappe.db.set_value("POS Settings", settings, "allow_server_side_draft_invoice", 1)
+		key = "pos_hold_retry:d0"
+		first = invoices.save_pos_draft(json.dumps(self._data(key, lines=1)))
+		retry = invoices.save_pos_draft(json.dumps(self._data(key, lines=2)))
+		self.assertEqual(first["invoice_name"], retry["invoice_name"])
+		self.assertEqual(self._row(key).sales_invoice, first["invoice_name"])
+		self.assertEqual(len(retry["items"]), 2)
+
 	def test_the_first_request_creates_the_draft_and_the_row_points_at_it(self):
 		draft = self._update("pos_online_test-dk-1:d0")
 
