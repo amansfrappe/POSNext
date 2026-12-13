@@ -22,7 +22,6 @@ const syncMutex = new CoalescingMutex({ timeout: 60000, name: "InvoiceSync" });
 const SYNC_CONFIG = {
 	MAX_RETRY_COUNT: 3,
 	CLEANUP_AGE_DAYS: 7,
-	PING_TIMEOUT_MS: 3000,
 };
 
 // Duplicate error patterns to detect already-synced invoices
@@ -34,34 +33,6 @@ const SYNC_IN_PROGRESS_PATTERNS = ["SYNC_IN_PROGRESS", "currently being processe
 // ============================================================================
 // SERVER CONNECTIVITY
 // ============================================================================
-
-/**
- * Ping server to check connectivity
- * @returns {Promise<boolean>} Whether server is reachable
- */
-export const pingServer = async () => {
-	if (typeof window === "undefined") return true;
-
-	try {
-		const controller = new AbortController();
-		const timeoutId = setTimeout(() => controller.abort(), SYNC_CONFIG.PING_TIMEOUT_MS);
-
-		const response = await fetch("/api/method/pos_next.api.ping", {
-			method: "GET",
-			signal: controller.signal,
-		});
-
-		clearTimeout(timeoutId);
-		const isOnline = response.ok;
-		// Update centralized state (handles window sync automatically)
-		offlineState.setServerOnline(isOnline);
-		return isOnline;
-	} catch (error) {
-		// Server unreachable
-		offlineState.setServerOnline(false);
-		return false;
-	}
-};
 
 /**
  * Check if currently offline
