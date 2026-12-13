@@ -1598,7 +1598,9 @@ export function useInvoice() {
 	function resetInvoice({ refreshCustomer = true } = {}) {
 		try {
 			useEditLock().release();
-		} catch (_) {}
+		} catch (_) {
+			// Lock release is best-effort when clearing a cart or closing the page.
+		}
 
 		// A cleared or completed cart ends the checkout in progress: its retry key and its draft must
 		// not be inherited by a later, identical-looking cart.
@@ -1630,7 +1632,9 @@ export function useInvoice() {
 	async function clearCart({ returnSerials = true } = {}) {
 		try {
 			await useEditLock().release();
-		} catch (_) {}
+		} catch (_) {
+			// Lock release is best-effort when clearing a cart or closing the page.
+		}
 
 		// A cleared cart ends the checkout in progress: its key and draft must not be inherited by a
 		// later cart that happens to look the same.

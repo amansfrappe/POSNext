@@ -90,7 +90,7 @@ def guard(doctype: str, name: str) -> None:
 
 
 @frappe.whitelist()
-def claim(doctype: str = None, name: str = None) -> dict:
+def claim(doctype: str | None = None, name: str | None = None) -> dict:
 	"""Take or renew the lock on a document, or report who is holding it.
 
 	Renewing rather than refusing when the holder is the current user keeps a reload, or a second
@@ -127,7 +127,7 @@ def claim(doctype: str = None, name: str = None) -> dict:
 
 
 @frappe.whitelist(methods=["POST"])
-def release(doctype: str = None, name: str = None) -> dict:
+def release(doctype: str | None = None, name: str | None = None) -> dict:
 	"""Give up the lock, but only if it is ours — never drop another user's claim."""
 	if frappe.request and frappe.request.method != "POST":
 		frappe.throw(_("Invalid Request Method: release must be a POST request"), frappe.PermissionError)

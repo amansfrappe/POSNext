@@ -3042,7 +3042,8 @@ def get_pos_draft_states(invoice_names):
 @frappe.whitelist()
 def delete_pos_draft(invoice_name):
     """Delete a single held draft."""
-    from pos_next.api.edit_lock import guard as guard_edit_lock, release as release_edit_lock
+    from pos_next.api.edit_lock import guard as guard_edit_lock
+    from pos_next.api.edit_lock import release as release_edit_lock
 
     guard_edit_lock("Sales Invoice", invoice_name)
     doc = _get_pos_draft_doc(invoice_name, ptype="delete")
