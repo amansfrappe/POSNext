@@ -52,7 +52,9 @@ function sendReleaseBeacon(doctype, name) {
 			}
 			navigator.sendBeacon("/api/method/pos_next.api.edit_lock.release", data)
 		}
-	} catch (_) {}
+	} catch (_) {
+		// Lock release is best-effort when clearing a cart or closing the page.
+	}
 }
 
 // Setup beforeunload and pagehide to immediately release lock when tab/browser closes
