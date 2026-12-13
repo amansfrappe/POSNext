@@ -571,16 +571,14 @@ def _read_committed(query):
 	Used only after the original invoice row is locked, so no other return of it can commit while
 	this runs. The connection takes no locks and holds none of this request's transaction.
 	"""
-	import pymysql
-
 	sql, params = query.walk()  # frappe's query builder: the statement and its bound values
-	connection = pymysql.connect(
-		**frappe.db.get_connection_settings(), cursorclass=pymysql.cursors.DictCursor, autocommit=True
-	)
+	connection = frappe.db.create_connection()
 	try:
+		connection.autocommit(True)
 		with connection.cursor() as cursor:
 			cursor.execute(sql, params)
-			return [frappe._dict(row) for row in cursor.fetchall()]
+			columns = [column[0] for column in cursor.description]
+			return [frappe._dict(zip(columns, row, strict=True)) for row in cursor.fetchall()]
 	finally:
 		connection.close()
 
@@ -3042,7 +3040,8 @@ def get_pos_draft_states(invoice_names):
 @frappe.whitelist()
 def delete_pos_draft(invoice_name):
     """Delete a single held draft."""
-    from pos_next.api.edit_lock import guard as guard_edit_lock, release as release_edit_lock
+    from pos_next.api.edit_lock import guard as guard_edit_lock
+    from pos_next.api.edit_lock import release as release_edit_lock
 
     guard_edit_lock("Sales Invoice", invoice_name)
     doc = _get_pos_draft_doc(invoice_name, ptype="delete")

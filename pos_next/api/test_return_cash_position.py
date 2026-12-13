@@ -1,6 +1,20 @@
 import unittest
+from unittest.mock import MagicMock, patch
 
-from pos_next.api.invoices import net_cash_held
+from pos_next.api.invoices import _read_committed, net_cash_held
+
+
+class TestCommittedRead(unittest.TestCase):
+	def test_uses_the_active_driver_and_maps_cursor_columns(self):
+		query = MagicMock()
+		query.walk.return_value = ("SELECT value", {})
+		with patch("pos_next.api.invoices.frappe.db.create_connection") as connect:
+			cursor = connect.return_value.cursor.return_value.__enter__.return_value
+			cursor.description = [("value",)]
+			cursor.fetchall.return_value = [(3,)]
+			self.assertEqual(_read_committed(query), [{"value": 3}])
+			connect.return_value.autocommit.assert_called_once_with(True)
+			connect.return_value.close.assert_called_once()
 
 
 class TestNetCashHeld(unittest.TestCase):
