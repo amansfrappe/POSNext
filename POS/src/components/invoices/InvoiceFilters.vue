@@ -149,7 +149,11 @@
 			<div v-if="store.hasActiveFilters" class="active-summary">
 				<div class="summary-content">
 					<TranslatedHTML
-						v-if="filterStats && filterStats.total > filterStats.filtered && filterStats.filtered > 0"
+						v-if="
+							filterStats &&
+							filterStats.total > filterStats.filtered &&
+							filterStats.filtered > 0
+						"
 						class="summary-text"
 						:inner="
 							__(
@@ -158,11 +162,14 @@
 							)
 						"
 					/>
-					<TranslatedHTML 
+					<TranslatedHTML
 						v-else
 						class="summary-text"
-						:inner="__('&lt;strong&gt;{0}&lt;/strong&gt; invoice(s)', 
-							[(filterStats?.filtered || 0)]) "
+						:inner="
+							__('&lt;strong&gt;{0}&lt;/strong&gt; invoice(s)', [
+								filterStats?.filtered || 0,
+							])
+						"
 					/>
 					<div class="active-pills">
 						<button
@@ -402,115 +409,121 @@ const showAdvanced = ref(false);
 const saveFilterName = ref("");
 
 // ERP search state
-const erpCustomers = ref([])
-const erpProducts = ref([])
-const loadingCustomers = ref(false)
-const loadingProducts = ref(false)
+const erpCustomers = ref([]);
+const erpProducts = ref([]);
+const loadingCustomers = ref(false);
+const loadingProducts = ref(false);
 
-let customerSearchTimeout = null
-let productSearchTimeout = null
-let customerRequestId = 0
-let productRequestId = 0
+let customerSearchTimeout = null;
+let productSearchTimeout = null;
+let customerRequestId = 0;
+let productRequestId = 0;
 
 function searchCustomers(term = "") {
-	clearTimeout(customerSearchTimeout)
-	customerSearchTimeout = setTimeout(async () => {
-		const reqId = ++customerRequestId
-		loadingCustomers.value = true
-		try {
-			const res = await call("pos_next.api.invoices.get_erp_customers", {
-				search_term: term,
-				limit: 50,
-			})
-			if (reqId !== customerRequestId) return
-			erpCustomers.value = res?.message || res || []
-		} catch (err) {
-			if (reqId === customerRequestId) {
-				console.error("Error searching ERP customers:", err)
+	clearTimeout(customerSearchTimeout);
+	customerSearchTimeout = setTimeout(
+		async () => {
+			const reqId = ++customerRequestId;
+			loadingCustomers.value = true;
+			try {
+				const res = await call("pos_next.api.invoices.get_erp_customers", {
+					search_term: term,
+					limit: 50,
+				});
+				if (reqId !== customerRequestId) return;
+				erpCustomers.value = res?.message || res || [];
+			} catch (err) {
+				if (reqId === customerRequestId) {
+					console.error("Error searching ERP customers:", err);
+				}
+			} finally {
+				if (reqId === customerRequestId) {
+					loadingCustomers.value = false;
+				}
 			}
-		} finally {
-			if (reqId === customerRequestId) {
-				loadingCustomers.value = false
-			}
-		}
-	}, term ? 250 : 0)
+		},
+		term ? 250 : 0
+	);
 }
 
 function searchProducts(term = "") {
-	clearTimeout(productSearchTimeout)
-	productSearchTimeout = setTimeout(async () => {
-		const reqId = ++productRequestId
-		loadingProducts.value = true
-		try {
-			const res = await call("pos_next.api.invoices.get_erp_items", {
-				search_term: term,
-				limit: 50,
-			})
-			if (reqId !== productRequestId) return
-			erpProducts.value = res?.message || res || []
-		} catch (err) {
-			if (reqId === productRequestId) {
-				console.error("Error searching ERP items:", err)
+	clearTimeout(productSearchTimeout);
+	productSearchTimeout = setTimeout(
+		async () => {
+			const reqId = ++productRequestId;
+			loadingProducts.value = true;
+			try {
+				const res = await call("pos_next.api.invoices.get_erp_items", {
+					search_term: term,
+					limit: 50,
+				});
+				if (reqId !== productRequestId) return;
+				erpProducts.value = res?.message || res || [];
+			} catch (err) {
+				if (reqId === productRequestId) {
+					console.error("Error searching ERP items:", err);
+				}
+			} finally {
+				if (reqId === productRequestId) {
+					loadingProducts.value = false;
+				}
 			}
-		} finally {
-			if (reqId === productRequestId) {
-				loadingProducts.value = false
-			}
-		}
-	}, term ? 250 : 0)
+		},
+		term ? 250 : 0
+	);
 }
 
 const customerOptions = computed(() => {
-	const map = new Map()
+	const map = new Map();
 	// Add ERP customers first
 	erpCustomers.value.forEach((c) => {
-		map.set(c.value, c)
-	})
+		map.set(c.value, c);
+	});
 	// Merge customers from current POS list
 	props.uniqueCustomers.forEach((c) => {
 		if (!map.has(c.value)) {
-			map.set(c.value, c)
+			map.set(c.value, c);
 		}
-	})
+	});
 	// Ensure currently selected customer is present in options
 	if (store.customer && !map.has(store.customer)) {
 		map.set(store.customer, {
 			value: store.customer,
 			label: store.customerLabel || store.customer,
-		})
+		});
 	}
-	return Array.from(map.values())
-})
+	return Array.from(map.values());
+});
 
 const productOptions = computed(() => {
-	const map = new Map()
+	const map = new Map();
 	// Add ERP products first
 	erpProducts.value.forEach((p) => {
-		map.set(p.value, p)
-	})
+		map.set(p.value, p);
+	});
 	// Merge products from current POS list
 	props.uniqueProducts.forEach((p) => {
 		if (!map.has(p.value)) {
-			map.set(p.value, p)
+			map.set(p.value, p);
 		}
-	})
+	});
 	// Ensure currently selected product is present in options
 	if (store.product && !map.has(store.product)) {
 		map.set(store.product, {
 			value: store.product,
 			label: store.productLabel || store.product,
 			subtitle: store.product,
-		})
+		});
 	}
-	return Array.from(map.values())
-})
+	return Array.from(map.values());
+});
 
 function handleCustomerSelect(option) {
-	store.setCustomer(option?.value || "", option?.label || "")
+	store.setCustomer(option?.value || "", option?.label || "");
 }
 
 function handleProductSelect(option) {
-	store.setProduct(option?.value || "", option?.label || "")
+	store.setProduct(option?.value || "", option?.label || "");
 }
 
 // Quick date presets (simplified)
@@ -584,7 +597,10 @@ function isDatePresetActive(preset) {
 			fromDate = formatDateForInput(monthStart);
 			const endMonth = formatDateForInput(monthEnd);
 			const endToday = formatDateForInput(today);
-			return store.dateFrom === fromDate && (store.dateTo === endMonth || store.dateTo === endToday);
+			return (
+				store.dateFrom === fromDate &&
+				(store.dateTo === endMonth || store.dateTo === endToday)
+			);
 		}
 		case "fy": {
 			const year = today.getFullYear();
@@ -627,9 +643,9 @@ function deleteSavedFilter(name) {
 }
 
 onMounted(() => {
-	searchCustomers("")
-	searchProducts("")
-})
+	searchCustomers("");
+	searchProducts("");
+});
 </script>
 
 <style scoped>

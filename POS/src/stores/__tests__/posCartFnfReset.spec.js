@@ -184,7 +184,12 @@ vi.mock("@/utils/offline/db", () => ({
 	addOneTimeRedemptions: async () => {},
 }));
 vi.mock("@/stores/posSettings", () => ({
-	usePOSSettingsStore: () => ({ shouldEnforceStockValidation: () => false, shouldRecordOrderLoss: () => false, allowsMultipleMrp: () => false, autoApplyOffers: true, }),
+	usePOSSettingsStore: () => ({
+		shouldEnforceStockValidation: () => false,
+		shouldRecordOrderLoss: () => false,
+		allowsMultipleMrp: () => false,
+		autoApplyOffers: true,
+	}),
 }));
 
 const { usePOSCartStore } = await import("../posCart");

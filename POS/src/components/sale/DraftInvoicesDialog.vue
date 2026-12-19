@@ -39,8 +39,10 @@
 
 				<!-- No Search Results -->
 				<div v-else-if="filteredDrafts.length === 0" class="text-center py-8">
-					<p class="text-sm font-medium text-gray-900">{{ __('No matching drafts') }}</p>
-					<p class="text-xs text-gray-500 mt-1">{{ __('Try a different draft ID or customer name') }}</p>
+					<p class="text-sm font-medium text-gray-900">{{ __("No matching drafts") }}</p>
+					<p class="text-xs text-gray-500 mt-1">
+						{{ __("Try a different draft ID or customer name") }}
+					</p>
 				</div>
 
 				<!-- Drafts List -->
@@ -56,7 +58,9 @@
 								? 'border-red-200 bg-red-50/20 cursor-not-allowed opacity-90'
 								: 'border-gray-200 hover:border-blue-400 cursor-pointer',
 						]"
-						:aria-disabled="isOpen(draft) || Boolean(draft.is_locked && !draft.is_locked_by_me)"
+						:aria-disabled="
+							isOpen(draft) || Boolean(draft.is_locked && !draft.is_locked_by_me)
+						"
 						@click="!isOpen(draft) && handleSelectDraft(draft)"
 					>
 						<div class="flex items-start justify-between gap-2 mb-2">
@@ -106,7 +110,9 @@
 										/>
 										<span>{{
 											__("Is Draft Printed: {0}", [
-												draft.is_draft_printed === "Yes" ? __("Yes") : __("No"),
+												draft.is_draft_printed === "Yes"
+													? __("Yes")
+													: __("No"),
 											])
 										}}</span>
 										<span
@@ -305,25 +311,25 @@ const draftToDelete = ref(null);
 
 // Customer is stored either as a doc-like object or a plain name string.
 function draftCustomerName(draft) {
-	const customer = draft.customer
-	if (!customer) return ""
-	if (typeof customer === "string") return customer
-	return customer.customer_name || customer.name || ""
+	const customer = draft.customer;
+	if (!customer) return "";
+	if (typeof customer === "string") return customer;
+	return customer.customer_name || customer.name || "";
 }
 
 const filteredDrafts = computed(() => {
 	if (!drafts.value || !Array.isArray(drafts.value)) {
-		return []
+		return [];
 	}
-	if (!draftListFilter.value) return drafts.value
+	if (!draftListFilter.value) return drafts.value;
 
-	const filter = draftListFilter.value.toLowerCase()
+	const filter = draftListFilter.value.toLowerCase();
 	return drafts.value.filter(
 		(draft) =>
 			draft.draft_id?.toLowerCase().includes(filter) ||
-			draftCustomerName(draft).toLowerCase().includes(filter),
-	)
-})
+			draftCustomerName(draft).toLowerCase().includes(filter)
+	);
+});
 
 watch(
 	() => props.modelValue,
@@ -372,15 +378,20 @@ async function handlePrintDraft(draft) {
 	try {
 		// Server drafts are listed as summaries - fetch the full cart so the
 		// receipt prints real rates, discounts and UOMs.
-		const source = (await draftsStore.hydrateDraft(draft)) || draft
+		const source = (await draftsStore.hydrateDraft(draft)) || draft;
 
-		const customerObj = source.customer
-		const customerName = typeof customerObj === "object"
-			? (customerObj?.customer_name || customerObj?.name || "")
-			: (customerObj || "")
-		const addressDisplay = typeof customerObj === "object"
-			? (customerObj?.address_display || customerObj?.primary_address || customerObj?.address || "")
-			: ""
+		const customerObj = source.customer;
+		const customerName =
+			typeof customerObj === "object"
+				? customerObj?.customer_name || customerObj?.name || ""
+				: customerObj || "";
+		const addressDisplay =
+			typeof customerObj === "object"
+				? customerObj?.address_display ||
+				  customerObj?.primary_address ||
+				  customerObj?.address ||
+				  ""
+				: "";
 
 		const invoiceData = {
 			name: draft.draft_id,
@@ -417,17 +428,16 @@ async function handlePrintDraft(draft) {
 
 function handleSelectDraft(draft) {
 	if (draft.is_locked && !draft.is_locked_by_me) {
-		const holderName = draft.locked_by || __("another user")
+		const holderName = draft.locked_by || __("another user");
 		showLocked(
-			__(
-				"This draft is currently being edited by {0}. Please try again later.",
-				[holderName],
-			),
-			__("Draft Locked"),
-		)
-		return
+			__("This draft is currently being edited by {0}. Please try again later.", [
+				holderName,
+			]),
+			__("Draft Locked")
+		);
+		return;
 	}
-	emit("load-draft", draft)
+	emit("load-draft", draft);
 }
 
 function handleDeleteDraft(draftId) {
@@ -439,11 +449,10 @@ function handleDeleteDraft(draftId) {
 	if (draft?.is_locked && !draft?.is_locked_by_me) {
 		const holderName = draft.locked_by || __("another user");
 		showLocked(
-			__(
-				"This draft is currently being edited by {0}. Please try again later.",
-				[holderName],
-			),
-			__("Draft Locked"),
+			__("This draft is currently being edited by {0}. Please try again later.", [
+				holderName,
+			]),
+			__("Draft Locked")
 		);
 		return;
 	}
@@ -463,12 +472,12 @@ async function confirmDeleteDraft() {
 	// its serials in the cart; any other discarded draft returns them.
 	await draftsStore.deleteDraft(draftToDelete.value, {
 		returnSerials: draftToDelete.value !== cartStore.currentDraftId,
-	})
-	showDeleteDialog.value = false
-	draftToDelete.value = null
+	});
+	showDeleteDialog.value = false;
+	draftToDelete.value = null;
 
 	// Notify parent to update count
-	emit("drafts-updated")
+	emit("drafts-updated");
 }
 
 async function confirmClearAll() {
@@ -477,13 +486,13 @@ async function confirmClearAll() {
 		showClearAllDialog.value = false;
 		return;
 	}
-	const discarded = drafts.value.filter((d) => d.draft_id !== cartStore.currentDraftId)
-	await draftsStore.deleteAllDrafts()
-	for (const d of discarded) draftsStore.returnDraftSerials(d)
-	showClearAllDialog.value = false
+	const discarded = drafts.value.filter((d) => d.draft_id !== cartStore.currentDraftId);
+	await draftsStore.deleteAllDrafts();
+	for (const d of discarded) draftsStore.returnDraftSerials(d);
+	showClearAllDialog.value = false;
 
 	// Notify parent to update count
-	emit("drafts-updated")
+	emit("drafts-updated");
 }
 
 function formatDateTime(dateStr) {
@@ -515,8 +524,6 @@ function calculateTotal(items) {
 
 /** Server drafts carry the invoice total; cached drafts are summed line by line. */
 function draftTotal(draft) {
-	return draft?.grand_total != null
-		? draft.grand_total
-		: calculateTotal(draft?.items)
+	return draft?.grand_total != null ? draft.grand_total : calculateTotal(draft?.items);
 }
 </script>

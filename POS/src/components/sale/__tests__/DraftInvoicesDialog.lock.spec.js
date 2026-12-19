@@ -1,16 +1,16 @@
-import { describe, expect, it, vi, beforeAll, beforeEach } from "vitest"
-import { flushPromises, mount } from "@vue/test-utils"
-import { createTestingPinia } from "@pinia/testing"
+import { describe, expect, it, vi, beforeAll, beforeEach } from "vitest";
+import { flushPromises, mount } from "@vue/test-utils";
+import { createTestingPinia } from "@pinia/testing";
 
-const showError = vi.fn()
-const showSuccess = vi.fn()
-const showLocked = vi.fn()
-let mockCanDeleteInvoice = vi.fn().mockResolvedValue(true)
+const showError = vi.fn();
+const showSuccess = vi.fn();
+const showLocked = vi.fn();
+let mockCanDeleteInvoice = vi.fn().mockResolvedValue(true);
 
 beforeAll(() => {
 	globalThis.__ = (text, args) =>
-		(args || []).reduce((acc, arg, i) => acc.replaceAll(`{${i}}`, String(arg)), text)
-})
+		(args || []).reduce((acc, arg, i) => acc.replaceAll(`{${i}}`, String(arg)), text);
+});
 
 vi.mock("frappe-ui", () => ({
 	FeatherIcon: { template: "<i />" },
@@ -20,11 +20,13 @@ vi.mock("frappe-ui", () => ({
 	},
 	Dialog: {
 		props: ["modelValue", "options"],
-		template: '<div v-if="modelValue" class="dialog-stub"><slot name="body-content" /><slot name="actions" /></div>',
+		template:
+			'<div v-if="modelValue" class="dialog-stub"><slot name="body-content" /><slot name="actions" /></div>',
 	},
 	Input: {
 		props: ["modelValue", "placeholder"],
-		template: '<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+		template:
+			'<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
 	},
 	createResource: () => ({
 		fetch: vi.fn(),
@@ -34,21 +36,21 @@ vi.mock("frappe-ui", () => ({
 		loading: false,
 	}),
 	call: vi.fn(),
-}))
+}));
 
-vi.mock("@/utils/offline", () => ({ isOffline: () => false }))
+vi.mock("@/utils/offline", () => ({ isOffline: () => false }));
 vi.mock("@/utils/offline/workerClient", () => ({
 	offlineWorker: { getCustomers: vi.fn() },
-}))
+}));
 
 vi.mock("@/utils/currency", async (importOriginal) => ({
 	...(await importOriginal()),
 	formatCurrency: (v) => `$${Number(v).toFixed(2)}`,
-}))
+}));
 
 vi.mock("@/utils/printInvoice", () => ({
 	printDraftReceipt: vi.fn(),
-}))
+}));
 
 vi.mock("@/composables/useToast", () => ({
 	useToast: () => ({
@@ -57,7 +59,7 @@ vi.mock("@/composables/useToast", () => ({
 		showLocked,
 		showWarning: vi.fn(),
 	}),
-}))
+}));
 
 vi.mock("@/composables/usePermissions", () => ({
 	usePOSPermissions: () => ({
@@ -67,10 +69,10 @@ vi.mock("@/composables/usePermissions", () => ({
 		checkPermission: (doctype, perm) =>
 			perm === "delete" ? mockCanDeleteInvoice() : Promise.resolve(true),
 	}),
-}))
+}));
 
-import DraftInvoicesDialog from "../DraftInvoicesDialog.vue"
-import { usePOSDraftsStore } from "@/stores/posDrafts"
+import DraftInvoicesDialog from "../DraftInvoicesDialog.vue";
+import { usePOSDraftsStore } from "@/stores/posDrafts";
 
 const SAMPLE_DRAFTS_WITH_LOCK = [
 	{
@@ -103,17 +105,17 @@ const SAMPLE_DRAFTS_WITH_LOCK = [
 		is_locked_by_me: true,
 		locked_by: "Current Cashier",
 	},
-]
+];
 
 describe("DraftInvoicesDialog draft locking", () => {
 	beforeEach(() => {
-		vi.clearAllMocks()
-	})
+		vi.clearAllMocks();
+	});
 
 	it("renders locked badge for draft locked by another user", async () => {
-		const pinia = createTestingPinia({ createSpy: vi.fn })
-		const draftsStore = usePOSDraftsStore(pinia)
-		draftsStore.drafts = SAMPLE_DRAFTS_WITH_LOCK
+		const pinia = createTestingPinia({ createSpy: vi.fn });
+		const draftsStore = usePOSDraftsStore(pinia);
+		draftsStore.drafts = SAMPLE_DRAFTS_WITH_LOCK;
 
 		const wrapper = mount(DraftInvoicesDialog, {
 			props: { modelValue: true, currency: "USD" },
@@ -121,19 +123,19 @@ describe("DraftInvoicesDialog draft locking", () => {
 				plugins: [pinia],
 				config: { globalProperties: { __: globalThis.__ } },
 			},
-		})
+		});
 
-		await flushPromises()
+		await flushPromises();
 
-		const text = wrapper.text()
-		expect(text).toContain("Locked")
-		expect(text).toContain("DRAFT-001")
-	})
+		const text = wrapper.text();
+		expect(text).toContain("Locked");
+		expect(text).toContain("DRAFT-001");
+	});
 
 	it("prevents loading locked draft and shows locked toast with lock icon", async () => {
-		const pinia = createTestingPinia({ createSpy: vi.fn })
-		const draftsStore = usePOSDraftsStore(pinia)
-		draftsStore.drafts = SAMPLE_DRAFTS_WITH_LOCK
+		const pinia = createTestingPinia({ createSpy: vi.fn });
+		const draftsStore = usePOSDraftsStore(pinia);
+		draftsStore.drafts = SAMPLE_DRAFTS_WITH_LOCK;
 
 		const wrapper = mount(DraftInvoicesDialog, {
 			props: { modelValue: true, currency: "USD" },
@@ -141,31 +143,31 @@ describe("DraftInvoicesDialog draft locking", () => {
 				plugins: [pinia],
 				config: { globalProperties: { __: globalThis.__ } },
 			},
-		})
+		});
 
-		await flushPromises()
+		await flushPromises();
 
 		// Find the card for DRAFT-001 (locked by another user)
-		const cards = wrapper.findAll(".bg-white.border")
-		expect(cards.length).toBe(3)
+		const cards = wrapper.findAll(".bg-white.border");
+		expect(cards.length).toBe(3);
 
 		// Click on DRAFT-001
-		await cards[0].trigger("click")
+		await cards[0].trigger("click");
 
 		// It should NOT emit load-draft
-		expect(wrapper.emitted("load-draft")).toBeUndefined()
+		expect(wrapper.emitted("load-draft")).toBeUndefined();
 
 		// It should call showLocked with appropriate message
 		expect(showLocked).toHaveBeenCalledWith(
 			expect.stringContaining("Alice Cashier"),
-			"Draft Locked",
-		)
-	})
+			"Draft Locked"
+		);
+	});
 
 	it("allows loading unlocked draft or draft locked by current user", async () => {
-		const pinia = createTestingPinia({ createSpy: vi.fn })
-		const draftsStore = usePOSDraftsStore(pinia)
-		draftsStore.drafts = SAMPLE_DRAFTS_WITH_LOCK
+		const pinia = createTestingPinia({ createSpy: vi.fn });
+		const draftsStore = usePOSDraftsStore(pinia);
+		draftsStore.drafts = SAMPLE_DRAFTS_WITH_LOCK;
 
 		const wrapper = mount(DraftInvoicesDialog, {
 			props: { modelValue: true, currency: "USD" },
@@ -173,27 +175,27 @@ describe("DraftInvoicesDialog draft locking", () => {
 				plugins: [pinia],
 				config: { globalProperties: { __: globalThis.__ } },
 			},
-		})
+		});
 
-		await flushPromises()
+		await flushPromises();
 
-		const cards = wrapper.findAll(".bg-white.border")
+		const cards = wrapper.findAll(".bg-white.border");
 
 		// Click on DRAFT-002 (unlocked)
-		await cards[1].trigger("click")
-		expect(wrapper.emitted("load-draft")).toHaveLength(1)
-		expect(wrapper.emitted("load-draft")[0][0].draft_id).toBe("DRAFT-002")
+		await cards[1].trigger("click");
+		expect(wrapper.emitted("load-draft")).toHaveLength(1);
+		expect(wrapper.emitted("load-draft")[0][0].draft_id).toBe("DRAFT-002");
 
 		// Click on DRAFT-003 (locked by me)
-		await cards[2].trigger("click")
-		expect(wrapper.emitted("load-draft")).toHaveLength(2)
-		expect(wrapper.emitted("load-draft")[1][0].draft_id).toBe("DRAFT-003")
-	})
+		await cards[2].trigger("click");
+		expect(wrapper.emitted("load-draft")).toHaveLength(2);
+		expect(wrapper.emitted("load-draft")[1][0].draft_id).toBe("DRAFT-003");
+	});
 
 	it("prevents deleting a draft locked by another user", async () => {
-		const pinia = createTestingPinia({ createSpy: vi.fn })
-		const draftsStore = usePOSDraftsStore(pinia)
-		draftsStore.drafts = SAMPLE_DRAFTS_WITH_LOCK
+		const pinia = createTestingPinia({ createSpy: vi.fn });
+		const draftsStore = usePOSDraftsStore(pinia);
+		draftsStore.drafts = SAMPLE_DRAFTS_WITH_LOCK;
 
 		const wrapper = mount(DraftInvoicesDialog, {
 			props: { modelValue: true, currency: "USD" },
@@ -201,20 +203,20 @@ describe("DraftInvoicesDialog draft locking", () => {
 				plugins: [pinia],
 				config: { globalProperties: { __: globalThis.__ } },
 			},
-		})
+		});
 
-		await flushPromises()
+		await flushPromises();
 
-		const deleteButtons = wrapper.findAll("button[title='Delete held invoice']")
-		expect(deleteButtons.length).toBe(3)
+		const deleteButtons = wrapper.findAll("button[title='Delete held invoice']");
+		expect(deleteButtons.length).toBe(3);
 
 		// Attempt to delete DRAFT-001 (locked by Alice)
-		await deleteButtons[0].trigger("click")
+		await deleteButtons[0].trigger("click");
 
 		expect(showLocked).toHaveBeenCalledWith(
 			expect.stringContaining("Alice Cashier"),
-			"Draft Locked",
-		)
-		expect(draftsStore.deleteDraft).not.toHaveBeenCalled()
-	})
-})
+			"Draft Locked"
+		);
+		expect(draftsStore.deleteDraft).not.toHaveBeenCalled();
+	});
+});

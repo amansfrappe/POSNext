@@ -68,7 +68,7 @@ describe("printInvoiceByName", () => {
 		call.mockImplementation(async (method) =>
 			method === "pos_next.api.invoices.get_invoice"
 				? { name: "ACC-SINV-1", pos_profile: "P1", items: [] }
-				: { print_format: "Custom", letter_head: null },
+				: { print_format: "Custom", letter_head: null }
 		);
 
 		await printInvoiceByName("ACC-SINV-1");

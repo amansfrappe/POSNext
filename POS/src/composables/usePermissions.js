@@ -11,7 +11,7 @@ import { computed, ref } from "vue";
 const permissionCache = ref({});
 
 export function clearPermissionCache() {
-	permissionCache.value = {}
+	permissionCache.value = {};
 }
 
 export function usePermissions() {
@@ -26,7 +26,9 @@ export function usePermissions() {
 		try {
 			// Check cache first
 			const currentUser =
-				sessionUser() || (typeof window !== "undefined" && window.frappe?.session?.user) || "";
+				sessionUser() ||
+				(typeof window !== "undefined" && window.frappe?.session?.user) ||
+				"";
 			const cacheKey = `${currentUser}:${doctype}:${permType}:${docname || ""}`;
 			if (permissionCache.value[cacheKey] !== undefined) {
 				return permissionCache.value[cacheKey];

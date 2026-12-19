@@ -543,9 +543,7 @@ def get_offers(pos_profile: str, customer: str | None = None) -> list[dict]:
 			)
 			or {}
 		)
-		customer_groups = _get_tree_lineage(
-			"Customer Group", customer_details.get("customer_group")
-		)
+		customer_groups = _get_tree_lineage("Customer Group", customer_details.get("customer_group"))
 		territories = _get_tree_lineage("Territory", customer_details.get("territory"))
 
 		offers = []

@@ -116,7 +116,11 @@
 									</svg>
 									<span>{{ tab.label }}</span>
 									<span
-										v-if="tab.id === 'history' ? tab.count != null : (tab.count != null && tab.count > 0)"
+										v-if="
+											tab.id === 'history'
+												? tab.count != null
+												: tab.count != null && tab.count > 0
+										"
 										:class="[
 											'ms-1 px-2 py-0.5 text-xs font-bold rounded-full',
 											activeTab === tab.id
@@ -356,7 +360,12 @@
 														{{ __(invoice.status) }}
 													</span>
 													<span
-														v-if="isPartlyPaid(invoice) && !invoice.status?.startsWith('Partly Paid')"
+														v-if="
+															isPartlyPaid(invoice) &&
+															!invoice.status?.startsWith(
+																'Partly Paid'
+															)
+														"
 														class="ms-1 px-2 py-0.5 text-xs font-semibold rounded-full bg-blue-100 text-blue-800"
 													>
 														{{ __("Partly Paid") }}
@@ -366,15 +375,35 @@
 															'inline-flex items-center gap-1.5 mt-0.5 ms-1 px-2 py-0.5 text-xs font-semibold rounded-full',
 															invoice.is_doc_printed === 'Yes'
 																? 'bg-green-100 text-green-800'
-																: 'bg-gray-100 text-gray-700'
+																: 'bg-gray-100 text-gray-700',
 														]"
 													>
-														<svg v-if="invoice.is_doc_printed === 'Yes'" class="w-3.5 h-3.5 text-green-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-															<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+														<svg
+															v-if="invoice.is_doc_printed === 'Yes'"
+															class="w-3.5 h-3.5 text-green-600 shrink-0"
+															fill="none"
+															stroke="currentColor"
+															viewBox="0 0 24 24"
+														>
+															<path
+																stroke-linecap="round"
+																stroke-linejoin="round"
+																stroke-width="2.5"
+																d="M5 13l4 4L19 7"
+															/>
 														</svg>
-														<span>{{ __('Is Doc Printed: {0}', [invoice.is_doc_printed === 'Yes' ? __('Yes') : __('No')]) }}</span>
+														<span>{{
+															__("Is Doc Printed: {0}", [
+																invoice.is_doc_printed === "Yes"
+																	? __("Yes")
+																	: __("No"),
+															])
+														}}</span>
 														<span
-															v-if="invoice.is_doc_printed === 'Yes' && (invoice.doc_print_count || 1) > 0"
+															v-if="
+																invoice.is_doc_printed === 'Yes' &&
+																(invoice.doc_print_count || 1) > 0
+															"
 															class="inline-flex items-center justify-center min-w-4.5 h-4.5 px-1.5 rounded-full bg-green-600 text-white text-[10px] font-bold shadow-sm shrink-0"
 														>
 															{{ invoice.doc_print_count || 1 }}
@@ -471,9 +500,19 @@
 								<!-- View Mode Switcher & Stats Bar -->
 								<div class="flex items-center justify-between mb-4">
 									<div class="text-sm font-semibold text-gray-700">
-										{{ hasMoreHistory ? __('Showing {0}+ invoices', [filteredHistoryInvoices.length]) : __('{0} invoice(s) found', [filteredHistoryInvoices.length]) }}
+										{{
+											hasMoreHistory
+												? __("Showing {0}+ invoices", [
+														filteredHistoryInvoices.length,
+												  ])
+												: __("{0} invoice(s) found", [
+														filteredHistoryInvoices.length,
+												  ])
+										}}
 									</div>
-									<div class="flex items-center gap-1.5 bg-gray-100 border border-gray-300 rounded-lg p-1">
+									<div
+										class="flex items-center gap-1.5 bg-gray-100 border border-gray-300 rounded-lg p-1"
+									>
 										<button
 											type="button"
 											@click="setViewMode('card')"
@@ -481,14 +520,24 @@
 												'px-3 py-1.5 rounded-md text-xs flex items-center gap-1.5 transition-all',
 												viewMode === 'card'
 													? 'bg-white text-gray-900 font-bold border-2 border-gray-900 shadow-sm'
-													: 'text-gray-600 font-medium hover:text-gray-900 hover:bg-gray-200/60 border-2 border-transparent'
+													: 'text-gray-600 font-medium hover:text-gray-900 hover:bg-gray-200/60 border-2 border-transparent',
 											]"
 											:title="__('Card View')"
 										>
-											<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+											<svg
+												class="w-3.5 h-3.5"
+												fill="none"
+												stroke="currentColor"
+												viewBox="0 0 24 24"
+											>
+												<path
+													stroke-linecap="round"
+													stroke-linejoin="round"
+													stroke-width="2"
+													d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"
+												/>
 											</svg>
-											<span>{{ __('Cards') }}</span>
+											<span>{{ __("Cards") }}</span>
 										</button>
 										<button
 											type="button"
@@ -497,22 +546,39 @@
 												'px-3 py-1.5 rounded-md text-xs flex items-center gap-1.5 transition-all',
 												viewMode === 'list'
 													? 'bg-white text-gray-900 font-bold border-2 border-gray-900 shadow-sm'
-													: 'text-gray-600 font-medium hover:text-gray-900 hover:bg-gray-200/60 border-2 border-transparent'
+													: 'text-gray-600 font-medium hover:text-gray-900 hover:bg-gray-200/60 border-2 border-transparent',
 											]"
 											:title="__('List View')"
 										>
-											<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+											<svg
+												class="w-3.5 h-3.5"
+												fill="none"
+												stroke="currentColor"
+												viewBox="0 0 24 24"
+											>
+												<path
+													stroke-linecap="round"
+													stroke-linejoin="round"
+													stroke-width="2"
+													d="M4 6h16M4 12h16M4 18h16"
+												/>
 											</svg>
-											<span>{{ __('List') }}</span>
+											<span>{{ __("List") }}</span>
 										</button>
 									</div>
 								</div>
 
 								<!-- Loading State -->
-								<div v-if="loadingHistory" class="flex flex-col items-center justify-center py-12">
-									<div class="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-600 mb-3"></div>
-									<p class="text-sm font-medium text-gray-600">{{ __('Fetching invoices from ERP...') }}</p>
+								<div
+									v-if="loadingHistory"
+									class="flex flex-col items-center justify-center py-12"
+								>
+									<div
+										class="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-600 mb-3"
+									></div>
+									<p class="text-sm font-medium text-gray-600">
+										{{ __("Fetching invoices from ERP...") }}
+									</p>
 								</div>
 
 								<!-- Empty State -->
@@ -539,20 +605,43 @@
 								</div>
 
 								<!-- List View Table -->
-								<div v-else-if="viewMode === 'list'" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+								<div
+									v-else-if="viewMode === 'list'"
+									class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden"
+								>
 									<div class="overflow-x-auto">
 										<table class="w-full text-start border-collapse text-sm">
-											<thead class="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-600 uppercase tracking-wider">
+											<thead
+												class="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-600 uppercase tracking-wider"
+											>
 												<tr>
-													<th class="px-4 py-3.5 text-start">{{ __('Invoice') }}</th>
-													<th class="px-4 py-3.5 text-start">{{ __('Date & Time') }}</th>
-													<th class="px-4 py-3.5 text-start">{{ __('Customer') }}</th>
-													<th class="px-4 py-3.5 text-start">{{ __('Status') }}</th>
-													<th class="px-4 py-3.5 text-center">{{ __('Is Doc Printed') }}</th>
-													<th class="px-4 py-3.5 text-end">{{ __('Total') }}</th>
-													<th class="px-4 py-3.5 text-end">{{ __('Paid') }}</th>
-													<th class="px-4 py-3.5 text-end">{{ __('Outstanding') }}</th>
-													<th class="px-4 py-3.5 text-center">{{ __('Actions') }}</th>
+													<th class="px-4 py-3.5 text-start">
+														{{ __("Invoice") }}
+													</th>
+													<th class="px-4 py-3.5 text-start">
+														{{ __("Date & Time") }}
+													</th>
+													<th class="px-4 py-3.5 text-start">
+														{{ __("Customer") }}
+													</th>
+													<th class="px-4 py-3.5 text-start">
+														{{ __("Status") }}
+													</th>
+													<th class="px-4 py-3.5 text-center">
+														{{ __("Is Doc Printed") }}
+													</th>
+													<th class="px-4 py-3.5 text-end">
+														{{ __("Total") }}
+													</th>
+													<th class="px-4 py-3.5 text-end">
+														{{ __("Paid") }}
+													</th>
+													<th class="px-4 py-3.5 text-end">
+														{{ __("Outstanding") }}
+													</th>
+													<th class="px-4 py-3.5 text-center">
+														{{ __("Actions") }}
+													</th>
 												</tr>
 											</thead>
 											<tbody class="divide-y divide-gray-100">
@@ -561,87 +650,192 @@
 													:key="invoice.name"
 													class="hover:bg-indigo-50/40 transition-colors"
 												>
-													<td class="px-4 py-3.5 font-bold text-gray-900 whitespace-nowrap">
+													<td
+														class="px-4 py-3.5 font-bold text-gray-900 whitespace-nowrap"
+													>
 														{{ invoice.name }}
 													</td>
-													<td class="px-4 py-3.5 text-gray-600 whitespace-nowrap text-xs">
-														{{ formatDate(invoice.posting_date) }} {{ formatTime(invoice.posting_time) }}
+													<td
+														class="px-4 py-3.5 text-gray-600 whitespace-nowrap text-xs"
+													>
+														{{ formatDate(invoice.posting_date) }}
+														{{ formatTime(invoice.posting_time) }}
 													</td>
-													<td class="px-4 py-3.5 text-gray-800 font-medium whitespace-nowrap">
-														{{ invoice.customer_name || invoice.customer }}
+													<td
+														class="px-4 py-3.5 text-gray-800 font-medium whitespace-nowrap"
+													>
+														{{
+															invoice.customer_name ||
+															invoice.customer
+														}}
 													</td>
 													<td class="px-4 py-3.5 whitespace-nowrap">
 														<span
 															:class="[
 																'text-xs px-2.5 py-1 rounded-full font-semibold',
-																getInvoiceStatusColor(invoice)
+																getInvoiceStatusColor(invoice),
 															]"
 														>
 															{{ __(invoice.status) }}
 														</span>
 													</td>
-													<td class="px-4 py-3.5 text-center whitespace-nowrap">
+													<td
+														class="px-4 py-3.5 text-center whitespace-nowrap"
+													>
 														<span
 															:class="[
 																'inline-flex items-center justify-center gap-1.5 text-xs px-2.5 py-1 rounded-full font-semibold',
 																invoice.is_doc_printed === 'Yes'
 																	? 'bg-green-100 text-green-800'
-																	: 'bg-gray-100 text-gray-700'
+																	: 'bg-gray-100 text-gray-700',
 															]"
 														>
-															<svg v-if="invoice.is_doc_printed === 'Yes'" class="w-3.5 h-3.5 text-green-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-																<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+															<svg
+																v-if="
+																	invoice.is_doc_printed ===
+																	'Yes'
+																"
+																class="w-3.5 h-3.5 text-green-600 shrink-0"
+																fill="none"
+																stroke="currentColor"
+																viewBox="0 0 24 24"
+															>
+																<path
+																	stroke-linecap="round"
+																	stroke-linejoin="round"
+																	stroke-width="2.5"
+																	d="M5 13l4 4L19 7"
+																/>
 															</svg>
-															<span>{{ invoice.is_doc_printed === 'Yes' ? __('Yes') : __('No') }}</span>
+															<span>{{
+																invoice.is_doc_printed === "Yes"
+																	? __("Yes")
+																	: __("No")
+															}}</span>
 															<span
-																v-if="invoice.is_doc_printed === 'Yes' && (invoice.doc_print_count || 1) > 0"
+																v-if="
+																	invoice.is_doc_printed ===
+																		'Yes' &&
+																	(invoice.doc_print_count ||
+																		1) > 0
+																"
 																class="inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full bg-green-600 text-white text-[10px] font-bold shadow-sm shrink-0"
 															>
 																{{ invoice.doc_print_count || 1 }}
 															</span>
 														</span>
 													</td>
-													<td class="px-4 py-3.5 text-end font-bold text-indigo-600 whitespace-nowrap">
+													<td
+														class="px-4 py-3.5 text-end font-bold text-indigo-600 whitespace-nowrap"
+													>
 														{{ formatCurrency(invoice.grand_total) }}
 													</td>
-													<td class="px-4 py-3.5 text-end font-semibold text-green-600 whitespace-nowrap">
-														{{ formatCurrency(invoice.paid_amount || 0) }}
+													<td
+														class="px-4 py-3.5 text-end font-semibold text-green-600 whitespace-nowrap"
+													>
+														{{
+															formatCurrency(
+																invoice.paid_amount || 0
+															)
+														}}
 													</td>
-													<td class="px-4 py-3.5 text-end font-semibold text-orange-600 whitespace-nowrap">
-														{{ formatCurrency(invoice.outstanding_amount || 0) }}
+													<td
+														class="px-4 py-3.5 text-end font-semibold text-orange-600 whitespace-nowrap"
+													>
+														{{
+															formatCurrency(
+																invoice.outstanding_amount || 0
+															)
+														}}
 													</td>
-													<td class="px-4 py-3.5 text-center whitespace-nowrap">
-														<div class="flex items-center justify-center gap-1.5">
+													<td
+														class="px-4 py-3.5 text-center whitespace-nowrap"
+													>
+														<div
+															class="flex items-center justify-center gap-1.5"
+														>
 															<button
-																@click="$emit('view-invoice', invoice)"
+																@click="
+																	$emit('view-invoice', invoice)
+																"
 																class="px-2.5 py-1.5 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-md transition-colors inline-flex items-center gap-1"
 																:title="__('View Details')"
 															>
-																<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-																	<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-																	<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+																<svg
+																	class="w-3.5 h-3.5"
+																	fill="none"
+																	stroke="currentColor"
+																	viewBox="0 0 24 24"
+																>
+																	<path
+																		stroke-linecap="round"
+																		stroke-linejoin="round"
+																		stroke-width="2"
+																		d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+																	/>
+																	<path
+																		stroke-linecap="round"
+																		stroke-linejoin="round"
+																		stroke-width="2"
+																		d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+																	/>
 																</svg>
-																<span>{{ __('View') }}</span>
+																<span>{{ __("View") }}</span>
 															</button>
 															<button
-																@click="$emit('print-invoice', invoice, (res) => { invoice.is_doc_printed = 'Yes'; invoice.doc_print_count = res?.doc_print_count || (invoice.doc_print_count || 0) + 1 })"
+																@click="
+																	$emit(
+																		'print-invoice',
+																		invoice,
+																		(res) => {
+																			invoice.is_doc_printed =
+																				'Yes';
+																			invoice.doc_print_count =
+																				res?.doc_print_count ||
+																				(invoice.doc_print_count ||
+																					0) + 1;
+																		}
+																	)
+																"
 																class="px-2.5 py-1.5 text-xs font-semibold text-green-600 bg-green-50 hover:bg-green-100 rounded-md transition-colors inline-flex items-center gap-1"
 																:title="__('Print')"
 															>
-																<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-																	<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+																<svg
+																	class="w-3.5 h-3.5"
+																	fill="none"
+																	stroke="currentColor"
+																	viewBox="0 0 24 24"
+																>
+																	<path
+																		stroke-linecap="round"
+																		stroke-linejoin="round"
+																		stroke-width="2"
+																		d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"
+																	/>
 																</svg>
-																<span>{{ __('Print') }}</span>
+																<span>{{ __("Print") }}</span>
 															</button>
 															<button
-																@click="$emit('create-return', invoice)"
+																@click="
+																	$emit('create-return', invoice)
+																"
 																class="px-2.5 py-1.5 text-xs font-semibold text-orange-600 bg-orange-50 hover:bg-orange-100 rounded-md transition-colors inline-flex items-center gap-1"
 																:title="__('Create Return')"
 															>
-																<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-																	<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
+																<svg
+																	class="w-3.5 h-3.5"
+																	fill="none"
+																	stroke="currentColor"
+																	viewBox="0 0 24 24"
+																>
+																	<path
+																		stroke-linecap="round"
+																		stroke-linejoin="round"
+																		stroke-width="2"
+																		d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"
+																	/>
 																</svg>
-																<span>{{ __('Return') }}</span>
+																<span>{{ __("Return") }}</span>
 															</button>
 														</div>
 													</td>
@@ -652,7 +846,10 @@
 								</div>
 
 								<!-- Invoices Grid - 2 columns on large screens -->
-								<div v-else-if="viewMode === 'card'" class="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+								<div
+									v-else-if="viewMode === 'card'"
+									class="grid gap-4 lg:grid-cols-2 xl:grid-cols-3"
+								>
 									<div
 										v-for="invoice in filteredHistoryInvoices"
 										:key="invoice.name"
@@ -681,15 +878,41 @@
 																'inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full font-semibold',
 																invoice.is_doc_printed === 'Yes'
 																	? 'bg-green-100 text-green-800'
-																	: 'bg-gray-100 text-gray-700'
+																	: 'bg-gray-100 text-gray-700',
 															]"
 														>
-															<svg v-if="invoice.is_doc_printed === 'Yes'" class="w-3.5 h-3.5 text-green-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-																<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+															<svg
+																v-if="
+																	invoice.is_doc_printed ===
+																	'Yes'
+																"
+																class="w-3.5 h-3.5 text-green-600 shrink-0"
+																fill="none"
+																stroke="currentColor"
+																viewBox="0 0 24 24"
+															>
+																<path
+																	stroke-linecap="round"
+																	stroke-linejoin="round"
+																	stroke-width="2.5"
+																	d="M5 13l4 4L19 7"
+																/>
 															</svg>
-															<span>{{ __('Is Doc Printed: {0}', [invoice.is_doc_printed === 'Yes' ? __('Yes') : __('No')]) }}</span>
+															<span>{{
+																__("Is Doc Printed: {0}", [
+																	invoice.is_doc_printed ===
+																	"Yes"
+																		? __("Yes")
+																		: __("No"),
+																])
+															}}</span>
 															<span
-																v-if="invoice.is_doc_printed === 'Yes' && (invoice.doc_print_count || 1) > 0"
+																v-if="
+																	invoice.is_doc_printed ===
+																		'Yes' &&
+																	(invoice.doc_print_count ||
+																		1) > 0
+																"
 																class="inline-flex items-center justify-center min-w-4.5 h-4.5 px-1.5 rounded-full bg-green-600 text-white text-[10px] font-bold shadow-sm shrink-0"
 															>
 																{{ invoice.doc_print_count || 1 }}
@@ -842,7 +1065,14 @@
 												<span>{{ __("View") }}</span>
 											</button>
 											<button
-												@click="$emit('print-invoice', invoice, (res) => { invoice.is_doc_printed = 'Yes'; invoice.doc_print_count = res?.doc_print_count || (invoice.doc_print_count || 0) + 1 })"
+												@click="
+													$emit('print-invoice', invoice, (res) => {
+														invoice.is_doc_printed = 'Yes';
+														invoice.doc_print_count =
+															res?.doc_print_count ||
+															(invoice.doc_print_count || 0) + 1;
+													})
+												"
 												class="px-3 py-2 text-xs font-semibold text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors flex items-center gap-1"
 												:title="__('Print')"
 											>
@@ -869,17 +1099,30 @@
 												class="px-3 py-2 text-xs font-semibold text-orange-600 bg-orange-50 hover:bg-orange-100 rounded-lg transition-colors flex items-center gap-1"
 												:title="__('Create Return')"
 											>
-												<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-													<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
+												<svg
+													class="w-4 h-4"
+													fill="none"
+													stroke="currentColor"
+													viewBox="0 0 24 24"
+												>
+													<path
+														stroke-linecap="round"
+														stroke-linejoin="round"
+														stroke-width="2"
+														d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"
+													/>
 												</svg>
-												<span>{{ __('Return') }}</span>
+												<span>{{ __("Return") }}</span>
 											</button>
 										</div>
 									</div>
 								</div>
 
 								<!-- Load More Button -->
-								<div v-if="!loadingHistory && hasMoreHistory" class="flex justify-center mt-6 mb-2">
+								<div
+									v-if="!loadingHistory && hasMoreHistory"
+									class="flex justify-center mt-6 mb-2"
+								>
 									<Button
 										@click="loadMoreServerHistoryInvoices"
 										:loading="loadingMoreHistory"
@@ -887,7 +1130,7 @@
 										size="sm"
 										class="px-6 py-2 font-semibold"
 									>
-										{{ __('Load More Invoices') }}
+										{{ __("Load More Invoices") }}
 									</Button>
 								</div>
 							</div>
@@ -929,46 +1172,98 @@
 											'bg-white border-2 rounded-lg p-4 transition-all',
 											draft.is_locked && !draft.is_locked_by_me
 												? 'border-red-200 bg-red-50/20 cursor-not-allowed opacity-90'
-												: 'border-gray-200 hover:border-purple-400 cursor-pointer'
+												: 'border-gray-200 hover:border-purple-400 cursor-pointer',
 										]"
 										@click="handleSelectDraftFromManagement(draft)"
 									>
 										<div class="flex items-start justify-between mb-2">
 											<div class="flex-1">
 												<div class="flex items-center gap-2 flex-wrap">
-													<h4 class="text-sm font-semibold text-gray-900">{{ draft.draft_id }}</h4>
-													<span
-														v-if="draft.is_locked && !draft.is_locked_by_me"
-														class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium bg-red-100 text-red-700 rounded-full shrink-0"
-														:title="draft.locked_by ? __('Locked by {0}', [draft.locked_by]) : __('Locked by another user')"
+													<h4
+														class="text-sm font-semibold text-gray-900"
 													>
-														<svg class="w-3 h-3 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-															<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+														{{ draft.draft_id }}
+													</h4>
+													<span
+														v-if="
+															draft.is_locked &&
+															!draft.is_locked_by_me
+														"
+														class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium bg-red-100 text-red-700 rounded-full shrink-0"
+														:title="
+															draft.locked_by
+																? __('Locked by {0}', [
+																		draft.locked_by,
+																  ])
+																: __('Locked by another user')
+														"
+													>
+														<svg
+															class="w-3 h-3 text-red-600"
+															fill="none"
+															stroke="currentColor"
+															viewBox="0 0 24 24"
+														>
+															<path
+																stroke-linecap="round"
+																stroke-linejoin="round"
+																stroke-width="2"
+																d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+															/>
 														</svg>
-														<span>{{ __('Locked') }}</span>
+														<span>{{ __("Locked") }}</span>
 													</span>
 													<span
 														:class="[
 															'inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-semibold rounded-full shrink-0',
 															draft.is_draft_printed === 'Yes'
 																? 'bg-green-100 text-green-800'
-																: 'bg-gray-100 text-gray-700'
+																: 'bg-gray-100 text-gray-700',
 														]"
 													>
-														<svg v-if="draft.is_draft_printed === 'Yes'" class="w-3.5 h-3.5 text-green-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-															<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+														<svg
+															v-if="draft.is_draft_printed === 'Yes'"
+															class="w-3.5 h-3.5 text-green-600 shrink-0"
+															fill="none"
+															stroke="currentColor"
+															viewBox="0 0 24 24"
+														>
+															<path
+																stroke-linecap="round"
+																stroke-linejoin="round"
+																stroke-width="2.5"
+																d="M5 13l4 4L19 7"
+															/>
 														</svg>
-														<span>{{ __('Is Draft Printed: {0}', [draft.is_draft_printed === 'Yes' ? __('Yes') : __('No')]) }}</span>
+														<span>{{
+															__("Is Draft Printed: {0}", [
+																draft.is_draft_printed === "Yes"
+																	? __("Yes")
+																	: __("No"),
+															])
+														}}</span>
 														<span
-															v-if="draft.is_draft_printed === 'Yes' && (draft.draft_print_count || 1) > 0"
+															v-if="
+																draft.is_draft_printed === 'Yes' &&
+																(draft.draft_print_count || 1) > 0
+															"
 															class="inline-flex items-center justify-center min-w-4.5 h-4.5 px-1.5 rounded-full bg-green-600 text-white text-[10px] font-bold shadow-sm shrink-0"
 														>
 															{{ draft.draft_print_count || 1 }}
 														</span>
 													</span>
 												</div>
-												<p v-if="draft.customer" class="text-sm sm:text-base font-bold sm:font-bold text-gray-900 mt-0.5 break-words">
-													{{ __('Customer: {0}', [(draft.customer?.customer_name || draft.customer?.name || draft.customer)]) }}
+												<p
+													v-if="draft.customer"
+													class="text-sm sm:text-base font-bold sm:font-bold text-gray-900 mt-0.5 break-words"
+												>
+													{{
+														__("Customer: {0}", [
+															draft.customer?.customer_name ||
+																draft.customer?.name ||
+																draft.customer,
+														])
+													}}
 												</p>
 												<p class="text-xs text-gray-400 mt-0.5">
 													{{ formatDateTime(draft.created_at) }}
@@ -980,49 +1275,110 @@
 												     Unconditional: any cashier who can see a held draft can
 												     resume it. -->
 												<button
-													@click.stop="handleSelectDraftFromManagement(draft)"
+													@click.stop="
+														handleSelectDraftFromManagement(draft)
+													"
 													:class="[
 														'px-3 py-2 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1',
 														draft.is_locked && !draft.is_locked_by_me
 															? 'text-gray-400 bg-gray-100 cursor-not-allowed'
-															: 'text-purple-600 bg-purple-50 hover:bg-purple-100'
+															: 'text-purple-600 bg-purple-50 hover:bg-purple-100',
 													]"
-													:title="draft.is_locked && !draft.is_locked_by_me ? __('Draft is locked') : __('Edit draft')"
+													:title="
+														draft.is_locked && !draft.is_locked_by_me
+															? __('Draft is locked')
+															: __('Edit draft')
+													"
 												>
-													<svg v-if="draft.is_locked && !draft.is_locked_by_me" class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-														<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+													<svg
+														v-if="
+															draft.is_locked &&
+															!draft.is_locked_by_me
+														"
+														class="w-4 h-4 text-red-500"
+														fill="none"
+														stroke="currentColor"
+														viewBox="0 0 24 24"
+													>
+														<path
+															stroke-linecap="round"
+															stroke-linejoin="round"
+															stroke-width="2"
+															d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+														/>
 													</svg>
-													<svg v-else class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-														<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+													<svg
+														v-else
+														class="w-4 h-4"
+														fill="none"
+														stroke="currentColor"
+														viewBox="0 0 24 24"
+													>
+														<path
+															stroke-linecap="round"
+															stroke-linejoin="round"
+															stroke-width="2"
+															d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+														/>
 													</svg>
-													<span>{{ __('Edit') }}</span>
+													<span>{{ __("Edit") }}</span>
 												</button>
 												<button
-													@click.stop="handlePrintDraftFromManagement(draft)"
+													@click.stop="
+														handlePrintDraftFromManagement(draft)
+													"
 													class="px-3 py-2 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors flex items-center gap-1"
 													:title="__('Print draft')"
 												>
-													<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-														<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+													<svg
+														class="w-4 h-4"
+														fill="none"
+														stroke="currentColor"
+														viewBox="0 0 24 24"
+													>
+														<path
+															stroke-linecap="round"
+															stroke-linejoin="round"
+															stroke-width="2"
+															d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"
+														/>
 													</svg>
-													<span>{{ __('Print') }}</span>
+													<span>{{ __("Print") }}</span>
 												</button>
 												<button
 													v-if="canDeleteDrafts"
-													@click.stop="handleDeleteDraftFromManagement(draft.draft_id)"
+													@click.stop="
+														handleDeleteDraftFromManagement(
+															draft.draft_id
+														)
+													"
 													class="text-gray-400 hover:text-red-600 transition-colors p-1"
 													:title="__('Delete draft')"
 												>
-													<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-														<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+													<svg
+														class="w-4 h-4"
+														fill="none"
+														stroke="currentColor"
+														viewBox="0 0 24 24"
+													>
+														<path
+															stroke-linecap="round"
+															stroke-linejoin="round"
+															stroke-width="2"
+															d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+														/>
 													</svg>
 												</button>
 											</div>
 										</div>
 
 										<div class="flex items-center justify-between text-xs">
-											<span class="text-gray-600">{{ __('{0} item(s)', [draft.items?.length || 0]) }}</span>
-											<span class="font-bold text-purple-600">{{ formatCurrency(draftTotal(draft)) }}</span>
+											<span class="text-gray-600">{{
+												__("{0} item(s)", [draft.items?.length || 0])
+											}}</span>
+											<span class="font-bold text-purple-600">{{
+												formatCurrency(draftTotal(draft))
+											}}</span>
 										</div>
 
 										<!-- Items Preview -->
@@ -1055,9 +1411,16 @@
 							<!-- Return Invoices Tab -->
 							<div v-if="activeTab === 'returns'">
 								<!-- Loading State -->
-								<div v-if="loadingReturns" class="flex flex-col items-center justify-center py-12">
-									<div class="animate-spin rounded-full h-10 w-10 border-b-2 border-red-600 mb-3"></div>
-									<p class="text-sm font-medium text-gray-600">{{ __('Fetching returns from ERP...') }}</p>
+								<div
+									v-if="loadingReturns"
+									class="flex flex-col items-center justify-center py-12"
+								>
+									<div
+										class="animate-spin rounded-full h-10 w-10 border-b-2 border-red-600 mb-3"
+									></div>
+									<p class="text-sm font-medium text-gray-600">
+										{{ __("Fetching returns from ERP...") }}
+									</p>
 								</div>
 
 								<!-- Empty State -->
@@ -1111,15 +1474,35 @@
 															'inline-flex items-center gap-1.5 text-xs px-2 py-0.5 rounded-full font-medium',
 															invoice.is_doc_printed === 'Yes'
 																? 'bg-green-100 text-green-800'
-																: 'bg-gray-100 text-gray-700'
+																: 'bg-gray-100 text-gray-700',
 														]"
 													>
-														<svg v-if="invoice.is_doc_printed === 'Yes'" class="w-3.5 h-3.5 text-green-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-															<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+														<svg
+															v-if="invoice.is_doc_printed === 'Yes'"
+															class="w-3.5 h-3.5 text-green-600 shrink-0"
+															fill="none"
+															stroke="currentColor"
+															viewBox="0 0 24 24"
+														>
+															<path
+																stroke-linecap="round"
+																stroke-linejoin="round"
+																stroke-width="2.5"
+																d="M5 13l4 4L19 7"
+															/>
 														</svg>
-														<span>{{ __('Is Doc Printed: {0}', [invoice.is_doc_printed === 'Yes' ? __('Yes') : __('No')]) }}</span>
+														<span>{{
+															__("Is Doc Printed: {0}", [
+																invoice.is_doc_printed === "Yes"
+																	? __("Yes")
+																	: __("No"),
+															])
+														}}</span>
 														<span
-															v-if="invoice.is_doc_printed === 'Yes' && (invoice.doc_print_count || 1) > 0"
+															v-if="
+																invoice.is_doc_printed === 'Yes' &&
+																(invoice.doc_print_count || 1) > 0
+															"
 															class="inline-flex items-center justify-center min-w-4.5 h-4.5 px-1.5 rounded-full bg-green-600 text-white text-[10px] font-bold shadow-sm shrink-0"
 														>
 															{{ invoice.doc_print_count || 1 }}
@@ -1176,7 +1559,19 @@
 														</svg>
 													</button>
 													<button
-														@click="$emit('print-invoice', invoice, (res) => { invoice.is_doc_printed = 'Yes'; invoice.doc_print_count = res?.doc_print_count || (invoice.doc_print_count || 0) + 1 })"
+														@click="
+															$emit(
+																'print-invoice',
+																invoice,
+																(res) => {
+																	invoice.is_doc_printed = 'Yes';
+																	invoice.doc_print_count =
+																		res?.doc_print_count ||
+																		(invoice.doc_print_count ||
+																			0) + 1;
+																}
+															)
+														"
 														class="p-1.5 hover:bg-green-50 rounded transition-colors"
 														:title="__('Print')"
 													>
@@ -1201,7 +1596,10 @@
 								</div>
 
 								<!-- Load More Returns Button -->
-								<div v-if="!loadingReturns && hasMoreReturns" class="flex justify-center mt-6 mb-2">
+								<div
+									v-if="!loadingReturns && hasMoreReturns"
+									class="flex justify-center mt-6 mb-2"
+								>
 									<Button
 										@click="loadMoreServerReturnInvoices"
 										:loading="loadingMoreReturns"
@@ -1209,7 +1607,7 @@
 										size="sm"
 										class="px-6 py-2 font-semibold"
 									>
-										{{ __('Load More Returns') }}
+										{{ __("Load More Returns") }}
 									</Button>
 								</div>
 							</div>
@@ -1226,7 +1624,12 @@
 		:grand-total="selectedInvoice?.outstanding_amount || 0"
 		:subtotal="selectedInvoice?.grand_total || 0"
 		:items="selectedInvoice?.items || []"
-		:customer="selectedInvoice && { name: selectedInvoice.customer, customer_name: selectedInvoice.customer_name }"
+		:customer="
+			selectedInvoice && {
+				name: selectedInvoice.customer,
+				customer_name: selectedInvoice.customer_name,
+			}
+		"
 		:company="company"
 		:pos-profile="posProfile"
 		:currency="currency"
@@ -1351,40 +1754,43 @@ const filterStore = useInvoiceFiltersStore();
 // Effective history invoices: prefer server queried results, fallback to props.historyInvoices
 const historyInvoicesToUse = computed(() => {
 	if (hasLoadedServerHistory.value || serverHistoryInvoices.value.length > 0) {
-		return serverHistoryInvoices.value
+		return serverHistoryInvoices.value;
 	}
-	return Array.isArray(props.historyInvoices) ? props.historyInvoices : []
-})
+	return Array.isArray(props.historyInvoices) ? props.historyInvoices : [];
+});
 
 // Non-return history invoices (returns have their own dedicated tab)
 const nonReturnHistoryInvoices = computed(() => {
 	const allInvoices = Array.isArray(historyInvoicesToUse.value)
 		? historyInvoicesToUse.value
-		: []
-	return allInvoices.filter((inv) => !inv.is_return)
-})
+		: [];
+	return allInvoices.filter((inv) => !inv.is_return);
+});
 
 // Single invoiceFilters composable instance using nonReturnHistoryInvoices
-const invoiceFilters = useInvoiceFilters(nonReturnHistoryInvoices)
-const filteredHistoryInvoices = invoiceFilters.filteredInvoices
+const invoiceFilters = useInvoiceFilters(nonReturnHistoryInvoices);
+const filteredHistoryInvoices = invoiceFilters.filteredInvoices;
 
-const uniqueCustomers = computed(() => invoiceFilters.uniqueCustomers.value)
-const uniqueProducts = computed(() => invoiceFilters.uniqueProducts.value)
+const uniqueCustomers = computed(() => invoiceFilters.uniqueCustomers.value);
+const uniqueProducts = computed(() => invoiceFilters.uniqueProducts.value);
 const filterStats = computed(() => ({
 	total: nonReturnHistoryInvoices.value.length,
 	filtered: filteredHistoryInvoices.value.length,
 	percentage: nonReturnHistoryInvoices.value.length
-		? Math.round((filteredHistoryInvoices.value.length / nonReturnHistoryInvoices.value.length) * 100)
+		? Math.round(
+				(filteredHistoryInvoices.value.length / nonReturnHistoryInvoices.value.length) *
+					100
+		  )
 		: 0,
-}))
+}));
 
 async function loadServerHistoryInvoices() {
 	// Offline: keep the parent's (cached) history rather than failing an ERP query
-	if ((!props.posProfile && !props.company) || isOffline()) return
+	if ((!props.posProfile && !props.company) || isOffline()) return;
 
-	const reqId = ++serverHistoryRequestId
-	loadingMoreHistory.value = false
-	loadingHistory.value = true
+	const reqId = ++serverHistoryRequestId;
+	loadingMoreHistory.value = false;
+	loadingHistory.value = true;
 	try {
 		const params = {
 			pos_profile: props.posProfile,
@@ -1398,32 +1804,42 @@ async function loadServerHistoryInvoices() {
 			is_return: 0,
 			start: 0,
 			limit: HISTORY_PAGE_SIZE,
-		}
+		};
 
-		const result = await call("pos_next.api.invoices.get_invoices", params)
-		if (reqId !== serverHistoryRequestId) return
+		const result = await call("pos_next.api.invoices.get_invoices", params);
+		if (reqId !== serverHistoryRequestId) return;
 
-		const list = Array.isArray(result) ? result : Array.isArray(result?.message) ? result.message : []
-		serverHistoryInvoices.value = list
-		hasMoreHistory.value = list.length === HISTORY_PAGE_SIZE
-		hasLoadedServerHistory.value = true
+		const list = Array.isArray(result)
+			? result
+			: Array.isArray(result?.message)
+			? result.message
+			: [];
+		serverHistoryInvoices.value = list;
+		hasMoreHistory.value = list.length === HISTORY_PAGE_SIZE;
+		hasLoadedServerHistory.value = true;
 	} catch (error) {
 		if (reqId === serverHistoryRequestId) {
-			console.error("Error loading invoices from ERP:", error)
-			showError(error.message || __("Failed to load invoices from ERP"))
+			console.error("Error loading invoices from ERP:", error);
+			showError(error.message || __("Failed to load invoices from ERP"));
 		}
 	} finally {
 		if (reqId === serverHistoryRequestId) {
-			loadingHistory.value = false
+			loadingHistory.value = false;
 		}
 	}
 }
 
 async function loadMoreServerHistoryInvoices() {
-	if ((!props.posProfile && !props.company) || isOffline() || loadingMoreHistory.value || !hasMoreHistory.value) return
+	if (
+		(!props.posProfile && !props.company) ||
+		isOffline() ||
+		loadingMoreHistory.value ||
+		!hasMoreHistory.value
+	)
+		return;
 
-	const reqId = serverHistoryRequestId
-	loadingMoreHistory.value = true
+	const reqId = serverHistoryRequestId;
+	loadingMoreHistory.value = true;
 	try {
 		const params = {
 			pos_profile: props.posProfile,
@@ -1437,40 +1853,44 @@ async function loadMoreServerHistoryInvoices() {
 			is_return: 0,
 			start: serverHistoryInvoices.value.length,
 			limit: HISTORY_PAGE_SIZE,
-		}
+		};
 
-		const result = await call("pos_next.api.invoices.get_invoices", params)
-		if (reqId !== serverHistoryRequestId) return
+		const result = await call("pos_next.api.invoices.get_invoices", params);
+		if (reqId !== serverHistoryRequestId) return;
 
-		const list = Array.isArray(result) ? result : Array.isArray(result?.message) ? result.message : []
-		const existingNames = new Set(serverHistoryInvoices.value.map((inv) => inv.name))
-		const newInvoices = list.filter((inv) => !existingNames.has(inv.name))
-		serverHistoryInvoices.value = [...serverHistoryInvoices.value, ...newInvoices]
-		hasMoreHistory.value = list.length === HISTORY_PAGE_SIZE
+		const list = Array.isArray(result)
+			? result
+			: Array.isArray(result?.message)
+			? result.message
+			: [];
+		const existingNames = new Set(serverHistoryInvoices.value.map((inv) => inv.name));
+		const newInvoices = list.filter((inv) => !existingNames.has(inv.name));
+		serverHistoryInvoices.value = [...serverHistoryInvoices.value, ...newInvoices];
+		hasMoreHistory.value = list.length === HISTORY_PAGE_SIZE;
 	} catch (error) {
 		if (reqId === serverHistoryRequestId) {
-			console.error("Error loading more invoices from ERP:", error)
-			showError(error.message || __("Failed to load more invoices from ERP"))
+			console.error("Error loading more invoices from ERP:", error);
+			showError(error.message || __("Failed to load more invoices from ERP"));
 		}
 	} finally {
-		loadingMoreHistory.value = false
+		loadingMoreHistory.value = false;
 	}
 }
 
 // Return invoices state and requests (independent of History filters)
-const serverReturnInvoices = ref([])
-const hasLoadedServerReturns = ref(false)
-const hasMoreReturns = ref(false)
-const loadingReturns = ref(false)
-const loadingMoreReturns = ref(false)
-let serverReturnRequestId = 0
+const serverReturnInvoices = ref([]);
+const hasLoadedServerReturns = ref(false);
+const hasMoreReturns = ref(false);
+const loadingReturns = ref(false);
+const loadingMoreReturns = ref(false);
+let serverReturnRequestId = 0;
 
 async function loadServerReturnInvoices() {
-	if ((!props.posProfile && !props.company) || isOffline()) return
+	if ((!props.posProfile && !props.company) || isOffline()) return;
 
-	const reqId = ++serverReturnRequestId
-	loadingMoreReturns.value = false
-	loadingReturns.value = true
+	const reqId = ++serverReturnRequestId;
+	loadingMoreReturns.value = false;
+	loadingReturns.value = true;
 	try {
 		const params = {
 			pos_profile: props.posProfile,
@@ -1478,32 +1898,42 @@ async function loadServerReturnInvoices() {
 			is_return: 1,
 			start: 0,
 			limit: HISTORY_PAGE_SIZE,
-		}
+		};
 
-		const result = await call("pos_next.api.invoices.get_invoices", params)
-		if (reqId !== serverReturnRequestId) return
+		const result = await call("pos_next.api.invoices.get_invoices", params);
+		if (reqId !== serverReturnRequestId) return;
 
-		const list = Array.isArray(result) ? result : Array.isArray(result?.message) ? result.message : []
-		serverReturnInvoices.value = list
-		hasMoreReturns.value = list.length === HISTORY_PAGE_SIZE
-		hasLoadedServerReturns.value = true
+		const list = Array.isArray(result)
+			? result
+			: Array.isArray(result?.message)
+			? result.message
+			: [];
+		serverReturnInvoices.value = list;
+		hasMoreReturns.value = list.length === HISTORY_PAGE_SIZE;
+		hasLoadedServerReturns.value = true;
 	} catch (error) {
 		if (reqId === serverReturnRequestId) {
-			console.error("Error loading return invoices from ERP:", error)
-			showError(error.message || __("Failed to load return invoices from ERP"))
+			console.error("Error loading return invoices from ERP:", error);
+			showError(error.message || __("Failed to load return invoices from ERP"));
 		}
 	} finally {
 		if (reqId === serverReturnRequestId) {
-			loadingReturns.value = false
+			loadingReturns.value = false;
 		}
 	}
 }
 
 async function loadMoreServerReturnInvoices() {
-	if ((!props.posProfile && !props.company) || isOffline() || loadingMoreReturns.value || !hasMoreReturns.value) return
+	if (
+		(!props.posProfile && !props.company) ||
+		isOffline() ||
+		loadingMoreReturns.value ||
+		!hasMoreReturns.value
+	)
+		return;
 
-	const reqId = serverReturnRequestId
-	loadingMoreReturns.value = true
+	const reqId = serverReturnRequestId;
+	loadingMoreReturns.value = true;
 	try {
 		const params = {
 			pos_profile: props.posProfile,
@@ -1511,37 +1941,41 @@ async function loadMoreServerReturnInvoices() {
 			is_return: 1,
 			start: serverReturnInvoices.value.length,
 			limit: HISTORY_PAGE_SIZE,
-		}
+		};
 
-		const result = await call("pos_next.api.invoices.get_invoices", params)
-		if (reqId !== serverReturnRequestId) return
+		const result = await call("pos_next.api.invoices.get_invoices", params);
+		if (reqId !== serverReturnRequestId) return;
 
-		const list = Array.isArray(result) ? result : Array.isArray(result?.message) ? result.message : []
-		const existingNames = new Set(serverReturnInvoices.value.map((inv) => inv.name))
-		const newInvoices = list.filter((inv) => !existingNames.has(inv.name))
-		serverReturnInvoices.value = [...serverReturnInvoices.value, ...newInvoices]
-		hasMoreReturns.value = list.length === HISTORY_PAGE_SIZE
+		const list = Array.isArray(result)
+			? result
+			: Array.isArray(result?.message)
+			? result.message
+			: [];
+		const existingNames = new Set(serverReturnInvoices.value.map((inv) => inv.name));
+		const newInvoices = list.filter((inv) => !existingNames.has(inv.name));
+		serverReturnInvoices.value = [...serverReturnInvoices.value, ...newInvoices];
+		hasMoreReturns.value = list.length === HISTORY_PAGE_SIZE;
 	} catch (error) {
 		if (reqId === serverReturnRequestId) {
-			console.error("Error loading more return invoices from ERP:", error)
-			showError(error.message || __("Failed to load more return invoices from ERP"))
+			console.error("Error loading more return invoices from ERP:", error);
+			showError(error.message || __("Failed to load more return invoices from ERP"));
 		}
 	} finally {
-		loadingMoreReturns.value = false
+		loadingMoreReturns.value = false;
 	}
 }
 
-let searchDebounceTimer = null
+let searchDebounceTimer = null;
 watch(
 	() => filterStore.searchTerm,
 	() => {
-		if (!show.value || activeTab.value !== "history") return
-		clearTimeout(searchDebounceTimer)
+		if (!show.value || activeTab.value !== "history") return;
+		clearTimeout(searchDebounceTimer);
 		searchDebounceTimer = setTimeout(() => {
-			loadServerHistoryInvoices()
-		}, 300)
-	},
-)
+			loadServerHistoryInvoices();
+		}, 300);
+	}
+);
 
 watch(
 	[
@@ -1553,10 +1987,10 @@ watch(
 	],
 	() => {
 		if (show.value && activeTab.value === "history") {
-			loadServerHistoryInvoices()
+			loadServerHistoryInvoices();
 		}
-	},
-)
+	}
+);
 
 // Unpaid invoices data
 const unpaidInvoices = ref([]);
@@ -1569,11 +2003,14 @@ const unpaidSummary = ref({
 const selectedInvoice = ref(null);
 const showPaymentDialog = ref(false);
 const { netBalance, loadBalance } = useCustomerBalance();
-const selectedBillSummary = computed(() => selectedInvoice.value && ({
-	billTotal: selectedInvoice.value.grand_total,
-	outstanding: selectedInvoice.value.outstanding_amount,
-	netBalance: netBalance.value,
-}));
+const selectedBillSummary = computed(
+	() =>
+		selectedInvoice.value && {
+			billTotal: selectedInvoice.value.grand_total,
+			outstanding: selectedInvoice.value.outstanding_amount,
+			netBalance: netBalance.value,
+		}
+);
 
 const filteredUnpaidInvoices = computed(() =>
 	filterUnpaidInvoices(unpaidInvoices.value, unpaidFilter.value)
@@ -1604,16 +2041,18 @@ const filteredUnpaidSummary = computed(() => {
 // Return invoices: prefer server queried results, fallback to props.historyInvoices
 const returnInvoices = computed(() => {
 	if (hasLoadedServerReturns.value || serverReturnInvoices.value.length > 0) {
-		return serverReturnInvoices.value
+		return serverReturnInvoices.value;
 	}
-	const allInvoices = Array.isArray(props.historyInvoices) ? props.historyInvoices : []
-	return allInvoices.filter((inv) => inv.is_return)
-})
+	const allInvoices = Array.isArray(props.historyInvoices) ? props.historyInvoices : [];
+	return allInvoices.filter((inv) => inv.is_return);
+});
 
-const unpaidCount = computed(() => unpaidInvoices.value.length)
-const historyCount = computed(() => filteredHistoryInvoices.value.length)
-const draftsCount = computed(() => (Array.isArray(props.draftInvoices) ? props.draftInvoices.length : 0))
-const returnsCount = computed(() => returnInvoices.value.length)
+const unpaidCount = computed(() => unpaidInvoices.value.length);
+const historyCount = computed(() => filteredHistoryInvoices.value.length);
+const draftsCount = computed(() =>
+	Array.isArray(props.draftInvoices) ? props.draftInvoices.length : 0
+);
+const returnsCount = computed(() => returnInvoices.value.length);
 
 // Tabs configuration
 const tabs = computed(() => [
@@ -1712,11 +2151,11 @@ watch(
 	(val) => {
 		show.value = val;
 		if (val) {
-			checkDeletePermission()
-			loadUnpaidInvoices()
-			loadUnpaidSummary()
-			loadServerHistoryInvoices()
-			loadServerReturnInvoices()
+			checkDeletePermission();
+			loadUnpaidInvoices();
+			loadUnpaidSummary();
+			loadServerHistoryInvoices();
+			loadServerReturnInvoices();
 			// Also request history refresh if we don't have data
 			if (props.historyInvoices.length === 0) {
 				emit("refresh-history");
@@ -1734,11 +2173,11 @@ watch(activeTab, (newTab) => {
 	// Always emit refresh event when switching to history or returns tabs
 	// This ensures up-to-date outstanding amounts and invoice data
 	if (newTab === "history") {
-		loadServerHistoryInvoices()
-		emit("refresh-history")
+		loadServerHistoryInvoices();
+		emit("refresh-history");
 	} else if (newTab === "returns") {
-		loadServerReturnInvoices()
-		emit("refresh-history")
+		loadServerReturnInvoices();
+		emit("refresh-history");
 	} else if (newTab === "partial") {
 		// Refresh unpaid invoices when switching to partial tab
 		loadUnpaidInvoices();
@@ -1755,14 +2194,14 @@ async function refreshCurrentTab() {
 	if (activeTab.value === "partial") {
 		await Promise.all([loadUnpaidInvoices(), loadUnpaidSummary()]);
 	} else if (activeTab.value === "history") {
-		await loadServerHistoryInvoices()
-		emit("refresh-history")
+		await loadServerHistoryInvoices();
+		emit("refresh-history");
 	} else if (activeTab.value === "drafts") {
 		// Drafts are passed from parent, emit event if needed
 		emit("refresh-history");
 	} else if (activeTab.value === "returns") {
-		await loadServerReturnInvoices()
-		emit("refresh-history")
+		await loadServerReturnInvoices();
+		emit("refresh-history");
 	}
 }
 
@@ -1803,8 +2242,8 @@ async function loadUnpaidInvoices() {
 		unpaidInvoices.value = Array.isArray(result)
 			? result
 			: Array.isArray(result?.message)
-				? result.message
-				: [];
+			? result.message
+			: [];
 
 		// Cache for offline use
 		if (unpaidInvoices.value.length > 0) {
@@ -1848,7 +2287,7 @@ async function loadUnpaidSummary() {
 			pos_profile: props.posProfile,
 		});
 
-		const summary = result?.message || result
+		const summary = result?.message || result;
 		unpaidSummary.value = summary || {
 			count: 0,
 			total_outstanding: 0,
@@ -1929,8 +2368,8 @@ async function handlePaymentCompleted(paymentData) {
 // Closing the dialog — settled, cancelled or dismissed — frees the invoice straight away. The
 // server's TTL is only the safety net for a till that never gets to say goodbye.
 watch(showPaymentDialog, (open) => {
-	if (!open) releaseInvoiceLock()
-})
+	if (!open) releaseInvoiceLock();
+});
 
 function formatCurrency(amount) {
 	return formatCurrencyUtil(Number.parseFloat(amount || 0), props.currency);
@@ -1969,46 +2408,49 @@ function getPaymentSourceLabel(source) {
 
 function handleSelectDraftFromManagement(draft) {
 	if (draft.is_locked && !draft.is_locked_by_me) {
-		const holderName = draft.locked_by || __("another user")
+		const holderName = draft.locked_by || __("another user");
 		showLocked(
-			__(
-				"This draft is currently being edited by {0}. Please try again later.",
-				[holderName],
-			),
-			__("Draft Locked"),
-		)
-		return
+			__("This draft is currently being edited by {0}. Please try again later.", [
+				holderName,
+			]),
+			__("Draft Locked")
+		);
+		return;
 	}
-	emit("load-draft", draft)
+	emit("load-draft", draft);
 }
 
 function handleDeleteDraftFromManagement(draftId) {
-	const draft = props.draftInvoices?.find((d) => d.draft_id === draftId)
+	const draft = props.draftInvoices?.find((d) => d.draft_id === draftId);
 	if (draft?.is_locked && !draft?.is_locked_by_me) {
-		const holderName = draft.locked_by || __("another user")
+		const holderName = draft.locked_by || __("another user");
 		showLocked(
-			__(
-				"This draft is currently being edited by {0}. Please try again later.",
-				[holderName],
-			),
-			__("Draft Locked"),
-		)
-		return
+			__("This draft is currently being edited by {0}. Please try again later.", [
+				holderName,
+			]),
+			__("Draft Locked")
+		);
+		return;
 	}
-	emit("delete-draft", draftId)
+	emit("delete-draft", draftId);
 }
 
 async function handlePrintDraftFromManagement(draft) {
 	try {
-		const source = (await draftsStore.hydrateDraft(draft)) || draft
+		const source = (await draftsStore.hydrateDraft(draft)) || draft;
 
-		const customerObj = source.customer
-		const customerName = typeof customerObj === "object"
-			? (customerObj?.customer_name || customerObj?.name || "")
-			: (customerObj || "")
-		const addressDisplay = typeof customerObj === "object"
-			? (customerObj?.address_display || customerObj?.primary_address || customerObj?.address || "")
-			: ""
+		const customerObj = source.customer;
+		const customerName =
+			typeof customerObj === "object"
+				? customerObj?.customer_name || customerObj?.name || ""
+				: customerObj || "";
+		const addressDisplay =
+			typeof customerObj === "object"
+				? customerObj?.address_display ||
+				  customerObj?.primary_address ||
+				  customerObj?.address ||
+				  ""
+				: "";
 
 		const invoiceData = {
 			name: draft.draft_id,
@@ -2024,24 +2466,24 @@ async function handlePrintDraftFromManagement(draft) {
 			status: "Draft",
 			is_draft: true,
 			docstatus: 0,
-		}
-		const printResult = await printDraftReceipt(invoiceData)
+		};
+		const printResult = await printDraftReceipt(invoiceData);
 		if (printResult !== false) {
-			const markResult = await markDraftPrinted(draft)
+			const markResult = await markDraftPrinted(draft);
 			if (markResult?.success) {
-				draft.is_draft_printed = "Yes"
-				draft.draft_print_count = markResult.draft_print_count || (draft.draft_print_count || 0) + 1
-				emit("refresh-history")
+				draft.is_draft_printed = "Yes";
+				draft.draft_print_count =
+					markResult.draft_print_count || (draft.draft_print_count || 0) + 1;
+				emit("refresh-history");
 			} else {
-				showWarning(__("Draft printed, but failed to update printed status on server."))
+				showWarning(__("Draft printed, but failed to update printed status on server."));
 			}
 		}
 	} catch (error) {
-		console.error("Error printing draft from management:", error)
-		showError(__("Failed to print draft"))
+		console.error("Error printing draft from management:", error);
+		showError(__("Failed to print draft"));
 	}
 }
-
 
 function calculateDraftTotal(items) {
 	if (!items || items.length === 0) return 0;
@@ -2053,14 +2495,12 @@ function calculateDraftTotal(items) {
 
 /** Server drafts carry the invoice total; cached drafts are summed line by line. */
 function draftTotal(draft) {
-	return draft?.grand_total != null
-		? draft.grand_total
-		: calculateDraftTotal(draft?.items)
+	return draft?.grand_total != null ? draft.grand_total : calculateDraftTotal(draft?.items);
 }
 
 // Lifecycle
 onMounted(() => {
-	checkDeletePermission()
+	checkDeletePermission();
 	// Load saved filter presets from localStorage
 	filterStore.loadSavedFiltersFromStorage();
 

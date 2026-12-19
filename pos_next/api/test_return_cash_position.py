@@ -19,7 +19,9 @@ class TestCommittedRead(unittest.TestCase):
 
 class TestNetCashHeld(unittest.TestCase):
 	def test_pos_payment_only(self):
-		self.assertEqual(net_cash_held(20000, 0, 0, 0, 0), {"total_received": 20000, "refundable_balance": 20000})
+		self.assertEqual(
+			net_cash_held(20000, 0, 0, 0, 0), {"total_received": 20000, "refundable_balance": 20000}
+		)
 
 	def test_later_payment_entry_counts(self):
 		result = net_cash_held(20000, 0, 3652, 0, 0)

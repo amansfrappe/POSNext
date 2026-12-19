@@ -15,7 +15,9 @@
 			<label
 				:for="fieldId"
 				class="block text-sm font-medium"
-				:class="disabled ? 'text-gray-400 cursor-not-allowed' : 'text-gray-900 cursor-pointer'"
+				:class="
+					disabled ? 'text-gray-400 cursor-not-allowed' : 'text-gray-900 cursor-pointer'
+				"
 			>
 				{{ label }}
 			</label>

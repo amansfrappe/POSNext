@@ -1,28 +1,28 @@
-import { describe, expect, it, vi, beforeAll, beforeEach } from "vitest"
-import { flushPromises, mount } from "@vue/test-utils"
-import { createTestingPinia } from "@pinia/testing"
+import { describe, expect, it, vi, beforeAll, beforeEach } from "vitest";
+import { flushPromises, mount } from "@vue/test-utils";
+import { createTestingPinia } from "@pinia/testing";
 
-const showError = vi.fn()
-const showSuccess = vi.fn()
-const showLocked = vi.fn()
-const showWarning = vi.fn()
-const mockCanDeleteInvoice = vi.fn().mockResolvedValue(true)
-const mockPrintDraftReceipt = vi.fn().mockResolvedValue(true)
+const showError = vi.fn();
+const showSuccess = vi.fn();
+const showLocked = vi.fn();
+const showWarning = vi.fn();
+const mockCanDeleteInvoice = vi.fn().mockResolvedValue(true);
+const mockPrintDraftReceipt = vi.fn().mockResolvedValue(true);
 const mockMarkDraftPrinted = vi.fn().mockImplementation((draft) => {
-	const count = (draft.draft_print_count || 0) + 1
-	draft.is_draft_printed = "Yes"
-	draft.draft_print_count = count
+	const count = (draft.draft_print_count || 0) + 1;
+	draft.is_draft_printed = "Yes";
+	draft.draft_print_count = count;
 	return Promise.resolve({
 		success: true,
 		is_draft_printed: "Yes",
 		draft_print_count: count,
-	})
-})
+	});
+});
 
 beforeAll(() => {
 	globalThis.__ = (text, args) =>
-		(args || []).reduce((acc, arg, i) => acc.replaceAll(`{${i}}`, String(arg)), text)
-})
+		(args || []).reduce((acc, arg, i) => acc.replaceAll(`{${i}}`, String(arg)), text);
+});
 
 vi.mock("frappe-ui", () => ({
 	FeatherIcon: { template: "<i />" },
@@ -32,11 +32,13 @@ vi.mock("frappe-ui", () => ({
 	},
 	Dialog: {
 		props: ["modelValue", "options"],
-		template: '<div v-if="modelValue" class="dialog-stub"><slot name="body-content" /><slot name="actions" /></div>',
+		template:
+			'<div v-if="modelValue" class="dialog-stub"><slot name="body-content" /><slot name="actions" /></div>',
 	},
 	Input: {
 		props: ["modelValue", "placeholder"],
-		template: '<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+		template:
+			'<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
 	},
 	createResource: () => ({
 		fetch: vi.fn(),
@@ -46,22 +48,22 @@ vi.mock("frappe-ui", () => ({
 		loading: false,
 	}),
 	call: vi.fn(),
-}))
+}));
 
-vi.mock("@/utils/offline", () => ({ isOffline: () => false }))
+vi.mock("@/utils/offline", () => ({ isOffline: () => false }));
 vi.mock("@/utils/offline/workerClient", () => ({
 	offlineWorker: { getCustomers: vi.fn() },
-}))
+}));
 
 vi.mock("@/utils/currency", async (importOriginal) => ({
 	...(await importOriginal()),
 	formatCurrency: (v) => `$${Number(v).toFixed(2)}`,
-}))
+}));
 
 vi.mock("@/utils/printInvoice", () => ({
 	printDraftReceipt: (...args) => mockPrintDraftReceipt(...args),
 	markDraftPrinted: (...args) => mockMarkDraftPrinted(...args),
-}))
+}));
 
 vi.mock("@/composables/useToast", () => ({
 	useToast: () => ({
@@ -70,7 +72,7 @@ vi.mock("@/composables/useToast", () => ({
 		showLocked,
 		showWarning,
 	}),
-}))
+}));
 
 vi.mock("@/composables/usePermissions", () => ({
 	usePOSPermissions: () => ({
@@ -79,15 +81,15 @@ vi.mock("@/composables/usePermissions", () => ({
 	usePermissions: () => ({
 		checkPermission: () => Promise.resolve(true),
 	}),
-}))
+}));
 
-import DraftInvoicesDialog from "../DraftInvoicesDialog.vue"
-import { usePOSDraftsStore } from "@/stores/posDrafts"
+import DraftInvoicesDialog from "../DraftInvoicesDialog.vue";
+import { usePOSDraftsStore } from "@/stores/posDrafts";
 
 describe("DraftInvoicesDialog - Is Draft Printed and Count", () => {
 	beforeEach(() => {
-		vi.clearAllMocks()
-	})
+		vi.clearAllMocks();
+	});
 
 	function mountDialog(drafts) {
 		const pinia = createTestingPinia({
@@ -101,11 +103,11 @@ describe("DraftInvoicesDialog - Is Draft Printed and Count", () => {
 					profileName: "Main POS",
 				},
 			},
-		})
+		});
 
-		const draftsStore = usePOSDraftsStore()
-		draftsStore.loadDrafts = vi.fn().mockResolvedValue()
-		draftsStore.hydrateDraft = vi.fn().mockImplementation((d) => Promise.resolve(d))
+		const draftsStore = usePOSDraftsStore();
+		draftsStore.loadDrafts = vi.fn().mockResolvedValue();
+		draftsStore.hydrateDraft = vi.fn().mockImplementation((d) => Promise.resolve(d));
 
 		return mount(DraftInvoicesDialog, {
 			props: {
@@ -124,7 +126,7 @@ describe("DraftInvoicesDialog - Is Draft Printed and Count", () => {
 					__: globalThis.__,
 				},
 			},
-		})
+		});
 	}
 
 	it("renders 'Is Draft Printed: No' for unprinted draft", async () => {
@@ -137,15 +139,15 @@ describe("DraftInvoicesDialog - Is Draft Printed and Count", () => {
 				is_draft_printed: "No",
 				draft_print_count: 0,
 			},
-		]
+		];
 
-		const wrapper = mountDialog(drafts)
-		await flushPromises()
+		const wrapper = mountDialog(drafts);
+		await flushPromises();
 
-		const text = wrapper.text()
-		expect(text).toContain("DRAFT-001")
-		expect(text).toContain("Is Draft Printed: No")
-	})
+		const text = wrapper.text();
+		expect(text).toContain("DRAFT-001");
+		expect(text).toContain("Is Draft Printed: No");
+	});
 
 	it("renders 'Is Draft Printed: Yes' with tick icon and round circle count for printed draft", async () => {
 		const drafts = [
@@ -157,16 +159,16 @@ describe("DraftInvoicesDialog - Is Draft Printed and Count", () => {
 				is_draft_printed: "Yes",
 				draft_print_count: 3,
 			},
-		]
+		];
 
-		const wrapper = mountDialog(drafts)
-		await flushPromises()
+		const wrapper = mountDialog(drafts);
+		await flushPromises();
 
-		const text = wrapper.text()
-		expect(text).toContain("DRAFT-002")
-		expect(text).toContain("Is Draft Printed: Yes")
-		expect(text).toContain("3")
-	})
+		const text = wrapper.text();
+		expect(text).toContain("DRAFT-002");
+		expect(text).toContain("Is Draft Printed: Yes");
+		expect(text).toContain("3");
+	});
 
 	it("updates draft printed status and count upon clicking print draft", async () => {
 		const draft = {
@@ -176,33 +178,33 @@ describe("DraftInvoicesDialog - Is Draft Printed and Count", () => {
 			items: [{ item_name: "Item C", quantity: 1, rate: 75 }],
 			is_draft_printed: "No",
 			draft_print_count: 0,
-		}
+		};
 
-		const wrapper = mountDialog([draft])
-		await flushPromises()
+		const wrapper = mountDialog([draft]);
+		await flushPromises();
 
-		expect(wrapper.text()).toContain("Is Draft Printed: No")
+		expect(wrapper.text()).toContain("Is Draft Printed: No");
 
-		const printBtn = wrapper.find('button[title="Print draft"]')
-		expect(printBtn.exists()).toBe(true)
+		const printBtn = wrapper.find('button[title="Print draft"]');
+		expect(printBtn.exists()).toBe(true);
 
-		await printBtn.trigger("click")
-		await flushPromises()
+		await printBtn.trigger("click");
+		await flushPromises();
 
-		expect(mockPrintDraftReceipt).toHaveBeenCalled()
-		expect(mockMarkDraftPrinted).toHaveBeenCalledWith(draft)
-		expect(draft.is_draft_printed).toBe("Yes")
-		expect(draft.draft_print_count).toBe(1)
-		expect(wrapper.text()).toContain("Is Draft Printed: Yes")
-		expect(wrapper.text()).toContain("1")
-		expect(wrapper.emitted("drafts-updated")).toBeDefined()
-	})
+		expect(mockPrintDraftReceipt).toHaveBeenCalled();
+		expect(mockMarkDraftPrinted).toHaveBeenCalledWith(draft);
+		expect(draft.is_draft_printed).toBe("Yes");
+		expect(draft.draft_print_count).toBe(1);
+		expect(wrapper.text()).toContain("Is Draft Printed: Yes");
+		expect(wrapper.text()).toContain("1");
+		expect(wrapper.emitted("drafts-updated")).toBeDefined();
+	});
 
 	it("keeps draft unprinted and shows warning when markDraftPrinted fails", async () => {
 		mockMarkDraftPrinted.mockResolvedValueOnce({
 			success: false,
 			error: "Permission denied",
-		})
+		});
 		const draft = {
 			draft_id: "DRAFT-004",
 			server_draft: true,
@@ -212,22 +214,22 @@ describe("DraftInvoicesDialog - Is Draft Printed and Count", () => {
 			items: [{ item_name: "Item D", quantity: 1, rate: 50 }],
 			is_draft_printed: "No",
 			draft_print_count: 0,
-		}
+		};
 
-		const wrapper = mountDialog([draft])
-		await flushPromises()
+		const wrapper = mountDialog([draft]);
+		await flushPromises();
 
-		const printBtn = wrapper.find('button[title="Print draft"]')
-		await printBtn.trigger("click")
-		await flushPromises()
+		const printBtn = wrapper.find('button[title="Print draft"]');
+		await printBtn.trigger("click");
+		await flushPromises();
 
-		expect(mockPrintDraftReceipt).toHaveBeenCalled()
-		expect(mockMarkDraftPrinted).toHaveBeenCalledWith(draft)
-		expect(draft.is_draft_printed).toBe("No")
-		expect(draft.draft_print_count).toBe(0)
-		expect(wrapper.text()).toContain("Is Draft Printed: No")
+		expect(mockPrintDraftReceipt).toHaveBeenCalled();
+		expect(mockMarkDraftPrinted).toHaveBeenCalledWith(draft);
+		expect(draft.is_draft_printed).toBe("No");
+		expect(draft.draft_print_count).toBe(0);
+		expect(wrapper.text()).toContain("Is Draft Printed: No");
 		expect(showWarning).toHaveBeenCalledWith(
-			"Draft printed, but failed to update printed status on server.",
-		)
-	})
-})
+			"Draft printed, but failed to update printed status on server."
+		);
+	});
+});

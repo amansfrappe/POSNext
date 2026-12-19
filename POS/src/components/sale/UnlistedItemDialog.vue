@@ -1,12 +1,13 @@
 <template>
-	<Dialog
-		v-model="isOpen"
-		:options="{ title: __('Item We Do Not Carry'), size: 'md' }"
-	>
+	<Dialog v-model="isOpen" :options="{ title: __('Item We Do Not Carry'), size: 'md' }">
 		<template #body-content>
 			<div class="py-2 flex flex-col gap-3">
 				<p class="text-xs text-gray-500">
-					{{ __("Record what the customer asked for. It goes on the buying list, not on this sale.") }}
+					{{
+						__(
+							"Record what the customer asked for. It goes on the buying list, not on this sale."
+						)
+					}}
 				</p>
 
 				<div>
@@ -117,10 +118,10 @@
 // The other half of loss of order: POS Order Loss needs an item to be short of,
 // and this is the case where there is no item - the customer asks, nothing can
 // be added to the cart, and without this the request leaves no trace.
-import { call } from "@/utils/apiWrapper"
-import { useToast } from "@/composables/useToast"
-import { Button, Dialog } from "frappe-ui"
-import { computed, nextTick, ref, watch } from "vue"
+import { call } from "@/utils/apiWrapper";
+import { useToast } from "@/composables/useToast";
+import { Button, Dialog } from "frappe-ui";
+import { computed, nextTick, ref, watch } from "vue";
 
 const props = defineProps({
 	modelValue: Boolean,
@@ -132,14 +133,14 @@ const props = defineProps({
 		type: String,
 		default: "",
 	},
-})
+});
 
-const emit = defineEmits(["update:modelValue", "recorded"])
+const emit = defineEmits(["update:modelValue", "recorded"]);
 
-const { showSuccess, showError } = useToast()
+const { showSuccess, showError } = useToast();
 
-const saving = ref(false)
-const itemInput = ref(null)
+const saving = ref(false);
+const itemInput = ref(null);
 
 const blank = () => ({
 	requested_item: "",
@@ -148,37 +149,37 @@ const blank = () => ({
 	estimated_rate: 0,
 	contact_no: "",
 	notes: "",
-})
+});
 
-const form = ref(blank())
+const form = ref(blank());
 
 const isOpen = computed({
 	get: () => props.modelValue,
 	set: (value) => emit("update:modelValue", value),
-})
+});
 
 const customerName = computed(
-	() => props.customer?.customer_name || props.customer?.name || props.customer || null,
-)
+	() => props.customer?.customer_name || props.customer?.name || props.customer || null
+);
 
-const customerLabel = computed(() => customerName.value || null)
+const customerLabel = computed(() => customerName.value || null);
 
 const canSubmit = computed(
-	() => Boolean(String(form.value.requested_item || "").trim()) && Number(form.value.qty) > 0,
-)
+	() => Boolean(String(form.value.requested_item || "").trim()) && Number(form.value.qty) > 0
+);
 
 watch(isOpen, async (open) => {
-	if (!open) return
+	if (!open) return;
 
-	form.value = { ...blank(), requested_item: props.initialText || "" }
-	await nextTick()
-	itemInput.value?.focus?.()
-})
+	form.value = { ...blank(), requested_item: props.initialText || "" };
+	await nextTick();
+	itemInput.value?.focus?.();
+});
 
 async function submit() {
-	if (!canSubmit.value || saving.value) return
+	if (!canSubmit.value || saving.value) return;
 
-	saving.value = true
+	saving.value = true;
 	try {
 		const result = await call("pos_next.api.order_loss.record_unlisted_demand", {
 			requested_item: form.value.requested_item,
@@ -190,21 +191,21 @@ async function submit() {
 			contact_no: form.value.contact_no || null,
 			notes: form.value.notes || null,
 			pos_opening_shift: props.posOpeningShift || null,
-		})
+		});
 
 		if (result?.enabled === false) {
-			showError(__("Loss of order is switched off for this POS Profile."))
-			return
+			showError(__("Loss of order is switched off for this POS Profile."));
+			return;
 		}
 
-		showSuccess(__("Recorded: {0}", [result?.requested_item || form.value.requested_item]))
-		emit("recorded", result)
-		isOpen.value = false
+		showSuccess(__("Recorded: {0}", [result?.requested_item || form.value.requested_item]));
+		emit("recorded", result);
+		isOpen.value = false;
 	} catch (error) {
-		console.error("Could not record the request:", error)
-		showError(error.message || __("Could not record the request"))
+		console.error("Could not record the request:", error);
+		showError(error.message || __("Could not record the request"));
 	} finally {
-		saving.value = false
+		saving.value = false;
 	}
 }
 </script>

@@ -34,31 +34,31 @@ export function useInvoiceFilters(invoices) {
 
 		// Apply date range filter (direct ISO string comparison: timezone-safe and exact)
 		if (filtersStore.dateFrom) {
-			const from = String(filtersStore.dateFrom).slice(0, 10)
+			const from = String(filtersStore.dateFrom).slice(0, 10);
 			result = result.filter((inv) => {
-				const d = String(inv.posting_date || "").slice(0, 10)
-				return d ? d >= from : false
-			})
+				const d = String(inv.posting_date || "").slice(0, 10);
+				return d ? d >= from : false;
+			});
 		}
 
 		if (filtersStore.dateTo) {
-			const to = String(filtersStore.dateTo).slice(0, 10)
+			const to = String(filtersStore.dateTo).slice(0, 10);
 			result = result.filter((inv) => {
-				const d = String(inv.posting_date || "").slice(0, 10)
-				return d ? d <= to : false
-			})
+				const d = String(inv.posting_date || "").slice(0, 10);
+				return d ? d <= to : false;
+			});
 		}
 
 		// Apply customer filter
 		if (filtersStore.customer) {
-			const customerVal = filtersStore.customer.toLowerCase()
-			const customerLbl = (filtersStore.customerLabel || "").toLowerCase()
+			const customerVal = filtersStore.customer.toLowerCase();
+			const customerLbl = (filtersStore.customerLabel || "").toLowerCase();
 			result = result.filter(
 				(inv) =>
 					inv.customer?.toLowerCase() === customerVal ||
 					inv.customer_name?.toLowerCase() === customerVal ||
-					(customerLbl && inv.customer_name?.toLowerCase() === customerLbl),
-			)
+					(customerLbl && inv.customer_name?.toLowerCase() === customerLbl)
+			);
 		}
 
 		// Apply status filter
@@ -68,13 +68,11 @@ export function useInvoiceFilters(invoices) {
 
 		// Apply product filter (exact match on item_code)
 		if (filtersStore.product) {
-			const productCode = filtersStore.product.toLowerCase()
+			const productCode = filtersStore.product.toLowerCase();
 			result = result.filter((inv) => {
 				if (!inv.items || !Array.isArray(inv.items)) return false;
-				return inv.items.some(
-					(item) => item.item_code?.toLowerCase() === productCode,
-				)
-			})
+				return inv.items.some((item) => item.item_code?.toLowerCase() === productCode);
+			});
 		}
 
 		return result;
@@ -168,26 +166,26 @@ export function useInvoiceFilters(invoices) {
 
 		// Date range
 		if (filtersStore.dateFrom) {
-			const from = String(filtersStore.dateFrom).slice(0, 10)
-			const d = String(invoice.posting_date || "").slice(0, 10)
-			if (!d || d < from) return false
+			const from = String(filtersStore.dateFrom).slice(0, 10);
+			const d = String(invoice.posting_date || "").slice(0, 10);
+			if (!d || d < from) return false;
 		}
 
 		if (filtersStore.dateTo) {
-			const to = String(filtersStore.dateTo).slice(0, 10)
-			const d = String(invoice.posting_date || "").slice(0, 10)
-			if (!d || d > to) return false
+			const to = String(filtersStore.dateTo).slice(0, 10);
+			const d = String(invoice.posting_date || "").slice(0, 10);
+			if (!d || d > to) return false;
 		}
 
 		// Customer
 		if (filtersStore.customer) {
-			const customerVal = filtersStore.customer.toLowerCase()
-			const customerLbl = (filtersStore.customerLabel || "").toLowerCase()
+			const customerVal = filtersStore.customer.toLowerCase();
+			const customerLbl = (filtersStore.customerLabel || "").toLowerCase();
 			const matchesCustomer =
 				invoice.customer?.toLowerCase() === customerVal ||
 				invoice.customer_name?.toLowerCase() === customerVal ||
-				(customerLbl && invoice.customer_name?.toLowerCase() === customerLbl)
-			if (!matchesCustomer) return false
+				(customerLbl && invoice.customer_name?.toLowerCase() === customerLbl);
+			if (!matchesCustomer) return false;
 		}
 
 		// Status
@@ -197,12 +195,12 @@ export function useInvoiceFilters(invoices) {
 
 		// Product (exact match on item_code)
 		if (filtersStore.product) {
-			if (!invoice.items || !Array.isArray(invoice.items)) return false
-			const productCode = filtersStore.product.toLowerCase()
+			if (!invoice.items || !Array.isArray(invoice.items)) return false;
+			const productCode = filtersStore.product.toLowerCase();
 			const hasProduct = invoice.items.some(
-				(item) => item.item_code?.toLowerCase() === productCode,
-			)
-			if (!hasProduct) return false
+				(item) => item.item_code?.toLowerCase() === productCode
+			);
+			if (!hasProduct) return false;
 		}
 
 		return true;
@@ -212,16 +210,14 @@ export function useInvoiceFilters(invoices) {
 	 * Get filter statistics
 	 */
 	const filterStats = computed(() => {
-		const total = Array.isArray(invoices.value) ? invoices.value.length : 0
-		const filtered = Array.isArray(filteredInvoices.value)
-			? filteredInvoices.value.length
-			: 0
+		const total = Array.isArray(invoices.value) ? invoices.value.length : 0;
+		const filtered = Array.isArray(filteredInvoices.value) ? filteredInvoices.value.length : 0;
 		return {
 			total,
 			filtered,
 			percentage: total ? Math.round((filtered / total) * 100) : 0,
-		}
-	})
+		};
+	});
 
 	return {
 		// Filtered data
@@ -240,7 +236,7 @@ export function useInvoiceFilters(invoices) {
 	};
 }
 
-const t = (str) => (typeof __ === "function" ? __(str) : str)
+const t = (str) => (typeof __ === "function" ? __(str) : str);
 
 /**
  * Quick date filter presets
@@ -254,7 +250,7 @@ export const DATE_PRESETS = [
 	{ label: t("Yesterday"), value: "yesterday", action: "setYesterday" },
 	{ label: t("Last 7 Days"), value: "last7", action: "setLast7Days" },
 	{ label: t("Last 30 Days"), value: "last30", action: "setLast30Days" },
-]
+];
 
 /**
  * Payment status options
@@ -265,4 +261,4 @@ export const PAYMENT_STATUS_OPTIONS = [
 	{ label: t("Unpaid"), value: "Unpaid" },
 	{ label: t("Partly Paid"), value: "Partly Paid" },
 	{ label: t("Overdue"), value: "Overdue" },
-]
+];

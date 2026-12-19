@@ -307,11 +307,22 @@ export const usePOSCartStore = defineStore("posCart", () => {
 
 	// `options` goes straight to the invoice: `rate` bills this line at a chosen
 	// MRP, `forceNewLine` keeps it apart from a line already at that rate.
-	function addItem(item, requestedQty = 1, _autoAdd = false, currentProfile = null, options = {}) {
+	function addItem(
+		item,
+		requestedQty = 1,
+		_autoAdd = false,
+		currentProfile = null,
+		options = {}
+	) {
 		let qty = requestedQty;
-		const enforceStock = Boolean(currentProfile) && settingsStore.shouldEnforceStockValidation();
+		const enforceStock =
+			Boolean(currentProfile) && settingsStore.shouldEnforceStockValidation();
 		const recordLoss = settingsStore.shouldRecordOrderLoss();
-		if (!options.skipStockCheck && (enforceStock || recordLoss) && shouldValidateItemStock(item)) {
+		if (
+			!options.skipStockCheck &&
+			(enforceStock || recordLoss) &&
+			shouldValidateItemStock(item)
+		) {
 			// Only this SKU (paid + free rows of the same item). A free gift of a
 			// different product must not inflate requested qty (Iphone 17 x6 +
 			// Aqua Water free x1 is 6 phones, not 7).
@@ -325,7 +336,10 @@ export const usePOSCartStore = defineStore("posCart", () => {
 
 				// Loss of order: sell what is there, record the rest as lost demand.
 				const factor = rowStockQty(item, 1) || 1;
-				const availableQty = Math.max(0, Math.floor((check.actualQty - inCartQty) / factor));
+				const availableQty = Math.max(
+					0,
+					Math.floor((check.actualQty - inCartQty) / factor)
+				);
 				if (availableQty <= 0) {
 					if (!options.skipShortfallPrompt) {
 						orderLossStore.promptShortfall({
@@ -1723,9 +1737,8 @@ export const usePOSCartStore = defineStore("posCart", () => {
 			return; // Use online mode instead
 		}
 
-		
 		if (offersStore.availableOffers.length === 0) {
-			return
+			return;
 		}
 
 		try {
@@ -1734,7 +1747,9 @@ export const usePOSCartStore = defineStore("posCart", () => {
 			offersStore.updateCartSnapshot(cartSnapshot);
 
 			// Get eligible auto offers
-			const eligibleOffers = settingsStore.autoApplyOffers ? offersStore.autoEligibleOffers : [];
+			const eligibleOffers = settingsStore.autoApplyOffers
+				? offersStore.autoEligibleOffers
+				: [];
 
 			if (eligibleOffers.length === 0) {
 				return;
@@ -2517,7 +2532,7 @@ export const usePOSCartStore = defineStore("posCart", () => {
 				subBrand: item.custom_sub_brand,
 				qty: item.quantity || 0,
 				amount: (item.quantity || 0) * (item.rate ?? item.price_list_rate ?? 0),
-			}))
+			}));
 
 			offersStore.updateCartSnapshot({
 				subtotal: subtotal.value,
@@ -2577,7 +2592,10 @@ export const usePOSCartStore = defineStore("posCart", () => {
 		const wasFetched = offersStore.hasFetched;
 		// posProfile.value is the profile name string directly
 		const profileName = posProfile.value;
-		await offersStore.ensureOffersFetched(profileName, customer.value?.name || customer.value || null);
+		await offersStore.ensureOffersFetched(
+			profileName,
+			customer.value?.name || customer.value || null
+		);
 
 		// Check cancellation after fetch
 		if (signal?.aborted) return;
@@ -2639,7 +2657,9 @@ export const usePOSCartStore = defineStore("posCart", () => {
 			}
 
 			// 2. Identify new eligible offers to apply (client-side check)
-			const allEligibleOffers = settingsStore.autoApplyOffers ? offersStore.allEligibleOffers : [];
+			const allEligibleOffers = settingsStore.autoApplyOffers
+				? offersStore.allEligibleOffers
+				: [];
 			const currentAppliedCodes = new Set(appliedOffers.value.map((o) => o.code));
 			const newOffers = allEligibleOffers.filter(
 				(offer) =>

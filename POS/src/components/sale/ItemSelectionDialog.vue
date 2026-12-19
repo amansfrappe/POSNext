@@ -324,7 +324,9 @@
 				<!-- MRP Options: one item, several printed prices -->
 				<div v-else-if="mode === 'mrp'">
 					<div class="mb-4">
-						<label class="block text-sm font-medium text-gray-700 mb-1">{{ __('Quantity') }}</label>
+						<label class="block text-sm font-medium text-gray-700 mb-1">{{
+							__("Quantity")
+						}}</label>
 						<input
 							type="number"
 							v-model.number="quantity"
@@ -344,7 +346,7 @@
 								'w-full text-start p-3 rounded-lg border-2 transition-all',
 								selectedOption === option
 									? 'border-blue-500 bg-blue-50'
-									: 'border-gray-200 hover:border-blue-300 hover:bg-gray-50'
+									: 'border-gray-200 hover:border-blue-300 hover:bg-gray-50',
 							]"
 						>
 							<div class="flex items-center justify-between">
@@ -353,16 +355,18 @@
 										{{ formatCurrency(option.rate || 0) }}
 									</p>
 									<p class="text-xs text-gray-500">
-										{{ option.valid_from
-											? __('In force from {0}', [option.valid_from])
-											: option.price_list }}
+										{{
+											option.valid_from
+												? __("In force from {0}", [option.valid_from])
+												: option.price_list
+										}}
 									</p>
 								</div>
 								<span
 									v-if="option.is_default"
 									class="text-xs font-medium text-green-700 bg-green-100 rounded-full px-2 py-0.5 ms-3"
 								>
-									{{ __('Current') }}
+									{{ __("Current") }}
 								</span>
 							</div>
 						</button>
@@ -374,11 +378,15 @@
 								'w-full text-start p-3 rounded-lg border-2 transition-all',
 								selectedOption === customOption
 									? 'border-blue-500 bg-blue-50'
-									: 'border-gray-200 hover:border-blue-300 hover:bg-gray-50'
+									: 'border-gray-200 hover:border-blue-300 hover:bg-gray-50',
 							]"
 						>
-							<p class="text-sm font-semibold text-gray-900">{{ __('Other MRP') }}</p>
-							<p class="text-xs text-gray-500 mb-2">{{ __('Bill this line at the price printed on the pack') }}</p>
+							<p class="text-sm font-semibold text-gray-900">
+								{{ __("Other MRP") }}
+							</p>
+							<p class="text-xs text-gray-500 mb-2">
+								{{ __("Bill this line at the price printed on the pack") }}
+							</p>
 							<input
 								type="number"
 								v-model.number="customOption.rate"

@@ -444,7 +444,10 @@ export const syncOfflineInvoices = async () => {
 						cart_session_id: session,
 					});
 				} catch (error) {
-					log.warn("Could not settle lost demand", { sales_invoice: salesInvoice, error });
+					log.warn("Could not settle lost demand", {
+						sales_invoice: salesInvoice,
+						error,
+					});
 				}
 			}
 		}
@@ -472,12 +475,12 @@ const cleanupSyncedInvoices = async () => {
 // the same merge the server does.
 export const saveOfflineOrderLosses = async (
 	losses,
-	{ pos_profile, cart_session_id, pos_opening_shift, customer },
+	{ pos_profile, cart_session_id, pos_opening_shift, customer }
 ) => {
-	if (!losses || losses.length === 0) return true
+	if (!losses || losses.length === 0) return true;
 
 	try {
-		const now = Date.now()
+		const now = Date.now();
 
 		const rows = losses.map((loss) => ({
 			...JSON.parse(JSON.stringify(loss)),
@@ -495,61 +498,61 @@ export const saveOfflineOrderLosses = async (
 			timestamp: now,
 			synced: false,
 			retry_count: 0,
-		}))
+		}));
 
 		// Keep the real time of the shortfall: this may not reach the server for
 		// days, and "when the customer asked" is the whole point of the record.
 		for (const row of rows) {
 			if (!row.posting_date) {
-				const at = new Date()
-				row.posting_date = at.toISOString().slice(0, 10)
-				row.posting_time = at.toTimeString().slice(0, 8)
+				const at = new Date();
+				row.posting_date = at.toISOString().slice(0, 10);
+				row.posting_time = at.toTimeString().slice(0, 8);
 			}
 		}
 
-		await db.order_loss_queue.bulkPut(rows)
-		return true
+		await db.order_loss_queue.bulkPut(rows);
+		return true;
 	} catch (error) {
-		console.error("Error queueing lost demand:", error)
-		return false
+		console.error("Error queueing lost demand:", error);
+		return false;
 	}
-}
+};
 
 export const getOfflineOrderLossCount = async () => {
 	try {
-		return await db.order_loss_queue.filter((row) => row.synced === false).count()
+		return await db.order_loss_queue.filter((row) => row.synced === false).count();
 	} catch (error) {
-		console.error("Error counting queued lost demand:", error)
-		return 0
+		console.error("Error counting queued lost demand:", error);
+		return 0;
 	}
-}
+};
 
 // Push queued lost demand up, one request per cart.
 export const syncOfflineOrderLosses = async () => {
-	if (isOffline()) return { success: 0, failed: 0 }
+	if (isOffline()) return { success: 0, failed: 0 };
 
-	let rows = []
+	let rows = [];
 	try {
-		rows = await db.order_loss_queue.filter((row) => row.synced === false).toArray()
+		rows = await db.order_loss_queue.filter((row) => row.synced === false).toArray();
 	} catch (error) {
-		console.error("Error reading queued lost demand:", error)
-		return { success: 0, failed: 0 }
+		console.error("Error reading queued lost demand:", error);
+		return { success: 0, failed: 0 };
 	}
 
-	if (rows.length === 0) return { success: 0, failed: 0 }
+	if (rows.length === 0) return { success: 0, failed: 0 };
 
-	const carts = new Map()
+	const carts = new Map();
 	for (const row of rows) {
-		const key = `${row.pos_profile}::${row.cart_session_id}`
-		if (!carts.has(key)) carts.set(key, [])
-		carts.get(key).push(row)
+		const key = `${row.pos_profile}::${row.cart_session_id}`;
+		if (!carts.has(key)) carts.set(key, []);
+		carts.get(key).push(row);
 	}
 
-	let success = 0
-	let failed = 0
+	let success = 0;
+	let failed = 0;
 
 	for (const cart of carts.values()) {
-		const { pos_profile, cart_session_id, pos_opening_shift, customer } = cart[0]
+		const { pos_profile, cart_session_id, pos_opening_shift, customer } = cart[0];
 
 		try {
 			await call("pos_next.api.order_loss.record_losses", {
@@ -558,33 +561,33 @@ export const syncOfflineOrderLosses = async () => {
 				cart_session_id,
 				pos_opening_shift: pos_opening_shift || null,
 				customer: customer || null,
-			})
+			});
 
 			for (const row of cart) {
-				await db.order_loss_queue.update(row.idempotency_key, { synced: true })
+				await db.order_loss_queue.update(row.idempotency_key, { synced: true });
 			}
-			success += cart.length
+			success += cart.length;
 		} catch (error) {
-			console.error("Error syncing lost demand:", error)
-			failed += cart.length
+			console.error("Error syncing lost demand:", error);
+			failed += cart.length;
 
 			for (const row of cart) {
 				await db.order_loss_queue.update(row.idempotency_key, {
 					retry_count: (row.retry_count || 0) + 1,
 					sync_failed: (row.retry_count || 0) >= 3,
 					error: error.message,
-				})
+				});
 			}
 		}
 	}
 
-	const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000
+	const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
 	await db.order_loss_queue
 		.filter((row) => row.synced === true && row.timestamp < weekAgo)
-		.delete()
+		.delete();
 
-	return { success, failed }
-}
+	return { success, failed };
+};
 
 // ============================================================================
 // LOCAL STOCK OPERATIONS

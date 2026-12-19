@@ -340,21 +340,43 @@
 													/>
 												</div>
 											</div>
-											<div class="mt-4 pt-4 border-t border-gray-200 flex flex-col gap-3">
+											<div
+												class="mt-4 pt-4 border-t border-gray-200 flex flex-col gap-3"
+											>
 												<CheckboxField
 													v-model="settings.track_order_loss"
-													:disabled="Boolean(settings.allow_negative_stock)"
+													:disabled="
+														Boolean(settings.allow_negative_stock)
+													"
 													:label="__('Track Loss of Order')"
-													:description="__('Record what customers asked for but could not be sold. The cashier confirms each shortfall, and nothing about the existing block or clamp changes.')"
+													:description="
+														__(
+															'Record what customers asked for but could not be sold. The cashier confirms each shortfall, and nothing about the existing block or clamp changes.'
+														)
+													"
 												/>
-												<p v-if="settings.allow_negative_stock" class="text-xs text-gray-500 ps-1">
-													{{ __('Unavailable while negative stock is allowed: the till never refuses a quantity, so the full amount is always sold and there is no lost demand to record.') }}
+												<p
+													v-if="settings.allow_negative_stock"
+													class="text-xs text-gray-500 ps-1"
+												>
+													{{
+														__(
+															"Unavailable while negative stock is allowed: the till never refuses a quantity, so the full amount is always sold and there is no lost demand to record."
+														)
+													}}
 												</p>
 												<NumberField
-													v-if="settings.track_order_loss && !settings.allow_negative_stock"
+													v-if="
+														settings.track_order_loss &&
+														!settings.allow_negative_stock
+													"
 													v-model="settings.order_loss_max_demand_qty"
 													:label="__('Ignore Demand Above Qty')"
-													:description="__('Guards against a mistyped quantity. 0 means no limit.')"
+													:description="
+														__(
+															'Guards against a mistyped quantity. 0 means no limit.'
+														)
+													"
 													:min="0"
 												/>
 											</div>
@@ -649,14 +671,22 @@
 											<CheckboxField
 												v-model="settings.allow_multiple_mrp"
 												:label="__('Allow Multiple MRP Per Item')"
-												:description="__('For stock that is on the shelf under more than one printed price. The cashier picks the MRP when adding the item, and can bill the same item again at another one - each MRP becomes its own invoice line, at its own rate.')"
+												:description="
+													__(
+														'For stock that is on the shelf under more than one printed price. The cashier picks the MRP when adding the item, and can bill the same item again at another one - each MRP becomes its own invoice line, at its own rate.'
+													)
+												"
 											/>
 											<SelectField
 												v-if="settings.allow_multiple_mrp"
 												v-model="settings.mrp_price_list"
 												:label="__('MRP Price List')"
 												:options="priceListOptions"
-												:description="__('Where the MRP choices are read from. Leave unset to offer the prices from this profile\'s own selling price list.')"
+												:description="
+													__(
+														'Where the MRP choices are read from. Leave unset to offer the prices from this profile\'s own selling price list.'
+													)
+												"
 											/>
 											<NumberField
 												v-model="settings.max_discount_allowed"
@@ -703,7 +733,11 @@
 											<CheckboxField
 												v-model="settings.auto_apply_offers"
 												:label="__('Auto Apply Offers')"
-												:description="__('Automatically apply eligible promotional offers as soon as an item is added to the cart')"
+												:description="
+													__(
+														'Automatically apply eligible promotional offers as soon as an item is added to the cart'
+													)
+												"
 											/>
 										</div>
 									</div>
@@ -732,7 +766,11 @@
 											<CheckboxField
 												v-model="settings.require_cart_item_review"
 												:label="__('Require Cart Item Review')"
-												:description="__('Show a review checkbox on every cart line. At checkout, lines left unticked are removed from the cart after the cashier confirms.')"
+												:description="
+													__(
+														'Show a review checkbox on every cart line. At checkout, lines left unticked are removed from the cart after the cashier confirms.'
+													)
+												"
 											/>
 											<CheckboxField
 												v-model="settings.allow_credit_sale"
@@ -777,7 +815,11 @@
 											<CheckboxField
 												v-model="settings.allow_server_side_draft_invoice"
 												:label="__('Allow Server Side Draft Invoice')"
-												:description="__('Store held invoices as draft Sales Invoices on the server instead of this browser\'s cache, so they survive a cleared cache and can be resumed from any device')"
+												:description="
+													__(
+														'Store held invoices as draft Sales Invoices on the server instead of this browser\'s cache, so they survive a cleared cache and can be resumed from any device'
+													)
+												"
 											/>
 											<CheckboxField
 												v-model="settings.silent_print"
@@ -1168,7 +1210,11 @@
 											<CheckboxField
 												v-model="settings.enable_reports_in_posnext"
 												:label="__('Enable Reports in POSNext')"
-												:description="__('Enable viewing and accessing reports directly from POSNext')"
+												:description="
+													__(
+														'Enable viewing and accessing reports directly from POSNext'
+													)
+												"
 											/>
 										</div>
 									</div>
@@ -1323,8 +1369,8 @@ const warehouseOptions = computed(() => {
 });
 
 const priceListOptions = computed(() =>
-	priceListsList.value.map((pl) => ({ label: pl.name, value: pl.name })),
-)
+	priceListsList.value.map((pl) => ({ label: pl.name, value: pl.name }))
+);
 
 // Dynamic classes using configuration helpers (DRY principle)
 const stockSectionClasses = computed(() => getSectionHeaderClasses("purple"));
@@ -1449,13 +1495,11 @@ async function loadSettings() {
 		// Price lists back the MRP source picker. A failure here is not worth
 		// failing the screen over: the picker simply has nothing to offer.
 		try {
-			const priceListsData = await call(
-				"pos_next.api.pos_profile.get_selling_price_lists",
-			)
-			priceListsList.value = priceListsData?.message || priceListsData || []
+			const priceListsData = await call("pos_next.api.pos_profile.get_selling_price_lists");
+			priceListsList.value = priceListsData?.message || priceListsData || [];
 		} catch (error) {
-			log.error("Error loading price lists:", error)
-			priceListsList.value = []
+			log.error("Error loading price lists:", error);
+			priceListsList.value = [];
 		}
 
 		// Load settings

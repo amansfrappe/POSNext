@@ -517,7 +517,11 @@ async function resolvePosProfileName(invoiceDoc) {
  * Print an invoice document already in hand, using its POS Profile print format
  * when none is given (drafts always use the draft receipt).
  */
-export async function printInvoiceWithProfileFormat(invoiceDoc, printFormat = null, letterhead = null) {
+export async function printInvoiceWithProfileFormat(
+	invoiceDoc,
+	printFormat = null,
+	letterhead = null
+) {
 	const posProfile = printFormat ? null : await resolvePosProfileName(invoiceDoc);
 	const settings = await resolvePrintSettings(posProfile, printFormat, letterhead);
 	return printInvoice(invoiceDoc, settings.printFormat, settings.letterhead);
@@ -773,10 +777,7 @@ function printDraftPickList(invoiceData) {
 
 	const customerName = invoiceData.customer_name || invoiceData.customer || "";
 	const addressDisplay =
-		invoiceData.address_display ||
-		invoiceData.customer_address ||
-		invoiceData.address ||
-		"";
+		invoiceData.address_display || invoiceData.customer_address || invoiceData.address || "";
 	const customerPhone =
 		invoiceData.phone || invoiceData.contact_phone || invoiceData.mobile_no || "";
 	const customerGstin = invoiceData.tax_id || invoiceData.gstin || "";
@@ -950,8 +951,8 @@ function printDraftPickList(invoiceData) {
 </tr></table>
 <table class="r2 hd"><tr>
     <td class="a0">QTY</td><td class="b2">MRP</td><td class="b3">${
-	showRack ? "Rack" : ""
-}</td><td class="b4"></td>
+		showRack ? "Rack" : ""
+	}</td><td class="b4"></td>
 </tr></table>
 
 <hr class="hr-bold">
@@ -1031,9 +1032,7 @@ export async function markDraftPrinted(draft) {
 
 	const newCount =
 		serverResult?.draft_print_count ||
-		(typeof draft === "object" && draft.draft_print_count
-			? draft.draft_print_count + 1
-			: 1);
+		(typeof draft === "object" && draft.draft_print_count ? draft.draft_print_count + 1 : 1);
 
 	// Update in-memory draft object if provided
 	if (typeof draft === "object") {

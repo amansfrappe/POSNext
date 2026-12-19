@@ -34,7 +34,9 @@
 						:value="searchTerm"
 						@input="handleSearchInput"
 						type="text"
-						:placeholder="__('Search customers by name, mobile, vehicle no, or email...')"
+						:placeholder="
+							__('Search customers by name, mobile, vehicle no, or email...')
+						"
 						class="w-full border border-gray-300 rounded-md ps-6 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
 						@keydown="handleKeydown"
 						autofocus
@@ -148,7 +150,13 @@
 						<button
 							v-for="(customer, index) in customers"
 							:key="customer.name"
-							v-memo="[customer.name, customer.address || customer.primary_address || customer.customer_address, index === selectedIndex]"
+							v-memo="[
+								customer.name,
+								customer.address ||
+									customer.primary_address ||
+									customer.customer_address,
+								index === selectedIndex,
+							]"
 							@click="selectCustomer(customer)"
 							:class="[
 								'w-full text-start p-3 rounded-lg border transition-all duration-75',
@@ -162,9 +170,20 @@
 									<div class="font-semibold text-sm text-gray-900 truncate">
 										{{ customer.customer_name }}
 									</div>
-									<div v-if="customer.address || customer.primary_address || customer.customer_address" class="text-xs text-gray-600 mt-0.5 flex items-center gap-1">
+									<div
+										v-if="
+											customer.address ||
+											customer.primary_address ||
+											customer.customer_address
+										"
+										class="text-xs text-gray-600 mt-0.5 flex items-center gap-1"
+									>
 										<span class="flex-shrink-0">📍</span>
-										<span class="truncate">{{ customer.address || customer.primary_address || customer.customer_address }}</span>
+										<span class="truncate">{{
+											customer.address ||
+											customer.primary_address ||
+											customer.customer_address
+										}}</span>
 									</div>
 									<div class="text-xs text-gray-600 mt-1 gap-2">
 										<span v-if="customer.mobile_no"

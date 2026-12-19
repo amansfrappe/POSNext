@@ -533,7 +533,10 @@
 						</div>
 
 						<!-- Promotional offers & coupons (same entry points as cart — usable while paying) -->
-						<div v-if="!billSummary" class="px-3 py-2 border-b border-gray-100 bg-gray-50/80 shrink-0">
+						<div
+							v-if="!billSummary"
+							class="px-3 py-2 border-b border-gray-100 bg-gray-50/80 shrink-0"
+						>
 							<div class="flex gap-2">
 								<button
 									type="button"
@@ -3803,10 +3806,7 @@ function printDraftInvoice() {
 			discount_amount: props.additionalDiscount,
 			additional_discount_percentage: additionalDiscountPercentage,
 			posting_date: new Date().toISOString(),
-			customer_name:
-				props.customer?.customer_name ||
-				props.customer?.name ||
-				props.customer,
+			customer_name: props.customer?.customer_name || props.customer?.name || props.customer,
 			status: "Draft",
 			is_draft: true,
 			docstatus: 0,

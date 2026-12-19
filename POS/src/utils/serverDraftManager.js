@@ -5,7 +5,7 @@
 // "Allow Server Side Draft Invoice". Here a draft is a real Sales Invoice with
 // docstatus=0, so it survives a cache clear, another device or another cashier,
 // and it can be read, updated, deleted and submitted like any other invoice.
-import { call } from "frappe-ui"
+import { call } from "frappe-ui";
 
 /**
  * Hold the cart as a server draft.
@@ -17,7 +17,7 @@ import { call } from "frappe-ui"
 export async function saveServerDraft(invoiceData) {
 	return await call("pos_next.api.invoices.save_pos_draft", {
 		data: JSON.stringify(invoiceData),
-	})
+	});
 }
 
 /**
@@ -27,7 +27,7 @@ export async function saveServerDraft(invoiceData) {
  * @param {Object} invoiceData - Full replacement payload for the draft.
  */
 export async function updateServerDraft(draftId, invoiceData) {
-	return await saveServerDraft({ ...invoiceData, name: draftId })
+	return await saveServerDraft({ ...invoiceData, name: draftId });
 }
 
 /**
@@ -45,16 +45,16 @@ export async function getAllServerDrafts(posProfile, posOpeningShift = null) {
 	const drafts = await call("pos_next.api.invoices.get_pos_drafts", {
 		pos_profile: posProfile,
 		pos_opening_shift: posOpeningShift,
-	})
+	});
 
-	return Array.isArray(drafts) ? drafts : []
+	return Array.isArray(drafts) ? drafts : [];
 }
 
 /** Read a single held draft in cart shape. */
 export async function getServerDraftById(draftId) {
 	return await call("pos_next.api.invoices.get_pos_draft", {
 		invoice_name: draftId,
-	})
+	});
 }
 
 /**
@@ -68,22 +68,22 @@ export async function getServerDraftById(draftId) {
  * @returns {Promise<Object<string, number>>}
  */
 export async function getServerDraftStates(invoiceNames) {
-	if (!invoiceNames?.length) return {}
+	if (!invoiceNames?.length) return {};
 
 	const states = await call("pos_next.api.invoices.get_pos_draft_states", {
 		invoice_names: JSON.stringify(invoiceNames),
-	})
+	});
 
-	return states || {}
+	return states || {};
 }
 
 /** Delete a single held draft. */
 export async function deleteServerDraft(draftId) {
 	await call("pos_next.api.invoices.delete_pos_draft", {
 		invoice_name: draftId,
-	})
+	});
 
-	return true
+	return true;
 }
 
 /**
@@ -98,7 +98,7 @@ export async function clearAllServerDrafts(posProfile, posOpeningShift = null) {
 	const result = await call("pos_next.api.invoices.delete_all_pos_drafts", {
 		pos_profile: posProfile,
 		pos_opening_shift: posOpeningShift,
-	})
+	});
 
-	return { deleted: [], failed: [], skipped: 0, ...(result || {}) }
+	return { deleted: [], failed: [], skipped: 0, ...(result || {}) };
 }

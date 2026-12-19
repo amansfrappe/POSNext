@@ -65,9 +65,10 @@ def _print_status_fields() -> list[str]:
 
 def _normalize_print_status(invoice: dict) -> dict:
 	"""Set is_doc_printed to "Yes"/"No" and doc_print_count to an int (legacy posa_is_printed counts as printed)."""
-	printed = str(invoice.get("is_doc_printed")).strip().lower() in ("yes", "1", "true") or cint(
-		invoice.get("posa_is_printed")
-	) == 1
+	printed = (
+		str(invoice.get("is_doc_printed")).strip().lower() in ("yes", "1", "true")
+		or cint(invoice.get("posa_is_printed")) == 1
+	)
 	invoice["is_doc_printed"] = "Yes" if printed else "No"
 	invoice["doc_print_count"] = cint(invoice.get("doc_print_count") or (1 if printed else 0))
 	return invoice
@@ -721,9 +722,7 @@ def get_partial_payment_details(invoice_name: str) -> dict:
 		for item in invoice.items
 	]
 
-	print_status = _normalize_print_status(
-		{field: invoice.get(field) for field in _print_status_fields()}
-	)
+	print_status = _normalize_print_status({field: invoice.get(field) for field in _print_status_fields()})
 
 	return {
 		"name": invoice.name,

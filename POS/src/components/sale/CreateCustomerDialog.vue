@@ -237,7 +237,11 @@
 					<label class="block text-start text-sm font-medium text-gray-700 mb-2">
 						{{ __("Vehicle Number") }}
 					</label>
-					<Input v-model="customerData.custom_vehicle_no" type="text" :placeholder="__('Enter vehicle number')" />
+					<Input
+						v-model="customerData.custom_vehicle_no"
+						type="text"
+						:placeholder="__('Enter vehicle number')"
+					/>
 				</div>
 
 				<!-- Customer Group -->
