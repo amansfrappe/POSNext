@@ -43,7 +43,12 @@ vi.mock("@/utils/offline", () => ({
 	getCachedItem: vi.fn(),
 }));
 vi.mock("@/stores/posSettings", () => ({
-	usePOSSettingsStore: () => ({ shouldEnforceStockValidation: () => false, shouldRecordOrderLoss: () => false, allowsMultipleMrp: () => false, autoApplyOffers: true, }),
+	usePOSSettingsStore: () => ({
+		shouldEnforceStockValidation: () => false,
+		shouldRecordOrderLoss: () => false,
+		allowsMultipleMrp: () => false,
+		autoApplyOffers: true,
+	}),
 }));
 
 const { usePOSCartStore } = await import("../posCart");

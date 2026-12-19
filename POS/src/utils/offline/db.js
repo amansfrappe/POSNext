@@ -48,8 +48,7 @@ const CURRENT_SCHEMA = {
 	// Items cache with searchable fields
 	// variant_of index allows querying variants by their template item
 	// brand / custom_sub_brand indexes allow efficient brand-based filtering in offline mode
-	items:
-		"&item_code, item_name, item_group, variant_of, has_variants, brand, custom_sub_brand, *barcodes",
+	items: "&item_code, item_name, item_group, variant_of, has_variants, brand, custom_sub_brand, *barcodes",
 
 	// Customers cache
 	customers: "&name, customer_name, mobile_no, email_id, custom_vehicle_no",

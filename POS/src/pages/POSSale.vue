@@ -2753,7 +2753,9 @@ async function handleOptionSelected(option) {
 				});
 				uiStore.showItemSelectionDialog = false;
 				cartStore.clearPendingItem();
-				showSuccess(__("{0} added to cart at {1}", [item.item_name, formatCurrency(option.rate)]));
+				showSuccess(
+					__("{0} added to cart at {1}", [item.item_name, formatCurrency(option.rate)])
+				);
 			} catch (error) {
 				if (!settingsStore.shouldRecordOrderLoss()) showError(error.message);
 			}
@@ -2938,7 +2940,10 @@ async function handleLoadDraft(draft) {
 		if (draftData.invoice_name) {
 			await orderLossStore.bindToDraft(draftData.invoice_name);
 		} else if (draftData.cart_session_id) {
-			await orderLossStore.bindToLocalDraft(draftData.cart_session_id, draftData.order_losses);
+			await orderLossStore.bindToLocalDraft(
+				draftData.cart_session_id,
+				draftData.order_losses
+			);
 		}
 		// Sync ordered_qty from loaded order losses
 		for (const item of cartStore.invoiceItems || []) {
@@ -3446,7 +3451,9 @@ function handleManagementMenuClick(menuItem) {
 	} else if (menuItem === "reports") {
 		if (!posSettingsStore.enableReportsInPosNext) {
 			showWarning(
-				__('To view reports, please enable the "Enable Reports in POSNext" setting in POS Settings.')
+				__(
+					'To view reports, please enable the "Enable Reports in POSNext" setting in POS Settings.'
+				)
 			);
 		}
 		showReportsDialog.value = true;
@@ -3486,8 +3493,8 @@ async function loadInvoiceHistoryData() {
 		invoiceHistoryData.value = Array.isArray(result)
 			? result
 			: Array.isArray(result?.message)
-				? result.message
-				: [];
+			? result.message
+			: [];
 		log.info("Loaded invoice history:", invoiceHistoryData.value.length, "invoices");
 
 		// Cache invoices for offline use
@@ -3582,7 +3589,13 @@ async function handlePrintInvoice(invoiceData, profilePrintOrCallback = null) {
  */
 async function recordPrinted(sourceData, invoiceData, printResult, onPrintedCallback) {
 	const invoiceName = invoiceData?.name;
-	if (printResult === false || printResult?.success === false || !invoiceName || invoiceData.is_offline) return;
+	if (
+		printResult === false ||
+		printResult?.success === false ||
+		!invoiceName ||
+		invoiceData.is_offline
+	)
+		return;
 	if (isLocalOnlyInvoiceName(invoiceName)) return;
 
 	const target = sourceData && typeof sourceData === "object" ? sourceData : invoiceData;
@@ -3597,7 +3610,7 @@ async function recordPrinted(sourceData, invoiceData, printResult, onPrintedCall
 					...target,
 					invoice_name: target.invoice_name || invoiceName,
 					draft_id: target.draft_id || invoiceName,
-				})
+			  })
 			: await markInvoicePrinted(invoiceName);
 	} catch (err) {
 		log.warn("Error marking invoice as printed on server:", err);

@@ -689,9 +689,7 @@ def _get_editable_invoice(doctype, invoice_name):
 
 	if docstatus == 2:
 		frappe.throw(
-			_("Invoice {0} has been cancelled and can no longer be edited.").format(
-				invoice_name
-			),
+			_("Invoice {0} has been cancelled and can no longer be edited.").format(invoice_name),
 			title=_("Invoice Cancelled"),
 		)
 
@@ -718,9 +716,7 @@ def _assert_not_stale(doctype, name, client_modified):
 	if not (name and client_modified):
 		return
 
-	current = frappe.db.get_value(
-		doctype, name, ["modified", "modified_by"], as_dict=True
-	)
+	current = frappe.db.get_value(doctype, name, ["modified", "modified_by"], as_dict=True)
 
 	# No row yet: a new sale, or an offline draft the server has not seen.
 	if not current:
@@ -2043,7 +2039,9 @@ def mark_invoice_printed(invoice_name):
 	if docstatus != 1:
 		frappe.throw(_("Only submitted invoices can be marked as printed"))
 
-	if not frappe.has_permission(doctype, "write", invoice_name) and not frappe.has_permission(doctype, "read", invoice_name):
+	if not frappe.has_permission(doctype, "write", invoice_name) and not frappe.has_permission(
+		doctype, "read", invoice_name
+	):
 		frappe.throw(_("You don't have permission to update this invoice"))
 
 	updates = {}
@@ -2142,22 +2140,27 @@ def render_draft_receipt(invoice_data):
 		si.company = data.get("company")
 
 	customer = data.get("customer")
-	si.customer = customer if (customer and frappe.db.exists("Customer", customer)) else (
-		pos_profile_doc.customer if pos_profile_doc else None
+	si.customer = (
+		customer
+		if (customer and frappe.db.exists("Customer", customer))
+		else (pos_profile_doc.customer if pos_profile_doc else None)
 	)
 
 	warehouse = pos_profile_doc.warehouse if pos_profile_doc else None
 	for row in data.get("items") or []:
-		si.append("items", {
-			"item_code": row.get("item_code"),
-			"qty": flt(row.get("qty") or row.get("quantity") or 0),
-			"rate": flt(row.get("rate")),
-			"price_list_rate": flt(row.get("price_list_rate") or row.get("rate")),
-			"uom": row.get("uom"),
-			"warehouse": row.get("warehouse") or warehouse,
-			"discount_amount": flt(row.get("discount_amount") or 0),
-			"discount_percentage": flt(row.get("discount_percentage") or 0),
-		})
+		si.append(
+			"items",
+			{
+				"item_code": row.get("item_code"),
+				"qty": flt(row.get("qty") or row.get("quantity") or 0),
+				"rate": flt(row.get("rate")),
+				"price_list_rate": flt(row.get("price_list_rate") or row.get("rate")),
+				"uom": row.get("uom"),
+				"warehouse": row.get("warehouse") or warehouse,
+				"discount_amount": flt(row.get("discount_amount") or 0),
+				"discount_percentage": flt(row.get("discount_percentage") or 0),
+			},
+		)
 
 	si.set_missing_values()
 	si.calculate_taxes_and_totals()
@@ -2255,7 +2258,9 @@ def get_invoices(
 
 	search = cstr(search or search_term).strip()
 	or_filters = (
-		[[field, "like", f"%{search}%"] for field in ("name", "customer_name", "customer")] if search else None
+		[[field, "like", f"%{search}%"] for field in ("name", "customer_name", "customer")]
+		if search
+		else None
 	)
 	if customer and customer.strip():
 		# The ERP filter passes a Customer ID or a customer name
@@ -2328,9 +2333,7 @@ def get_erp_customers(search_term="", limit=50):
 
 	if search_term and search_term.strip():
 		term = f"%{search_term.strip()}%"
-		conditions.append(
-			"(name LIKE %(term)s OR customer_name LIKE %(term)s OR mobile_no LIKE %(term)s)"
-		)
+		conditions.append("(name LIKE %(term)s OR customer_name LIKE %(term)s OR mobile_no LIKE %(term)s)")
 		params["term"] = term
 
 	query = f"""
@@ -2365,9 +2368,7 @@ def get_erp_items(search_term="", limit=50):
 
 	if search_term and search_term.strip():
 		term = f"%{search_term.strip()}%"
-		conditions.append(
-			"(name LIKE %(term)s OR item_name LIKE %(term)s OR description LIKE %(term)s)"
-		)
+		conditions.append("(name LIKE %(term)s OR item_name LIKE %(term)s OR description LIKE %(term)s)")
 		params["term"] = term
 
 	query = f"""
@@ -2440,6 +2441,7 @@ def get_fiscal_year_dates(company=None):
 	"""Get start and end dates for current fiscal year."""
 	try:
 		from erpnext.accounts.utils import get_fiscal_year
+
 		fy = get_fiscal_year(date=nowdate(), company=company)
 		if fy:
 			return {
@@ -2452,14 +2454,18 @@ def get_fiscal_year_dates(company=None):
 
 	try:
 		current_date = nowdate()
-		fy = frappe.db.sql("""
+		fy = frappe.db.sql(
+			"""
 			SELECT name, year_start_date, year_end_date
 			FROM `tabFiscal Year`
 			WHERE %(date)s BETWEEN year_start_date AND year_end_date
 			  AND disabled = 0
 			ORDER BY year_start_date DESC
 			LIMIT 1
-		""", {"date": current_date}, as_dict=True)
+		""",
+			{"date": current_date},
+			as_dict=True,
+		)
 		if fy:
 			return {
 				"name": fy[0].name,
@@ -2484,631 +2490,616 @@ def get_fiscal_year_dates(company=None):
 
 @frappe.whitelist()
 def get_draft_invoices(pos_opening_shift, doctype="Sales Invoice"):
-    """Get all draft invoices for a POS opening shift."""
-    filters = {
-        "docstatus": 0,
-    }
+	"""Get all draft invoices for a POS opening shift."""
+	filters = {
+		"docstatus": 0,
+	}
 
-    # Add pos_opening_shift filter if the field exists
-    if frappe.db.has_column(doctype, "pos_opening_shift"):
-        filters["pos_opening_shift"] = pos_opening_shift
+	# Add pos_opening_shift filter if the field exists
+	if frappe.db.has_column(doctype, "pos_opening_shift"):
+		filters["pos_opening_shift"] = pos_opening_shift
 
-    # Performance: Get all invoice names first
-    invoices_list = frappe.get_list(
-        doctype,
-        filters=filters,
-        fields=["name"],
-        limit_page_length=0,
-        order_by="modified desc",
-    )
+	# Performance: Get all invoice names first
+	invoices_list = frappe.get_list(
+		doctype,
+		filters=filters,
+		fields=["name"],
+		limit_page_length=0,
+		order_by="modified desc",
+	)
 
-    # Performance: Batch load all documents at once using get_cached_doc
-    # This leverages Frappe's internal caching and is faster than individual queries
-    data = []
-    for invoice in invoices_list:
-        data.append(frappe.get_cached_doc(doctype, invoice["name"]))
+	# Performance: Batch load all documents at once using get_cached_doc
+	# This leverages Frappe's internal caching and is faster than individual queries
+	data = []
+	for invoice in invoices_list:
+		data.append(frappe.get_cached_doc(doctype, invoice["name"]))
 
-    return data
+	return data
 
 
 @frappe.whitelist()
 def delete_invoice(invoice):
-    """Delete draft invoice."""
-    doctype = "Sales Invoice"
+	"""Delete draft invoice."""
+	doctype = "Sales Invoice"
 
-    if not frappe.db.exists(doctype, invoice):
-        frappe.throw(_("Invoice {0} does not exist").format(invoice))
+	if not frappe.db.exists(doctype, invoice):
+		frappe.throw(_("Invoice {0} does not exist").format(invoice))
 
-    # Check if it's a draft
-    if frappe.db.get_value(doctype, invoice, "docstatus") != 0:
-        frappe.throw(_("Cannot delete submitted invoice {0}").format(invoice))
+	# Check if it's a draft
+	if frappe.db.get_value(doctype, invoice, "docstatus") != 0:
+		frappe.throw(_("Cannot delete submitted invoice {0}").format(invoice))
 
-    if not frappe.has_permission(doctype, "delete", invoice):
-        frappe.throw(
-            _("You don't have permission to delete draft invoices"),
-            frappe.PermissionError,
-        )
+	if not frappe.has_permission(doctype, "delete", invoice):
+		frappe.throw(
+			_("You don't have permission to delete draft invoices"),
+			frappe.PermissionError,
+		)
 
-    frappe.delete_doc(doctype, invoice, force=1)
-    return _("Invoice {0} Deleted").format(invoice)
+	frappe.delete_doc(doctype, invoice, force=1)
+	return _("Invoice {0} Deleted").format(invoice)
 
 
 @frappe.whitelist()
 def cleanup_old_drafts(pos_profile=None, max_age_hours=24):
-    """Preserved as a no-op so failed or held drafts are never auto-deleted."""
-    return {
-        "deleted": 0,
-        "message": "Disabled: draft invoices are preserved",
-    }
-
-
+	"""Preserved as a no-op so failed or held drafts are never auto-deleted."""
+	return {
+		"deleted": 0,
+		"message": "Disabled: draft invoices are preserved",
+	}
 
 
 def is_server_side_draft_enabled(pos_profile):
-    """Return True when held invoices for this POS Profile are stored server side."""
-    if not pos_profile:
-        return False
+	"""Return True when held invoices for this POS Profile are stored server side."""
+	if not pos_profile:
+		return False
 
-    try:
-        return bool(
-            cint(
-                frappe.db.get_value(
-                    "POS Settings",
-                    {"pos_profile": pos_profile},
-                    "allow_server_side_draft_invoice",
-                )
-                or 0
-            )
-        )
-    except Exception:
-        # Field missing (site not migrated yet) - fall back to browser drafts.
-        return False
+	try:
+		return bool(
+			cint(
+				frappe.db.get_value(
+					"POS Settings",
+					{"pos_profile": pos_profile},
+					"allow_server_side_draft_invoice",
+				)
+				or 0
+			)
+		)
+	except Exception:
+		# Field missing (site not migrated yet) - fall back to browser drafts.
+		return False
 
 
 def _get_draft_item_meta(item_codes):
-    """Fetch the Item-master fields the POS cart needs to rehydrate a held draft.
+	"""Fetch the Item-master fields the POS cart needs to rehydrate a held draft.
 
-    Returns (meta_by_item_code, alternate_uoms_by_item_code).
-    """
-    if not item_codes:
-        return {}, {}
+	Returns (meta_by_item_code, alternate_uoms_by_item_code).
+	"""
+	if not item_codes:
+		return {}, {}
 
-    item_codes = list(item_codes)
+	item_codes = list(item_codes)
 
-    fields = [
-        "name",
-        "item_name",
-        "item_group",
-        "brand",
-        "stock_uom",
-        "image",
-        "has_batch_no",
-        "has_serial_no",
-        "is_stock_item",
-    ]
-    if frappe.db.has_column("Item", "custom_sub_brand"):
-        fields.append("custom_sub_brand")
+	fields = [
+		"name",
+		"item_name",
+		"item_group",
+		"brand",
+		"stock_uom",
+		"image",
+		"has_batch_no",
+		"has_serial_no",
+		"is_stock_item",
+	]
+	if frappe.db.has_column("Item", "custom_sub_brand"):
+		fields.append("custom_sub_brand")
 
-    meta = {
-        row["name"]: row
-        for row in frappe.get_all(
-            "Item", filters={"name": ["in", item_codes]}, fields=fields
-        )
-    }
+	meta = {
+		row["name"]: row
+		for row in frappe.get_all("Item", filters={"name": ["in", item_codes]}, fields=fields)
+	}
 
-    uoms = {}
-    for row in frappe.get_all(
-        "UOM Conversion Detail",
-        filters={"parent": ["in", item_codes], "parenttype": "Item"},
-        fields=["parent", "uom", "conversion_factor"],
-    ):
-        # Mirror the item search payload: alternate UOMs only, stock UOM excluded.
-        if row["uom"] == (meta.get(row["parent"]) or {}).get("stock_uom"):
-            continue
-        uoms.setdefault(row["parent"], []).append(
-            {
-                "uom": row["uom"],
-                "conversion_factor": flt(row["conversion_factor"]) or 1,
-            }
-        )
+	uoms = {}
+	for row in frappe.get_all(
+		"UOM Conversion Detail",
+		filters={"parent": ["in", item_codes], "parenttype": "Item"},
+		fields=["parent", "uom", "conversion_factor"],
+	):
+		# Mirror the item search payload: alternate UOMs only, stock UOM excluded.
+		if row["uom"] == (meta.get(row["parent"]) or {}).get("stock_uom"):
+			continue
+		uoms.setdefault(row["parent"], []).append(
+			{
+				"uom": row["uom"],
+				"conversion_factor": flt(row["conversion_factor"]) or 1,
+			}
+		)
 
-    return meta, uoms
+	return meta, uoms
 
 
 def _get_applied_rules_by_row(doc):
-    """Map each item row name to the Pricing Rules recorded against it."""
-    rules_by_row = {}
-    for row in doc.get("pricing_rules") or []:
-        if not row.get("pricing_rule"):
-            continue
-        rules_by_row.setdefault(row.get("child_docname"), []).append(row.pricing_rule)
+	"""Map each item row name to the Pricing Rules recorded against it."""
+	rules_by_row = {}
+	for row in doc.get("pricing_rules") or []:
+		if not row.get("pricing_rule"):
+			continue
+		rules_by_row.setdefault(row.get("child_docname"), []).append(row.pricing_rule)
 
-    return rules_by_row
+	return rules_by_row
 
 
 def _serialize_pos_draft(doc):
-    """Convert a Sales Invoice draft into the cart shape the POS front-end uses.
+	"""Convert a Sales Invoice draft into the cart shape the POS front-end uses.
 
-    The POS cart works in `quantity` / line-level `discount_amount`, while the
-    Sales Invoice stores `qty` / per-unit `discount_amount`. Discounts are handed
-    back as a percentage wherever one exists so the cart recomputes the exact
-    line values itself (see recalculateItem in useInvoice.js).
-    """
-    items = doc.get("items") or []
-    meta, uoms = _get_draft_item_meta({d.item_code for d in items if d.item_code})
-    rules_by_row = _get_applied_rules_by_row(doc)
+	The POS cart works in `quantity` / line-level `discount_amount`, while the
+	Sales Invoice stores `qty` / per-unit `discount_amount`. Discounts are handed
+	back as a percentage wherever one exists so the cart recomputes the exact
+	line values itself (see recalculateItem in useInvoice.js).
+	"""
+	items = doc.get("items") or []
+	meta, uoms = _get_draft_item_meta({d.item_code for d in items if d.item_code})
+	rules_by_row = _get_applied_rules_by_row(doc)
 
-    cart_items = []
-    for row in items:
-        item_meta = meta.get(row.item_code) or {}
-        qty = flt(row.qty)
-        price_list_rate = flt(row.price_list_rate) or flt(row.rate)
-        discount_percentage = flt(row.discount_percentage)
-        # Per-unit on the invoice -> line total in the cart.
-        discount_amount = 0 if discount_percentage else flt(row.discount_amount) * qty
-        pricing_rules = rules_by_row.get(row.name) or []
+	cart_items = []
+	for row in items:
+		item_meta = meta.get(row.item_code) or {}
+		qty = flt(row.qty)
+		price_list_rate = flt(row.price_list_rate) or flt(row.rate)
+		discount_percentage = flt(row.discount_percentage)
+		# Per-unit on the invoice -> line total in the cart.
+		discount_amount = 0 if discount_percentage else flt(row.discount_amount) * qty
+		pricing_rules = rules_by_row.get(row.name) or []
 
-        cart_items.append(
-            {
-                "item_code": row.item_code,
-                "item_name": row.item_name or item_meta.get("item_name"),
-                "qty": qty,
-                "quantity": qty,
-                "rate": price_list_rate,
-                "price_list_rate": price_list_rate,
-                "amount": flt(row.amount),
-                "discount_percentage": discount_percentage,
-                "discount_amount": discount_amount,
-                # A discount with no pricing rule behind it was typed in by the
-                # cashier - flag it so re-applying offers does not wipe it.
-                "manual_discount": bool(
-                    (discount_percentage or discount_amount) and not pricing_rules
-                ),
-                "pricing_rules": pricing_rules,
-                "uom": row.uom or item_meta.get("stock_uom"),
-                "stock_uom": row.stock_uom or item_meta.get("stock_uom"),
-                "conversion_factor": flt(row.conversion_factor) or 1,
-                "warehouse": row.warehouse,
-                "batch_no": row.get("batch_no"),
-                "serial_no": row.get("serial_no"),
-                "item_group": item_meta.get("item_group"),
-                "brand": item_meta.get("brand"),
-                "custom_sub_brand": item_meta.get("custom_sub_brand"),
-                "image": item_meta.get("image"),
-                "has_batch_no": cint(item_meta.get("has_batch_no")),
-                "has_serial_no": cint(item_meta.get("has_serial_no")),
-                "is_stock_item": cint(item_meta.get("is_stock_item", 1)),
-                "item_uoms": uoms.get(row.item_code) or [],
-            }
-        )
+		cart_items.append(
+			{
+				"item_code": row.item_code,
+				"item_name": row.item_name or item_meta.get("item_name"),
+				"qty": qty,
+				"quantity": qty,
+				"rate": price_list_rate,
+				"price_list_rate": price_list_rate,
+				"amount": flt(row.amount),
+				"discount_percentage": discount_percentage,
+				"discount_amount": discount_amount,
+				# A discount with no pricing rule behind it was typed in by the
+				# cashier - flag it so re-applying offers does not wipe it.
+				"manual_discount": bool((discount_percentage or discount_amount) and not pricing_rules),
+				"pricing_rules": pricing_rules,
+				"uom": row.uom or item_meta.get("stock_uom"),
+				"stock_uom": row.stock_uom or item_meta.get("stock_uom"),
+				"conversion_factor": flt(row.conversion_factor) or 1,
+				"warehouse": row.warehouse,
+				"batch_no": row.get("batch_no"),
+				"serial_no": row.get("serial_no"),
+				"item_group": item_meta.get("item_group"),
+				"brand": item_meta.get("brand"),
+				"custom_sub_brand": item_meta.get("custom_sub_brand"),
+				"image": item_meta.get("image"),
+				"has_batch_no": cint(item_meta.get("has_batch_no")),
+				"has_serial_no": cint(item_meta.get("has_serial_no")),
+				"is_stock_item": cint(item_meta.get("is_stock_item", 1)),
+				"item_uoms": uoms.get(row.item_code) or [],
+			}
+		)
 
-    applied_rules = sorted({rule for rules in rules_by_row.values() for rule in rules})
+	applied_rules = sorted({rule for rules in rules_by_row.values() for rule in rules})
 
-    from pos_next.api.edit_lock import _holder
-    holder = _holder("Sales Invoice", doc.name)
-    is_locked = bool(holder and holder.get("user") != frappe.session.user)
-    is_locked_by_me = bool(holder and holder.get("user") == frappe.session.user)
-    locked_by = (holder.get("full_name") or holder.get("user")) if holder else None
+	from pos_next.api.edit_lock import _holder
 
-    val = doc.get("is_draft_printed")
-    is_draft_printed = "Yes" if str(val).strip().lower() in ("yes", "1", "true") else "No"
-    draft_print_count = cint(doc.get("draft_print_count") or (1 if is_draft_printed == "Yes" else 0))
+	holder = _holder("Sales Invoice", doc.name)
+	is_locked = bool(holder and holder.get("user") != frappe.session.user)
+	is_locked_by_me = bool(holder and holder.get("user") == frappe.session.user)
+	locked_by = (holder.get("full_name") or holder.get("user")) if holder else None
 
-    return {
-        # draft_id keeps the browser-draft contract so the dialogs, the cart's
-        # currentDraftId and the delete/print handlers all work unchanged.
-        "draft_id": doc.name,
-        "invoice_name": doc.name,
-        "server_draft": True,
-        "is_locked": is_locked,
-        "is_locked_by_me": is_locked_by_me,
-        "locked_by": locked_by,
-        "is_draft_printed": is_draft_printed,
-        "draft_print_count": draft_print_count,
-        "pos_profile": doc.pos_profile,
-        "pos_opening_shift": doc.get("posa_pos_opening_shift"),
-        "customer": {
-            "name": doc.customer,
-            "customer_name": doc.customer_name or doc.customer,
-        },
-        "items": cart_items,
-        "applied_pricing_rules": applied_rules,
-        "additional_discount": flt(doc.discount_amount),
-        "coupon_code": doc.get("coupon_code"),
-        "grand_total": flt(doc.grand_total),
-        "created_at": cstr(doc.creation),
-        "updated_at": cstr(doc.modified),
-        # Sent back on the next write (see _assert_not_stale).
-        "modified": cstr(doc.modified),
-        "owner": doc.owner,
-    }
+	val = doc.get("is_draft_printed")
+	is_draft_printed = "Yes" if str(val).strip().lower() in ("yes", "1", "true") else "No"
+	draft_print_count = cint(doc.get("draft_print_count") or (1 if is_draft_printed == "Yes" else 0))
+
+	return {
+		# draft_id keeps the browser-draft contract so the dialogs, the cart's
+		# currentDraftId and the delete/print handlers all work unchanged.
+		"draft_id": doc.name,
+		"invoice_name": doc.name,
+		"server_draft": True,
+		"is_locked": is_locked,
+		"is_locked_by_me": is_locked_by_me,
+		"locked_by": locked_by,
+		"is_draft_printed": is_draft_printed,
+		"draft_print_count": draft_print_count,
+		"pos_profile": doc.pos_profile,
+		"pos_opening_shift": doc.get("posa_pos_opening_shift"),
+		"customer": {
+			"name": doc.customer,
+			"customer_name": doc.customer_name or doc.customer,
+		},
+		"items": cart_items,
+		"applied_pricing_rules": applied_rules,
+		"additional_discount": flt(doc.discount_amount),
+		"coupon_code": doc.get("coupon_code"),
+		"grand_total": flt(doc.grand_total),
+		"created_at": cstr(doc.creation),
+		"updated_at": cstr(doc.modified),
+		# Sent back on the next write (see _assert_not_stale).
+		"modified": cstr(doc.modified),
+		"owner": doc.owner,
+	}
 
 
 def _get_pos_draft_doc(invoice_name, ptype="read"):
-    """Load a held draft after checking it exists, is unsubmitted and is reachable.
+	"""Load a held draft after checking it exists, is unsubmitted and is reachable.
 
-    Access is decided by the POS Profile the ticket was parked on, not by
-    record-level permission on the Sales Invoice - a hold has to be resumable
-    from any till on that profile, which is the same rule get_pos_drafts lists
-    by. Deleting someone else's hold additionally needs a manager role, matching
-    delete_all_pos_drafts.
-    """
-    if not invoice_name:
-        frappe.throw(_("Draft invoice name is required"))
+	Access is decided by the POS Profile the ticket was parked on, not by
+	record-level permission on the Sales Invoice - a hold has to be resumable
+	from any till on that profile, which is the same rule get_pos_drafts lists
+	by. Deleting someone else's hold additionally needs a manager role, matching
+	delete_all_pos_drafts.
+	"""
+	if not invoice_name:
+		frappe.throw(_("Draft invoice name is required"))
 
-    if not frappe.db.exists("Sales Invoice", invoice_name):
-        frappe.throw(_("Invoice {0} does not exist").format(invoice_name))
+	if not frappe.db.exists("Sales Invoice", invoice_name):
+		frappe.throw(_("Invoice {0} does not exist").format(invoice_name))
 
-    doc = frappe.get_doc("Sales Invoice", invoice_name)
+	doc = frappe.get_doc("Sales Invoice", invoice_name)
 
-    # Access first: without this, the docstatus message below would tell any
-    # logged-in user whether an arbitrary invoice exists and is still a draft.
-    _assert_pos_profile_access(doc.pos_profile)
+	# Access first: without this, the docstatus message below would tell any
+	# logged-in user whether an arbitrary invoice exists and is still a draft.
+	_assert_pos_profile_access(doc.pos_profile)
 
-    if doc.docstatus != 0:
-        frappe.throw(_("Invoice {0} is no longer a draft").format(invoice_name))
+	if doc.docstatus != 0:
+		frappe.throw(_("Invoice {0} is no longer a draft").format(invoice_name))
 
-    if ptype == "delete":
-        if not frappe.has_permission("Sales Invoice", "delete", doc):
-            frappe.throw(
-                _("You don't have permission to delete draft invoices"),
-                frappe.PermissionError,
-            )
+	if ptype == "delete":
+		if not frappe.has_permission("Sales Invoice", "delete", doc):
+			frappe.throw(
+				_("You don't have permission to delete draft invoices"),
+				frappe.PermissionError,
+			)
 
-        if doc.owner != frappe.session.user and not _can_delete_others_drafts():
-            frappe.throw(
-                _("Draft {0} was held by another user and can only be deleted by a manager").format(
-                    invoice_name
-                ),
-                frappe.PermissionError,
-            )
+		if doc.owner != frappe.session.user and not _can_delete_others_drafts():
+			frappe.throw(
+				_("Draft {0} was held by another user and can only be deleted by a manager").format(
+					invoice_name
+				),
+				frappe.PermissionError,
+			)
 
-    return doc
+	return doc
 
 
 @frappe.whitelist()
 def save_pos_draft(data):
-    """Hold the current cart as a server-side Sales Invoice draft (create or update).
+	"""Hold the current cart as a server-side Sales Invoice draft (create or update).
 
-    Pass `name` in the payload to update an already held draft, omit it to hold a
-    new one. Returns the full draft, in the same shape as get_pos_draft (not the
-    summary rows get_pos_drafts lists).
-    """
-    data = json.loads(data) if isinstance(data, str) else data
+	Pass `name` in the payload to update an already held draft, omit it to hold a
+	new one. Returns the full draft, in the same shape as get_pos_draft (not the
+	summary rows get_pos_drafts lists).
+	"""
+	data = json.loads(data) if isinstance(data, str) else data
 
-    pos_profile = data.get("pos_profile")
-    if not is_server_side_draft_enabled(pos_profile):
-        frappe.throw(
-            _("Server side draft invoices are not enabled for POS Profile {0}").format(
-                pos_profile or ""
-            )
-        )
+	pos_profile = data.get("pos_profile")
+	if not is_server_side_draft_enabled(pos_profile):
+		frappe.throw(
+			_("Server side draft invoices are not enabled for POS Profile {0}").format(pos_profile or "")
+		)
 
-    if not data.get("items"):
-        frappe.throw(_("Cannot hold an invoice with an empty cart"))
+	if not data.get("items"):
+		frappe.throw(_("Cannot hold an invoice with an empty cart"))
 
-    if data.get("name"):
-        # Refuse to overwrite something that already left draft state.
-        _get_pos_draft_doc(data.get("name"), ptype="write")
+	if data.get("name"):
+		# Refuse to overwrite something that already left draft state.
+		_get_pos_draft_doc(data.get("name"), ptype="write")
 
-    # A held invoice is not paid yet - payment is captured when it is resumed.
-    data["payments"] = []
-    data.setdefault("doctype", "Sales Invoice")
-    data.setdefault("is_pos", 1)
-    data.setdefault("update_stock", 1)
+	# A held invoice is not paid yet - payment is captured when it is resumed.
+	data["payments"] = []
+	data.setdefault("doctype", "Sales Invoice")
+	data.setdefault("is_pos", 1)
+	data.setdefault("update_stock", 1)
 
-    saved = update_invoice(json.dumps(data, default=str))
+	saved = update_invoice(json.dumps(data, default=str))
 
-    return _serialize_pos_draft(frappe.get_doc("Sales Invoice", saved.get("name")))
+	return _serialize_pos_draft(frappe.get_doc("Sales Invoice", saved.get("name")))
 
 
 def _pos_draft_filters(pos_profile=None, pos_opening_shift=None, owner=None):
-    """Filters that identify held (unsubmitted) POS invoices."""
-    filters = {"docstatus": 0, "is_pos": 1}
+	"""Filters that identify held (unsubmitted) POS invoices."""
+	filters = {"docstatus": 0, "is_pos": 1}
 
-    if pos_profile:
-        filters["pos_profile"] = pos_profile
+	if pos_profile:
+		filters["pos_profile"] = pos_profile
 
-    if pos_opening_shift and frappe.db.has_column(
-        "Sales Invoice", "posa_pos_opening_shift"
-    ):
-        filters["posa_pos_opening_shift"] = pos_opening_shift
+	if pos_opening_shift and frappe.db.has_column("Sales Invoice", "posa_pos_opening_shift"):
+		filters["posa_pos_opening_shift"] = pos_opening_shift
 
-    if owner:
-        filters["owner"] = owner
+	if owner:
+		filters["owner"] = owner
 
-    return filters
+	return filters
 
 
 def _assert_pos_profile_access(pos_profile):
-    """Gate the held-draft endpoints on the caller being a user of this profile.
+	"""Gate the held-draft endpoints on the caller being a user of this profile.
 
-    The queries below deliberately run without record-level permission checks so
-    that a parked ticket is reachable from any till on the profile - that is the
-    whole point of holding one. This is the guard that replaces them: the caller
-    must be listed on the POS Profile, or hold blanket read on Sales Invoice.
-    """
-    if not pos_profile:
-        frappe.throw(_("POS Profile is required"))
+	The queries below deliberately run without record-level permission checks so
+	that a parked ticket is reachable from any till on the profile - that is the
+	whole point of holding one. This is the guard that replaces them: the caller
+	must be listed on the POS Profile, or hold blanket read on Sales Invoice.
+	"""
+	if not pos_profile:
+		frappe.throw(_("POS Profile is required"))
 
-    if frappe.db.exists(
-        "POS Profile User", {"parent": pos_profile, "user": frappe.session.user}
-    ):
-        return
+	if frappe.db.exists("POS Profile User", {"parent": pos_profile, "user": frappe.session.user}):
+		return
 
-    if not frappe.has_permission("Sales Invoice", "read"):
-        frappe.throw(
-            _("You don't have access to POS Profile {0}").format(pos_profile),
-            frappe.PermissionError,
-        )
+	if not frappe.has_permission("Sales Invoice", "read"):
+		frappe.throw(
+			_("You don't have access to POS Profile {0}").format(pos_profile),
+			frappe.PermissionError,
+		)
 
 
 def _pos_draft_names(pos_profile=None, pos_opening_shift=None, owner=None, limit=0):
-    """Names of held drafts, newest held first, without loading the documents.
+	"""Names of held drafts, newest held first, without loading the documents.
 
-    get_all, not get_list: see _assert_pos_profile_access.
-    """
-    return frappe.get_all(
-        "Sales Invoice",
-        filters=_pos_draft_filters(pos_profile, pos_opening_shift, owner),
-        pluck="name",
-        order_by="creation desc",
-        # 0 means "every held draft" (Frappe's no-limit convention).
-        limit_page_length=cint(limit),
-    )
+	get_all, not get_list: see _assert_pos_profile_access.
+	"""
+	return frappe.get_all(
+		"Sales Invoice",
+		filters=_pos_draft_filters(pos_profile, pos_opening_shift, owner),
+		pluck="name",
+		order_by="creation desc",
+		# 0 means "every held draft" (Frappe's no-limit convention).
+		limit_page_length=cint(limit),
+	)
 
 
 def _can_delete_others_drafts():
-    """Whether the session user may clear held drafts parked by other cashiers."""
-    return bool(set(POS_DRAFT_MANAGER_ROLES) & set(frappe.get_roles()))
+	"""Whether the session user may clear held drafts parked by other cashiers."""
+	return bool(set(POS_DRAFT_MANAGER_ROLES) & set(frappe.get_roles()))
 
 
 def _serialize_pos_draft_summary(row, item_rows):
-    """List-shaped view of a held draft: what the drafts dialog actually renders.
+	"""List-shaped view of a held draft: what the drafts dialog actually renders.
 
-    The dialog shows the customer, the timestamp, the line count, the total and
-    the first few item names - none of which need the Item master, the alternate
-    UOMs or the applied Pricing Rules that _serialize_pos_draft looks up per
-    document. Resuming or printing a draft hydrates the full cart shape through
-    get_pos_draft, so `summary` marks this payload as display-only.
-    """
-    items = [
-        {
-            "item_code": item.get("item_code"),
-            "item_name": item.get("item_name") or item.get("item_code"),
-            "qty": flt(item.get("qty")),
-            # The cart works in `quantity`; keep both so the dialogs and the
-            # local-draft rows stay interchangeable.
-            "quantity": flt(item.get("qty")),
-            "rate": flt(item.get("rate")),
-            "amount": flt(item.get("amount")),
-            "uom": item.get("uom"),
-        }
-        for item in item_rows
-    ]
+	The dialog shows the customer, the timestamp, the line count, the total and
+	the first few item names - none of which need the Item master, the alternate
+	UOMs or the applied Pricing Rules that _serialize_pos_draft looks up per
+	document. Resuming or printing a draft hydrates the full cart shape through
+	get_pos_draft, so `summary` marks this payload as display-only.
+	"""
+	items = [
+		{
+			"item_code": item.get("item_code"),
+			"item_name": item.get("item_name") or item.get("item_code"),
+			"qty": flt(item.get("qty")),
+			# The cart works in `quantity`; keep both so the dialogs and the
+			# local-draft rows stay interchangeable.
+			"quantity": flt(item.get("qty")),
+			"rate": flt(item.get("rate")),
+			"amount": flt(item.get("amount")),
+			"uom": item.get("uom"),
+		}
+		for item in item_rows
+	]
 
-    from pos_next.api.edit_lock import _holder
-    holder = _holder("Sales Invoice", row.get("name"))
-    is_locked = bool(holder and holder.get("user") != frappe.session.user)
-    is_locked_by_me = bool(holder and holder.get("user") == frappe.session.user)
-    locked_by = (holder.get("full_name") or holder.get("user")) if holder else None
+	from pos_next.api.edit_lock import _holder
 
-    val = row.get("is_draft_printed")
-    is_draft_printed = "Yes" if str(val).strip().lower() in ("yes", "1", "true") else "No"
-    draft_print_count = cint(row.get("draft_print_count") or (1 if is_draft_printed == "Yes" else 0))
+	holder = _holder("Sales Invoice", row.get("name"))
+	is_locked = bool(holder and holder.get("user") != frappe.session.user)
+	is_locked_by_me = bool(holder and holder.get("user") == frappe.session.user)
+	locked_by = (holder.get("full_name") or holder.get("user")) if holder else None
 
-    return {
-        # draft_id keeps the browser-draft contract (see _serialize_pos_draft).
-        "draft_id": row.get("name"),
-        "invoice_name": row.get("name"),
-        "server_draft": True,
-        "summary": True,
-        "is_locked": is_locked,
-        "is_locked_by_me": is_locked_by_me,
-        "locked_by": locked_by,
-        "is_draft_printed": is_draft_printed,
-        "draft_print_count": draft_print_count,
-        "pos_profile": row.get("pos_profile"),
-        "pos_opening_shift": row.get("posa_pos_opening_shift"),
-        "customer": {
-            "name": row.get("customer"),
-            "customer_name": row.get("customer_name") or row.get("customer"),
-        },
-        "items": items,
-        "item_count": len(items),
-        "additional_discount": flt(row.get("discount_amount")),
-        "coupon_code": row.get("coupon_code"),
-        "grand_total": flt(row.get("grand_total")),
-        "created_at": cstr(row.get("creation")),
-        "updated_at": cstr(row.get("modified")),
-        "owner": row.get("owner"),
-    }
+	val = row.get("is_draft_printed")
+	is_draft_printed = "Yes" if str(val).strip().lower() in ("yes", "1", "true") else "No"
+	draft_print_count = cint(row.get("draft_print_count") or (1 if is_draft_printed == "Yes" else 0))
+
+	return {
+		# draft_id keeps the browser-draft contract (see _serialize_pos_draft).
+		"draft_id": row.get("name"),
+		"invoice_name": row.get("name"),
+		"server_draft": True,
+		"summary": True,
+		"is_locked": is_locked,
+		"is_locked_by_me": is_locked_by_me,
+		"locked_by": locked_by,
+		"is_draft_printed": is_draft_printed,
+		"draft_print_count": draft_print_count,
+		"pos_profile": row.get("pos_profile"),
+		"pos_opening_shift": row.get("posa_pos_opening_shift"),
+		"customer": {
+			"name": row.get("customer"),
+			"customer_name": row.get("customer_name") or row.get("customer"),
+		},
+		"items": items,
+		"item_count": len(items),
+		"additional_discount": flt(row.get("discount_amount")),
+		"coupon_code": row.get("coupon_code"),
+		"grand_total": flt(row.get("grand_total")),
+		"created_at": cstr(row.get("creation")),
+		"updated_at": cstr(row.get("modified")),
+		"owner": row.get("owner"),
+	}
 
 
 @frappe.whitelist()
 def get_pos_drafts(pos_profile=None, pos_opening_shift=None, limit=0, owner=None):
-    """List held draft invoices for a POS Profile, newest held first.
+	"""List held draft invoices for a POS Profile, newest held first.
 
-    Ordered by `creation`, which is the timestamp the drafts dialog shows and the
-    order the POS itself applies once it merges these rows with the drafts held
-    in the browser (see sortByCreatedDesc in stores/posDrafts.js).
+	Ordered by `creation`, which is the timestamp the drafts dialog shows and the
+	order the POS itself applies once it merges these rows with the drafts held
+	in the browser (see sortByCreatedDesc in stores/posDrafts.js).
 
-    Returns summary rows (see _serialize_pos_draft_summary), built from two
-    queries no matter how many drafts are listed - the parents and their lines.
-    Loading a draft into the cart or printing it goes through get_pos_draft for
-    the full cart shape.
+	Returns summary rows (see _serialize_pos_draft_summary), built from two
+	queries no matter how many drafts are listed - the parents and their lines.
+	Loading a draft into the cart or printing it goes through get_pos_draft for
+	the full cart shape.
 
-    The opening shift is deliberately optional: a held invoice must still be
-    reachable after the shift that parked it was closed.
+	The opening shift is deliberately optional: a held invoice must still be
+	reachable after the shift that parked it was closed.
 
-    `limit` defaults to 0 - every held draft. A capped list would silently hide
-    parked tickets, and a cashier cannot resume what the list does not show;
-    holds are cleared as they are paid, so this set stays small in practice.
+	`limit` defaults to 0 - every held draft. A capped list would silently hide
+	parked tickets, and a cashier cannot resume what the list does not show;
+	holds are cleared as they are paid, so this set stays small in practice.
 
-    Held drafts stay visible to every cashier on the profile on purpose, so a
-    parked ticket can be resumed at any till - hence get_all rather than
-    get_list, gated by _assert_pos_profile_access. Pass `owner` to narrow the
-    list to a single cashier (delete_all_pos_drafts does this to protect other
-    people's drafts).
-    """
-    _assert_pos_profile_access(pos_profile)
+	Held drafts stay visible to every cashier on the profile on purpose, so a
+	parked ticket can be resumed at any till - hence get_all rather than
+	get_list, gated by _assert_pos_profile_access. Pass `owner` to narrow the
+	list to a single cashier (delete_all_pos_drafts does this to protect other
+	people's drafts).
+	"""
+	_assert_pos_profile_access(pos_profile)
 
-    fields = [
-        "name",
-        "customer",
-        "customer_name",
-        "pos_profile",
-        "grand_total",
-        "discount_amount",
-        "coupon_code",
-        "creation",
-        "modified",
-        "owner",
-    ]
-    if frappe.db.has_column("Sales Invoice", "posa_is_locked"):
-        fields.append("posa_is_locked")
-    if frappe.db.has_column("Sales Invoice", "posa_pos_opening_shift"):
-        fields.append("posa_pos_opening_shift")
-    if frappe.db.has_column("Sales Invoice", "is_draft_printed"):
-        fields.append("is_draft_printed")
-    if frappe.db.has_column("Sales Invoice", "draft_print_count"):
-        fields.append("draft_print_count")
+	fields = [
+		"name",
+		"customer",
+		"customer_name",
+		"pos_profile",
+		"grand_total",
+		"discount_amount",
+		"coupon_code",
+		"creation",
+		"modified",
+		"owner",
+	]
+	if frappe.db.has_column("Sales Invoice", "posa_is_locked"):
+		fields.append("posa_is_locked")
+	if frappe.db.has_column("Sales Invoice", "posa_pos_opening_shift"):
+		fields.append("posa_pos_opening_shift")
+	if frappe.db.has_column("Sales Invoice", "is_draft_printed"):
+		fields.append("is_draft_printed")
+	if frappe.db.has_column("Sales Invoice", "draft_print_count"):
+		fields.append("draft_print_count")
 
-    rows = frappe.get_all(
-        "Sales Invoice",
-        filters=_pos_draft_filters(pos_profile, pos_opening_shift, owner),
-        fields=fields,
-        order_by="creation desc",
-        # 0 means "every held draft" (Frappe's no-limit convention).
-        limit_page_length=cint(limit),
-    )
+	rows = frappe.get_all(
+		"Sales Invoice",
+		filters=_pos_draft_filters(pos_profile, pos_opening_shift, owner),
+		fields=fields,
+		order_by="creation desc",
+		# 0 means "every held draft" (Frappe's no-limit convention).
+		limit_page_length=cint(limit),
+	)
 
-    if not rows:
-        return []
+	if not rows:
+		return []
 
-    # One query for every line of every listed draft.
-    items_by_draft = {}
-    for item in frappe.get_all(
-        "Sales Invoice Item",
-        filters={"parent": ["in", [row["name"] for row in rows]]},
-        fields=["parent", "item_code", "item_name", "qty", "uom", "rate", "amount"],
-        order_by="parent asc, idx asc",
-        limit_page_length=0,
-    ):
-        items_by_draft.setdefault(item["parent"], []).append(item)
+	# One query for every line of every listed draft.
+	items_by_draft = {}
+	for item in frappe.get_all(
+		"Sales Invoice Item",
+		filters={"parent": ["in", [row["name"] for row in rows]]},
+		fields=["parent", "item_code", "item_name", "qty", "uom", "rate", "amount"],
+		order_by="parent asc, idx asc",
+		limit_page_length=0,
+	):
+		items_by_draft.setdefault(item["parent"], []).append(item)
 
-    return [
-        _serialize_pos_draft_summary(row, items_by_draft.get(row["name"]) or [])
-        for row in rows
-    ]
+	return [_serialize_pos_draft_summary(row, items_by_draft.get(row["name"]) or []) for row in rows]
 
 
 @frappe.whitelist()
 def get_pos_draft(invoice_name):
-    """Read a single held draft in cart shape."""
-    return _serialize_pos_draft(_get_pos_draft_doc(invoice_name))
+	"""Read a single held draft in cart shape."""
+	return _serialize_pos_draft(_get_pos_draft_doc(invoice_name))
 
 
 @frappe.whitelist()
 def get_pos_draft_states(invoice_names):
-    """Docstatus of the given invoices, keyed by name; unknown names are omitted.
+	"""Docstatus of the given invoices, keyed by name; unknown names are omitted.
 
-    Lets the POS reconcile a hold kept in the browser cache against the Sales
-    Invoice it is bound to - a hold whose invoice was submitted elsewhere (or by
-    this device's own offline queue) is spent, and one whose invoice was
-    cancelled or deleted has nothing left to update. See pruneBoundDrafts in
-    stores/posDrafts.js.
-    """
-    names = json.loads(invoice_names) if isinstance(invoice_names, str) else invoice_names
+	Lets the POS reconcile a hold kept in the browser cache against the Sales
+	Invoice it is bound to - a hold whose invoice was submitted elsewhere (or by
+	this device's own offline queue) is spent, and one whose invoice was
+	cancelled or deleted has nothing left to update. See pruneBoundDrafts in
+	stores/posDrafts.js.
+	"""
+	names = json.loads(invoice_names) if isinstance(invoice_names, str) else invoice_names
 
-    if not names:
-        return {}
+	if not names:
+		return {}
 
-    return {
-        row["name"]: cint(row["docstatus"])
-        for row in frappe.get_all(
-            "Sales Invoice",
-            # is_pos scopes this to tickets the POS could have held, so it cannot
-            # be used to probe unrelated documents.
-            filters={"name": ["in", list(names)], "is_pos": 1},
-            fields=["name", "docstatus"],
-            limit_page_length=0,
-        )
-    }
+	return {
+		row["name"]: cint(row["docstatus"])
+		for row in frappe.get_all(
+			"Sales Invoice",
+			# is_pos scopes this to tickets the POS could have held, so it cannot
+			# be used to probe unrelated documents.
+			filters={"name": ["in", list(names)], "is_pos": 1},
+			fields=["name", "docstatus"],
+			limit_page_length=0,
+		)
+	}
 
 
 @frappe.whitelist()
 def delete_pos_draft(invoice_name):
-    """Delete a single held draft."""
-    from pos_next.api.edit_lock import guard as guard_edit_lock
-    from pos_next.api.edit_lock import release as release_edit_lock
+	"""Delete a single held draft."""
+	from pos_next.api.edit_lock import guard as guard_edit_lock
+	from pos_next.api.edit_lock import release as release_edit_lock
 
-    guard_edit_lock("Sales Invoice", invoice_name)
-    doc = _get_pos_draft_doc(invoice_name, ptype="delete")
+	guard_edit_lock("Sales Invoice", invoice_name)
+	doc = _get_pos_draft_doc(invoice_name, ptype="delete")
 
-    frappe.delete_doc("Sales Invoice", doc.name, force=1)
-    frappe.db.commit()
-    release_edit_lock("Sales Invoice", invoice_name)
+	frappe.delete_doc("Sales Invoice", doc.name, force=1)
+	frappe.db.commit()
+	release_edit_lock("Sales Invoice", invoice_name)
 
-    return {"deleted": doc.name}
+	return {"deleted": doc.name}
 
 
 @frappe.whitelist()
 def delete_all_pos_drafts(pos_profile=None, pos_opening_shift=None):
-    """Clear held drafts for this profile.
+	"""Clear held drafts for this profile.
 
-    Held drafts are shared - every cashier on the profile can see and resume one
-    (see get_pos_drafts), and the stock POS roles let a cashier read and delete
-    invoices raised by colleagues. Clear All must therefore not become a way for
-    one cashier to wipe the tickets another cashier parked: it removes only the
-    caller's own drafts unless the caller holds one of POS_DRAFT_MANAGER_ROLES.
+	Held drafts are shared - every cashier on the profile can see and resume one
+	(see get_pos_drafts), and the stock POS roles let a cashier read and delete
+	invoices raised by colleagues. Clear All must therefore not become a way for
+	one cashier to wipe the tickets another cashier parked: it removes only the
+	caller's own drafts unless the caller holds one of POS_DRAFT_MANAGER_ROLES.
 
-    Returns the deleted and failed names plus `skipped`, the number of other
-    cashiers' drafts that were deliberately left in place, so the POS can tell
-    the user why the list did not empty completely.
-    """
-    _assert_pos_profile_access(pos_profile)
+	Returns the deleted and failed names plus `skipped`, the number of other
+	cashiers' drafts that were deliberately left in place, so the POS can tell
+	the user why the list did not empty completely.
+	"""
+	_assert_pos_profile_access(pos_profile)
 
-    if not frappe.has_permission("Sales Invoice", "delete"):
-        frappe.throw(
-            _("You don't have permission to delete draft invoices"),
-            frappe.PermissionError,
-        )
+	if not frappe.has_permission("Sales Invoice", "delete"):
+		frappe.throw(
+			_("You don't have permission to delete draft invoices"),
+			frappe.PermissionError,
+		)
 
-    owner_only = not _can_delete_others_drafts()
+	owner_only = not _can_delete_others_drafts()
 
-    names = _pos_draft_names(
-        pos_profile=pos_profile,
-        pos_opening_shift=pos_opening_shift,
-        owner=frappe.session.user if owner_only else None,
-    )
+	names = _pos_draft_names(
+		pos_profile=pos_profile,
+		pos_opening_shift=pos_opening_shift,
+		owner=frappe.session.user if owner_only else None,
+	)
 
-    skipped = 0
-    if owner_only:
-        visible = _pos_draft_names(
-            pos_profile=pos_profile, pos_opening_shift=pos_opening_shift
-        )
-        skipped = max(len(visible) - len(names), 0)
+	skipped = 0
+	if owner_only:
+		visible = _pos_draft_names(pos_profile=pos_profile, pos_opening_shift=pos_opening_shift)
+		skipped = max(len(visible) - len(names), 0)
 
-    deleted, failed = [], []
-    for name in names:
-        if not frappe.has_permission("Sales Invoice", "delete", name):
-            failed.append(name)
-            continue
-        try:
-            frappe.delete_doc("Sales Invoice", name, force=1)
-            deleted.append(name)
-        except Exception as e:
-            failed.append(name)
-            frappe.log_error(
-                f"Failed to delete held draft {name}: {e}",
-                "POS Draft Delete Error",
-            )
+	deleted, failed = [], []
+	for name in names:
+		if not frappe.has_permission("Sales Invoice", "delete", name):
+			failed.append(name)
+			continue
+		try:
+			frappe.delete_doc("Sales Invoice", name, force=1)
+			deleted.append(name)
+		except Exception as e:
+			failed.append(name)
+			frappe.log_error(
+				f"Failed to delete held draft {name}: {e}",
+				"POS Draft Delete Error",
+			)
 
-    if deleted:
-        frappe.db.commit()
+	if deleted:
+		frappe.db.commit()
 
-    return {"deleted": deleted, "failed": failed, "skipped": skipped}
+	return {"deleted": deleted, "failed": failed, "skipped": skipped}
 
 
 # ==========================================
@@ -3766,92 +3757,89 @@ def _cash_position(invoice, invoice_name):
 
 # ==========================================
 def _brand_has_pricing_rule(brand):
-    """Return True if any enabled selling Pricing Rule targets this brand."""
-    if not brand:
-        return False
-    return bool(
-        frappe.db.sql(
-            """
+	"""Return True if any enabled selling Pricing Rule targets this brand."""
+	if not brand:
+		return False
+	return bool(
+		frappe.db.sql(
+			"""
             SELECT 1
             FROM `tabPricing Rule Brand` prb
             INNER JOIN `tabPricing Rule` pr ON pr.name = prb.parent
             WHERE prb.brand = %s AND pr.disable = 0 AND pr.selling = 1
             LIMIT 1
             """,
-            (brand,),
-        )
-    )
+			(brand,),
+		)
+	)
 
 
 def _get_item_offer_brand(item_code, parent_brand=None):
-    """Return the brand to use when matching Brand pricing rules / offers.
+	"""Return the brand to use when matching Brand pricing rules / offers.
 
-    Priority mirrors taraknath/overrides/pricing_rule.py: use the item's
-    custom_sub_brand when it has one AND a pricing rule targets that sub-brand;
-    otherwise fall back to the item's brand. So a sub-brand only "wins" when it
-    actually has an offer - if it has none, brand offers still apply.
-    """
-    parent = parent_brand
-    if parent is None and item_code:
-        parent = frappe.get_cached_value("Item", item_code, "brand")
+	Priority mirrors taraknath/overrides/pricing_rule.py: use the item's
+	custom_sub_brand when it has one AND a pricing rule targets that sub-brand;
+	otherwise fall back to the item's brand. So a sub-brand only "wins" when it
+	actually has an offer - if it has none, brand offers still apply.
+	"""
+	parent = parent_brand
+	if parent is None and item_code:
+		parent = frappe.get_cached_value("Item", item_code, "brand")
 
-    sub_brand = (
-        frappe.db.get_value("Item", item_code, "custom_sub_brand")
-        if item_code
-        else None
-    )
+	sub_brand = frappe.db.get_value("Item", item_code, "custom_sub_brand") if item_code else None
 
-    if sub_brand and _brand_has_pricing_rule(sub_brand):
-        return sub_brand
+	if sub_brand and _brand_has_pricing_rule(sub_brand):
+		return sub_brand
 
-    return parent
+	return parent
 
 
 def _check_item_matches_rule(item_doc, rule_name, posting_date):
-    try:
-        full_rule = frappe.get_cached_doc("Pricing Rule", rule_name)
-        if full_rule.disable:
-            return False
+	try:
+		full_rule = frappe.get_cached_doc("Pricing Rule", rule_name)
+		if full_rule.disable:
+			return False
 
-        # Transaction rules go through _evaluate_transaction_offers; matching them per line would
-        # stack the cart discount on every item and skip its min_amt check.
-        apply_on = full_rule.apply_on
-        if apply_on == "Transaction":
-            return False
+		# Transaction rules go through _evaluate_transaction_offers; matching them per line would
+		# stack the cart discount on every item and skip its min_amt check.
+		apply_on = full_rule.apply_on
+		if apply_on == "Transaction":
+			return False
 
-        posting_date = getdate(posting_date)
-        if (full_rule.valid_from and getdate(full_rule.valid_from) > posting_date) or (
-            full_rule.valid_upto and getdate(full_rule.valid_upto) < posting_date
-        ):
-            return False
+		posting_date = getdate(posting_date)
+		if (full_rule.valid_from and getdate(full_rule.valid_from) > posting_date) or (
+			full_rule.valid_upto and getdate(full_rule.valid_upto) < posting_date
+		):
+			return False
 
-        item_code = item_doc.get("item_code")
+		item_code = item_doc.get("item_code")
 
-        if apply_on == "Item Code":
-            rule_items = [d.item_code for d in (full_rule.get("items") or []) if d.item_code]
-            return item_code in rule_items
+		if apply_on == "Item Code":
+			rule_items = [d.item_code for d in (full_rule.get("items") or []) if d.item_code]
+			return item_code in rule_items
 
-        elif apply_on == "Item Group":
-            rule_groups = [d.item_group for d in (full_rule.get("item_groups") or []) if d.item_group]
-            item_group = item_doc.get("item_group")
-            if not item_group and item_code:
-                item_group = frappe.get_cached_value("Item", item_code, "item_group")
-            if item_group and item_group in rule_groups:
-                return True
-            if item_group:
-                from erpnext.setup.doctype.item_group.item_group import get_parent_item_groups
-                parent_groups = get_parent_item_groups(item_group) or []
-                if any(g in rule_groups for g in parent_groups):
-                    return True
+		elif apply_on == "Item Group":
+			rule_groups = [d.item_group for d in (full_rule.get("item_groups") or []) if d.item_group]
+			item_group = item_doc.get("item_group")
+			if not item_group and item_code:
+				item_group = frappe.get_cached_value("Item", item_code, "item_group")
+			if item_group and item_group in rule_groups:
+				return True
+			if item_group:
+				from erpnext.setup.doctype.item_group.item_group import get_parent_item_groups
 
-        elif apply_on == "Brand":
-            rule_brands = [d.brand for d in (full_rule.get("brands") or []) if d.brand]
-            # Guard: match on custom_sub_brand when present, else the item's brand.
-            match_brand = _get_item_offer_brand(item_code, item_doc.get("brand"))
-            return bool(match_brand and match_brand in rule_brands)
-    except Exception:
-        pass
-    return False
+				parent_groups = get_parent_item_groups(item_group) or []
+				if any(g in rule_groups for g in parent_groups):
+					return True
+
+		elif apply_on == "Brand":
+			rule_brands = [d.brand for d in (full_rule.get("brands") or []) if d.brand]
+			# Guard: match on custom_sub_brand when present, else the item's brand.
+			match_brand = _get_item_offer_brand(item_code, item_doc.get("brand"))
+			return bool(match_brand and match_brand in rule_brands)
+	except Exception:
+		pass
+	return False
 
 
 def _evaluate_transaction_offers(
@@ -4275,7 +4263,10 @@ def apply_offers(invoice_data: str | dict, selected_offers: str | list | None = 
 			name: details
 			for name, details in rule_map.items()
 			if name in selected_offer_names
-			or (details.get("promotional_scheme") and details.get("promotional_scheme") in selected_offer_names)
+			or (
+				details.get("promotional_scheme")
+				and details.get("promotional_scheme") in selected_offer_names
+			)
 			or (
 				details.get("promotional_scheme_id")
 				and details.get("promotional_scheme_id") in selected_offer_names

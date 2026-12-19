@@ -24,7 +24,9 @@ vi.mock("@/stores/serialNumber", () => ({
 	}),
 }));
 vi.mock("@/stores/posCart", () => ({ usePOSCartStore: () => ({ invoiceItems: [] }) }));
-vi.mock("@/stores/posSettings", () => ({ usePOSSettingsStore: () => ({ autoSelectSingleBatch: false }) }));
+vi.mock("@/stores/posSettings", () => ({
+	usePOSSettingsStore: () => ({ autoSelectSingleBatch: false }),
+}));
 vi.mock("@/utils/offline/items", () => ({
 	getCachedBatchData: vi.fn(),
 	getCachedSerialData: vi.fn(),

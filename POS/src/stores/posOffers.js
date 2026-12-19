@@ -304,16 +304,16 @@ export const usePOSOffersStore = defineStore("posOffers", () => {
 	 * an item's sub-brand actually has an offer.
 	 */
 	const offerBrandSet = computed(() => {
-		const set = new Set()
+		const set = new Set();
 		for (const offer of availableOffers.value) {
 			if (offer?.apply_on === "Brand") {
 				for (const brand of offer.eligible_brands || []) {
-					if (brand) set.add(brand)
+					if (brand) set.add(brand);
 				}
 			}
 		}
-		return set
-	})
+		return set;
+	});
 
 	/**
 	 * Effective brands of the cart for offer matching. Per item, the sub-brand is
@@ -322,21 +322,21 @@ export const usePOSOffersStore = defineStore("posOffers", () => {
 	 * takes priority, but falls back to brand when the sub-brand has no rule.
 	 */
 	const effectiveCartBrands = computed(() => {
-		const pairs = cartSnapshot.value.itemBrandPairs || []
-		const brands = new Set()
+		const pairs = cartSnapshot.value.itemBrandPairs || [];
+		const brands = new Set();
 		for (const pair of pairs) {
-			const useSub = pair.subBrand && offerBrandSet.value.has(pair.subBrand)
-			const brand = useSub ? pair.subBrand : pair.brand
-			if (brand) brands.add(brand)
+			const useSub = pair.subBrand && offerBrandSet.value.has(pair.subBrand);
+			const brand = useSub ? pair.subBrand : pair.brand;
+			if (brand) brands.add(brand);
 		}
 		// Fallback for older cart snapshots that only carried `brands`.
 		if (!pairs.length) {
 			for (const brand of cartSnapshot.value.brands || []) {
-				if (brand) brands.add(brand)
+				if (brand) brands.add(brand);
 			}
 		}
-		return brands
-	})
+		return brands;
+	});
 
 	/**
 	 * The cart lines a given offer targets, plus their combined qty & amount.
@@ -348,45 +348,47 @@ export const usePOSOffersStore = defineStore("posOffers", () => {
 	 */
 
 	const indexedLines = computed(() =>
-		(cartSnapshot.value.lines || []).map((line, index) => ({ ...line, index })),
-	)
+		(cartSnapshot.value.lines || []).map((line, index) => ({ ...line, index }))
+	);
 
 	function getOfferScope(offer) {
-		const lines = indexedLines.value
-		const applyOn = offer?.apply_on
-		let matched
+		const lines = indexedLines.value;
+		const applyOn = offer?.apply_on;
+		let matched;
 
 		if (applyOn === "Item Code") {
-			const elig = offer.eligible_items || []
-			matched = elig.length
-				? lines.filter((l) => elig.includes(l.itemCode))
-				: lines
+			const elig = offer.eligible_items || [];
+			matched = elig.length ? lines.filter((l) => elig.includes(l.itemCode)) : lines;
 		} else if (applyOn === "Item Group") {
-			const elig = offer.eligible_item_groups || []
+			const elig = offer.eligible_item_groups || [];
 			matched =
 				elig.length && !elig.includes("All Item Groups")
 					? lines.filter((l) => elig.includes(l.itemGroup))
-					: lines
+					: lines;
 		} else if (applyOn === "Brand") {
-			const elig = offer.eligible_brands || []
+			const elig = offer.eligible_brands || [];
 			matched = elig.length
 				? lines.filter((l) => {
 						// Same effective-brand rule as effectiveCartBrands: prefer the
 						// sub-brand when it has an offer, else the item's brand.
-						const useSub =
-							l.subBrand && offerBrandSet.value.has(l.subBrand)
-						const eff = useSub ? l.subBrand : l.brand
-						return elig.includes(eff)
-					})
-				: lines
+						const useSub = l.subBrand && offerBrandSet.value.has(l.subBrand);
+						const eff = useSub ? l.subBrand : l.brand;
+						return elig.includes(eff);
+				  })
+				: lines;
 		} else {
 			// Transaction (or unspecified): the whole cart.
-			matched = lines
+			matched = lines;
 		}
 
-		const qty = matched.reduce((s, l) => s + (l.qty || 0), 0)
-		const amount = matched.reduce((s, l) => s + (l.amount || 0), 0)
-		return { lines: matched, qty, amount, isTransaction: applyOn === "Transaction" || !applyOn }
+		const qty = matched.reduce((s, l) => s + (l.qty || 0), 0);
+		const amount = matched.reduce((s, l) => s + (l.amount || 0), 0);
+		return {
+			lines: matched,
+			qty,
+			amount,
+			isTransaction: applyOn === "Transaction" || !applyOn,
+		};
 	}
 
 	function checkOfferEligibility(offer) {

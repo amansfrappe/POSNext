@@ -1,15 +1,15 @@
-import { vi } from "vitest"
+import { vi } from "vitest";
 vi.hoisted(() => {
-	globalThis.__ = (s) => s
-})
-import { describe, expect, it, beforeAll } from "vitest"
-import { mount } from "@vue/test-utils"
-import { createTestingPinia } from "@pinia/testing"
+	globalThis.__ = (s) => s;
+});
+import { describe, expect, it, beforeAll } from "vitest";
+import { mount } from "@vue/test-utils";
+import { createTestingPinia } from "@pinia/testing";
 
 beforeAll(() => {
 	globalThis.__ = (text, args) =>
-		(args || []).reduce((acc, arg, i) => acc.replaceAll(`{${i}}`, String(arg)), text)
-})
+		(args || []).reduce((acc, arg, i) => acc.replaceAll(`{${i}}`, String(arg)), text);
+});
 
 vi.mock("frappe-ui", () => ({
 	FeatherIcon: { template: "<i />" },
@@ -20,26 +20,26 @@ vi.mock("frappe-ui", () => ({
 		data: null,
 		loading: false,
 	}),
-}))
-vi.mock("@/utils/offline", () => ({ isOffline: () => false }))
+}));
+vi.mock("@/utils/offline", () => ({ isOffline: () => false }));
 vi.mock("@/utils/offline/workerClient", () => ({
 	// Any worker method resolves to nothing
 	offlineWorker: new Proxy({}, { get: (t, k) => (t[k] ??= vi.fn(async () => [])) }),
-}))
+}));
 vi.mock("@/utils/currency", async (importOriginal) => ({
 	...(await importOriginal()),
 	formatCurrency: (v) => `₹ ${Number(v).toFixed(2)}`,
-}))
+}));
 vi.mock("@/composables/useToast", () => ({
 	useToast: () => ({
 		showError: vi.fn(),
 		showWarning: vi.fn(),
 		showSuccess: vi.fn(),
 	}),
-}))
-vi.mock("../EditItemDialog.vue", () => ({ default: { template: "<div />" } }))
+}));
+vi.mock("../EditItemDialog.vue", () => ({ default: { template: "<div />" } }));
 
-import InvoiceCart from "../InvoiceCart.vue"
+import InvoiceCart from "../InvoiceCart.vue";
 
 function mountCart(props = {}) {
 	return mount(InvoiceCart, {
@@ -49,28 +49,28 @@ function mountCart(props = {}) {
 			stubs: { EditItemDialog: true, FeatherIcon: true, teleport: true },
 			config: { globalProperties: { __: globalThis.__ } },
 		},
-	})
+	});
 }
 
 describe("InvoiceCart - Close Draft Banner", () => {
 	it("does not render banner when currentDraftId is null", () => {
-		const wrapper = mountCart({ currentDraftId: null })
-		expect(wrapper.text()).not.toContain("Editing Draft")
-		expect(wrapper.text()).not.toContain("Close Draft")
-	})
+		const wrapper = mountCart({ currentDraftId: null });
+		expect(wrapper.text()).not.toContain("Editing Draft");
+		expect(wrapper.text()).not.toContain("Close Draft");
+	});
 
 	it("renders banner with draft ID when currentDraftId is set", () => {
-		const wrapper = mountCart({ currentDraftId: "ACC-SINV-2026-00042" })
-		expect(wrapper.text()).toContain("Editing Draft: ACC-SINV-2026-00042")
-		expect(wrapper.text()).toContain("Close Draft")
-	})
+		const wrapper = mountCart({ currentDraftId: "ACC-SINV-2026-00042" });
+		expect(wrapper.text()).toContain("Editing Draft: ACC-SINV-2026-00042");
+		expect(wrapper.text()).toContain("Close Draft");
+	});
 
 	it("emits 'close-draft' when Close Draft button is clicked", async () => {
-		const wrapper = mountCart({ currentDraftId: "ACC-SINV-2026-00042" })
-		const closeBtn = wrapper.findAll("button").find(b => b.text().includes("Close Draft"))
-		expect(closeBtn).toBeDefined()
-		await closeBtn.trigger("click")
-		expect(wrapper.emitted("close-draft")).toBeTruthy()
-		expect(wrapper.emitted("close-draft").length).toBe(1)
-	})
-})
+		const wrapper = mountCart({ currentDraftId: "ACC-SINV-2026-00042" });
+		const closeBtn = wrapper.findAll("button").find((b) => b.text().includes("Close Draft"));
+		expect(closeBtn).toBeDefined();
+		await closeBtn.trigger("click");
+		expect(wrapper.emitted("close-draft")).toBeTruthy();
+		expect(wrapper.emitted("close-draft").length).toBe(1);
+	});
+});

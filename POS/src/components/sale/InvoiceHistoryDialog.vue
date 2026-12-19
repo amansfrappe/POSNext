@@ -103,20 +103,42 @@
 										{{ __(invoice.status) }}
 									</span>
 									<span
-										v-if="invoice.docstatus === 0 || invoice.status === 'Draft'"
+										v-if="
+											invoice.docstatus === 0 || invoice.status === 'Draft'
+										"
 										:class="[
 											'inline-flex items-center gap-1.5 text-xs px-2 py-0.5 rounded-full font-medium',
 											invoice.is_draft_printed === 'Yes'
 												? 'bg-green-100 text-green-800'
-												: 'bg-gray-100 text-gray-700'
+												: 'bg-gray-100 text-gray-700',
 										]"
 									>
-										<svg v-if="invoice.is_draft_printed === 'Yes'" class="w-3.5 h-3.5 text-green-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+										<svg
+											v-if="invoice.is_draft_printed === 'Yes'"
+											class="w-3.5 h-3.5 text-green-600 shrink-0"
+											fill="none"
+											stroke="currentColor"
+											viewBox="0 0 24 24"
+										>
+											<path
+												stroke-linecap="round"
+												stroke-linejoin="round"
+												stroke-width="2.5"
+												d="M5 13l4 4L19 7"
+											/>
 										</svg>
-										<span>{{ __('Is Draft Printed: {0}', [invoice.is_draft_printed === 'Yes' ? __('Yes') : __('No')]) }}</span>
+										<span>{{
+											__("Is Draft Printed: {0}", [
+												invoice.is_draft_printed === "Yes"
+													? __("Yes")
+													: __("No"),
+											])
+										}}</span>
 										<span
-											v-if="invoice.is_draft_printed === 'Yes' && (invoice.draft_print_count || 1) > 0"
+											v-if="
+												invoice.is_draft_printed === 'Yes' &&
+												(invoice.draft_print_count || 1) > 0
+											"
 											class="inline-flex items-center justify-center min-w-4.5 h-4.5 px-1.5 rounded-full bg-green-600 text-white text-[10px] font-bold shadow-sm shrink-0"
 										>
 											{{ invoice.draft_print_count || 1 }}
@@ -128,15 +150,35 @@
 											'inline-flex items-center gap-1.5 text-xs px-2 py-0.5 rounded-full font-medium',
 											invoice.is_doc_printed === 'Yes'
 												? 'bg-green-100 text-green-800'
-												: 'bg-gray-100 text-gray-700'
+												: 'bg-gray-100 text-gray-700',
 										]"
 									>
-										<svg v-if="invoice.is_doc_printed === 'Yes'" class="w-3.5 h-3.5 text-green-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+										<svg
+											v-if="invoice.is_doc_printed === 'Yes'"
+											class="w-3.5 h-3.5 text-green-600 shrink-0"
+											fill="none"
+											stroke="currentColor"
+											viewBox="0 0 24 24"
+										>
+											<path
+												stroke-linecap="round"
+												stroke-linejoin="round"
+												stroke-width="2.5"
+												d="M5 13l4 4L19 7"
+											/>
 										</svg>
-										<span>{{ __('Is Doc Printed: {0}', [invoice.is_doc_printed === 'Yes' ? __('Yes') : __('No')]) }}</span>
+										<span>{{
+											__("Is Doc Printed: {0}", [
+												invoice.is_doc_printed === "Yes"
+													? __("Yes")
+													: __("No"),
+											])
+										}}</span>
 										<span
-											v-if="invoice.is_doc_printed === 'Yes' && (invoice.doc_print_count || 1) > 0"
+											v-if="
+												invoice.is_doc_printed === 'Yes' &&
+												(invoice.doc_print_count || 1) > 0
+											"
 											class="inline-flex items-center justify-center min-w-4.5 h-4.5 px-1.5 rounded-full bg-green-600 text-white text-[10px] font-bold shadow-sm shrink-0"
 										>
 											{{ invoice.doc_print_count || 1 }}
@@ -332,10 +374,15 @@ const invoicesResource = createResource({
 		if (data && Array.isArray(data)) {
 			const newInvoices = data.map((inv) => ({
 				...inv,
-				is_doc_printed: (inv.is_doc_printed === 'Yes' || inv.posa_is_printed === 1) ? 'Yes' : 'No',
-				doc_print_count: Number.parseInt(inv.doc_print_count, 10) || ((inv.is_doc_printed === 'Yes' || inv.posa_is_printed === 1) ? 1 : 0),
-				is_draft_printed: inv.is_draft_printed === 'Yes' ? 'Yes' : 'No',
-				draft_print_count: Number.parseInt(inv.draft_print_count, 10) || (inv.is_draft_printed === 'Yes' ? 1 : 0),
+				is_doc_printed:
+					inv.is_doc_printed === "Yes" || inv.posa_is_printed === 1 ? "Yes" : "No",
+				doc_print_count:
+					Number.parseInt(inv.doc_print_count, 10) ||
+					(inv.is_doc_printed === "Yes" || inv.posa_is_printed === 1 ? 1 : 0),
+				is_draft_printed: inv.is_draft_printed === "Yes" ? "Yes" : "No",
+				draft_print_count:
+					Number.parseInt(inv.draft_print_count, 10) ||
+					(inv.is_draft_printed === "Yes" ? 1 : 0),
 				items_count: 0,
 			}));
 
@@ -436,12 +483,10 @@ function viewInvoice(invoice) {
 
 function printInvoice(invoice) {
 	emit("print-invoice", invoice, (res) => {
-		if (invoice.docstatus === 0 ||
-			invoice.status === "Draft" ||
-			res?.is_draft_printed
-		) {
+		if (invoice.docstatus === 0 || invoice.status === "Draft" || res?.is_draft_printed) {
 			invoice.is_draft_printed = "Yes";
-			invoice.draft_print_count = res?.draft_print_count || (invoice.draft_print_count || 0) + 1;
+			invoice.draft_print_count =
+				res?.draft_print_count || (invoice.draft_print_count || 0) + 1;
 		} else {
 			invoice.is_doc_printed = "Yes";
 			invoice.doc_print_count = res?.doc_print_count || (invoice.doc_print_count || 0) + 1;

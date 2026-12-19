@@ -316,7 +316,7 @@ export const useInvoiceFiltersStore = defineStore("invoiceFilters", () => {
 
 	// Default date filter: Current Month
 	if (!dateFrom.value && !dateTo.value) {
-		setThisMonth()
+		setThisMonth();
 	}
 
 	return {

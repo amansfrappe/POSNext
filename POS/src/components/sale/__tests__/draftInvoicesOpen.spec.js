@@ -33,8 +33,18 @@ vi.mock("@/stores/posCart", () => ({ usePOSCartStore: () => ({ currentDraftId: "
 vi.mock("@/stores/posDrafts", () => ({
 	usePOSDraftsStore: () => ({
 		drafts: [
-			{ draft_id: "D-OPEN", customer: "Ahmed", created_at: "2026-10-25T10:00:00", items: [] },
-			{ draft_id: "D-OTHER", customer: "Mona", created_at: "2026-10-25T11:00:00", items: [] },
+			{
+				draft_id: "D-OPEN",
+				customer: "Ahmed",
+				created_at: "2026-10-25T10:00:00",
+				items: [],
+			},
+			{
+				draft_id: "D-OTHER",
+				customer: "Mona",
+				created_at: "2026-10-25T11:00:00",
+				items: [],
+			},
 		],
 		loadDrafts: vi.fn(),
 		returnDraftSerials: vi.fn(),

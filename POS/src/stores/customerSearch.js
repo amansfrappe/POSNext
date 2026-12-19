@@ -38,7 +38,12 @@ export const useCustomerSearchStore = defineStore("customerSearch", () => {
 				email: (customer.email_id || "").toLowerCase(),
 				id: (customer.name || "").toLowerCase(),
 				vehicle: (customer.custom_vehicle_no || "").toLowerCase(),
-				address: (customer.address || customer.primary_address || customer.customer_address || "").toLowerCase(),
+				address: (
+					customer.address ||
+					customer.primary_address ||
+					customer.customer_address ||
+					""
+				).toLowerCase(),
 				// Pre-compute word starts for super fast word matching
 				nameWords: (customer.customer_name || "").toLowerCase().split(" "),
 			};
@@ -58,8 +63,8 @@ export const useCustomerSearchStore = defineStore("customerSearch", () => {
 		if (cached.name.includes(term)) return 180; // Name contains
 
 		// Address checks
-		if (cached.address.startsWith(term)) return 210
-		if (cached.address.includes(term)) return 140
+		if (cached.address.startsWith(term)) return 210;
+		if (cached.address.includes(term)) return 140;
 
 		// Phone checks (very important for POS)
 		if (cached.mobile === term) return 250;
@@ -67,9 +72,9 @@ export const useCustomerSearchStore = defineStore("customerSearch", () => {
 		if (cached.mobile.includes(term)) return 150;
 
 		// Vehicle checks
-		if (cached.vehicle === term) return 260
-		if (cached.vehicle.startsWith(term)) return 235
-		if (cached.vehicle.includes(term)) return 160
+		if (cached.vehicle === term) return 260;
+		if (cached.vehicle.startsWith(term)) return 235;
+		if (cached.vehicle.includes(term)) return 160;
 
 		// Email checks
 		if (cached.email.startsWith(term)) return 200;

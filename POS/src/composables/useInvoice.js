@@ -187,7 +187,7 @@ export function useInvoice() {
 	const getItemMrpOptionsResource = createResource({
 		url: "pos_next.api.items.get_item_mrp_options",
 		auto: false,
-	})
+	});
 
 	const getTaxesResource = createResource({
 		url: "pos_next.api.pos_profile.get_taxes",
@@ -319,18 +319,18 @@ export function useInvoice() {
 							i.uom === itemUom &&
 							(!multipleMrp ||
 								Math.abs((i.price_list_rate || i.rate || 0) - lineRate) < 0.005)
-					);
+				  );
 
 		if (existingItem) {
 			if (options.ordered_qty !== undefined && options.ordered_qty !== null) {
 				existingItem.ordered_qty = Math.max(
 					existingItem.ordered_qty || 0,
-					options.ordered_qty,
-				)
+					options.ordered_qty
+				);
 			}
 			if (options.rate !== undefined && options.rate !== null) {
-				existingItem.rate = options.rate
-				existingItem.price_list_rate = options.rate
+				existingItem.rate = options.rate;
+				existingItem.price_list_rate = options.rate;
 			}
 
 			// Store old values before update for incremental cache adjustment
@@ -368,9 +368,12 @@ export function useInvoice() {
 			_cachedTotalDiscount.value += (existingItem.discount_amount || 0) - oldDiscount;
 		} else {
 			if (quantity <= 0 && options.skipShortfallPrompt) {
-				return
+				return;
 			}
-			const itemRate = options.rate !== undefined && options.rate !== null ? options.rate : (sourceItem.rate || sourceItem.price_list_rate || 0)
+			const itemRate =
+				options.rate !== undefined && options.rate !== null
+					? options.rate
+					: sourceItem.rate || sourceItem.price_list_rate || 0;
 			const newItem = {
 				line_id: nextLineId(),
 				item_code: item.item_code,
@@ -476,51 +479,59 @@ export function useInvoice() {
 		const item = findLine(lineRef, uom, false);
 
 		if (item) {
-			const itemCode = item.item_code
-			const settingsStore = usePOSSettingsStore()
-			const stockStore = useStockStore()
-			const isStockItem = item.is_stock_item !== false
-			const requestedQuantity = Number.parseFloat(quantity) || 1
-			let finalQuantity = requestedQuantity
+			const itemCode = item.item_code;
+			const settingsStore = usePOSSettingsStore();
+			const stockStore = useStockStore();
+			const isStockItem = item.is_stock_item !== false;
+			const requestedQuantity = Number.parseFloat(quantity) || 1;
+			let finalQuantity = requestedQuantity;
 
-			const shouldCheckStock = Boolean(settingsStore.shouldEnforceStockValidation?.()) || Boolean(settingsStore.shouldRecordOrderLoss?.())
+			const shouldCheckStock =
+				Boolean(settingsStore.shouldEnforceStockValidation?.()) ||
+				Boolean(settingsStore.shouldRecordOrderLoss?.());
 			if (isStockItem && !item.has_serial_no && !item.has_batch_no && shouldCheckStock) {
-				const serverStock = stockStore.server.get(itemCode)?.qty ?? item.actual_qty ?? item.stock_qty ?? 0
-				const reservedQty = stockStore.reserved.get(itemCode) || 0
-				const availableStock = serverStock - reservedQty
-				const maxAvailable = item.quantity + availableStock
+				const serverStock =
+					stockStore.server.get(itemCode)?.qty ?? item.actual_qty ?? item.stock_qty ?? 0;
+				const reservedQty = stockStore.reserved.get(itemCode) || 0;
+				const availableStock = serverStock - reservedQty;
+				const maxAvailable = item.quantity + availableStock;
 				if (requestedQuantity > maxAvailable) {
 					if (settingsStore.shouldRecordOrderLoss?.()) {
-						item.ordered_qty = requestedQuantity
+						item.ordered_qty = requestedQuantity;
 						try {
 							orderLossStore.recordShortfall({
 								item,
 								requestedQty: requestedQuantity,
 								availableQty: maxAvailable,
 								source: "Qty Update",
-							})
+							});
 						} catch (error) {
-							console.warn("Loss of order: could not capture shortfall", error)
+							console.warn("Loss of order: could not capture shortfall", error);
 						}
-						const clamped = Math.max(0, Math.floor(maxAvailable))
-						finalQuantity = clamped
+						const clamped = Math.max(0, Math.floor(maxAvailable));
+						finalQuantity = clamped;
 					} else {
-						item.ordered_qty = null
-						const { showError } = useToast()
-						showError(__('Cannot update quantity for "{0}". Only {1} available in stock.', [item.item_name, Math.max(0, Math.floor(maxAvailable))]))
-						const clamped = Math.max(0, Math.floor(maxAvailable))
+						item.ordered_qty = null;
+						const { showError } = useToast();
+						showError(
+							__('Cannot update quantity for "{0}". Only {1} available in stock.', [
+								item.item_name,
+								Math.max(0, Math.floor(maxAvailable)),
+							])
+						);
+						const clamped = Math.max(0, Math.floor(maxAvailable));
 						if (clamped > 0 && item.quantity !== clamped) {
-							finalQuantity = clamped
+							finalQuantity = clamped;
 						} else {
-							return
+							return;
 						}
 					}
 				} else {
-					item.ordered_qty = null
-					orderLossStore.removeShortfall(item)
+					item.ordered_qty = null;
+					orderLossStore.removeShortfall(item);
 				}
 			} else {
-				item.ordered_qty = null
+				item.ordered_qty = null;
 			}
 
 			// Store old values before update for incremental cache adjustment
@@ -776,7 +787,7 @@ export function useInvoice() {
 		// Carts that arrive whole - a resumed draft, an offline invoice - have
 		// no line ids of their own; this is the one point every such load passes
 		// through before the cart is touched.
-		ensureLineIds()
+		ensureLineIds();
 
 		for (const item of invoiceItems.value) {
 			// Use manually edited rate if set, otherwise use price_list_rate
@@ -1121,7 +1132,9 @@ export function useInvoice() {
 		targetDoctype = "Sales Invoice",
 	} = {}) {
 		// Use toRaw() to ensure we get current, non-reactive values (prevents stale cached quantities)
-		const rawItems = toRaw(invoiceItems.value).filter((item) => (Number(item.quantity) || 0) > 0);
+		const rawItems = toRaw(invoiceItems.value).filter(
+			(item) => (Number(item.quantity) || 0) > 0
+		);
 		const rawSalesTeam = toRaw(salesTeam.value);
 		const { invoicePayments } = buildCustomerCreditPayload(toRaw(payments.value));
 
@@ -1134,7 +1147,8 @@ export function useInvoice() {
 			payments: includePayments ? invoicePayments : [],
 			discount_amount: additionalDiscount.value || 0,
 			coupon_code: couponCode.value,
-			disable_rounded_total: disableRoundedTotal.value !== undefined ? disableRoundedTotal.value : 0,
+			disable_rounded_total:
+				disableRoundedTotal.value !== undefined ? disableRoundedTotal.value : 0,
 			is_pos: 1,
 			update_stock: 1, // Critical: Ensures stock is updated
 			// Per line, aligned to the items order; recorded on the invoice's Pricing Rules table.

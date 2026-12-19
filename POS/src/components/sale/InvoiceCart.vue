@@ -179,8 +179,12 @@
 										dir="ltr"
 										class="text-[10px] text-gray-500 truncate leading-tight text-start flex items-center gap-1.5"
 									>
-										<span v-if="customer.mobile_no">{{ customer.mobile_no }}</span>
-										<span v-if="customer.custom_vehicle_no">🚗 {{ customer.custom_vehicle_no }}</span>
+										<span v-if="customer.mobile_no">{{
+											customer.mobile_no
+										}}</span>
+										<span v-if="customer.custom_vehicle_no"
+											>🚗 {{ customer.custom_vehicle_no }}</span
+										>
 									</p>
 									<p
 										v-if="customerLpInfo.wallet_enabled"
@@ -523,7 +527,9 @@
 									class="text-[9px] text-gray-600 text-start flex items-center gap-1.5"
 								>
 									<span v-if="cust.mobile_no">{{ cust.mobile_no }}</span>
-									<span v-if="cust.custom_vehicle_no">{{ cust.custom_vehicle_no }}</span>
+									<span v-if="cust.custom_vehicle_no">{{
+										cust.custom_vehicle_no
+									}}</span>
 								</p>
 							</div>
 						</button>
@@ -576,7 +582,9 @@
 		<!-- Action Buttons Section -->
 		<div v-if="items.length > 0" class="px-2 py-2 border-b border-gray-200 bg-white">
 			<div class="flex items-center justify-between gap-2 mb-1.5">
-				<h2 class="text-xs font-bold text-gray-900 flex-shrink-0">{{ __("Cart Items") }}</h2>
+				<h2 class="text-xs font-bold text-gray-900 flex-shrink-0">
+					{{ __("Cart Items") }}
+				</h2>
 
 				<!-- Search within cart: instant in-memory filter by item code / name -->
 				<div class="relative flex-1 min-w-0 max-w-xs">
@@ -884,7 +892,9 @@
 					data-test="review-select-all-top"
 					:aria-checked="allReviewed ? 'true' : reviewedCount > 0 ? 'mixed' : 'false'"
 					:aria-label="
-						allReviewed ? __('Clear all review ticks') : __('Mark all items as reviewed')
+						allReviewed
+							? __('Clear all review ticks')
+							: __('Mark all items as reviewed')
 					"
 					@click="toggleAllReviewed"
 					class="flex items-center gap-1.5 text-gray-700 hover:text-gray-900 touch-manipulation active:scale-95 transition-transform"
@@ -895,8 +905,8 @@
 							allReviewed
 								? 'bg-green-600 border-green-600 text-white'
 								: reviewedCount > 0
-									? 'bg-amber-500 border-amber-500 text-white'
-									: 'bg-white border-gray-300'
+								? 'bg-amber-500 border-amber-500 text-white'
+								: 'bg-white border-gray-300'
 						"
 					>
 						<FeatherIcon v-if="allReviewed" name="check" class="w-3 h-3" />
@@ -1262,10 +1272,10 @@
 							flashKey === lineKey(item)
 								? 'border-blue-400 bg-blue-50'
 								: cartSearchQuery
-									? 'border-blue-400 ring-1 ring-blue-300 bg-blue-50/40'
-									: requireCartItemReview && isItemReviewed(item)
-										? 'border-green-300 bg-green-50/40'
-										: 'border-gray-200 hover:border-blue-300',
+								? 'border-blue-400 ring-1 ring-blue-300 bg-blue-50/40'
+								: requireCartItemReview && isItemReviewed(item)
+								? 'border-green-300 bg-green-50/40'
+								: 'border-gray-200 hover:border-blue-300',
 							lineSaving(item) > 0 ? 'border-s-[3px] border-s-[#0f7a4a]' : '',
 						]"
 					>
@@ -1282,7 +1292,11 @@
 									data-test="cart-line-review"
 									:aria-checked="isItemReviewed(item) ? 'true' : 'false'"
 									:aria-label="__('Mark {0} as reviewed', [item.item_name])"
-									:title="isItemReviewed(item) ? __('Reviewed') : __('Mark as reviewed')"
+									:title="
+										isItemReviewed(item)
+											? __('Reviewed')
+											: __('Mark as reviewed')
+									"
 									@click="toggleItemReviewed(item)"
 									class="flex items-center justify-center w-6 h-6 rounded border-2 transition-colors touch-manipulation active:scale-90"
 									:class="
@@ -1291,7 +1305,11 @@
 											: 'bg-white border-gray-300 hover:border-green-500'
 									"
 								>
-									<FeatherIcon v-if="isItemReviewed(item)" name="check" class="w-4 h-4" />
+									<FeatherIcon
+										v-if="isItemReviewed(item)"
+										name="check"
+										class="w-4 h-4"
+									/>
 								</button>
 							</div>
 
@@ -1321,7 +1339,8 @@
 										dir="auto"
 										class="flex-1 min-w-0 text-sm font-semibold text-gray-900 leading-snug break-words"
 									>
-										<span v-if="item.item_code" dir="ltr">{{ item.item_code }} : </span
+										<span v-if="item.item_code" dir="ltr"
+											>{{ item.item_code }} : </span
 										>{{ item.item_name }}
 									</h4>
 									<div class="flex-shrink-0 tabular-nums min-[1100px]:text-end">
@@ -1364,8 +1383,8 @@
 												getLineStrikePrice(item)
 													? 'font-semibold text-[#0f7a4a]'
 													: hasMultipleMrpLines(item)
-														? 'font-bold text-purple-700'
-														: ''
+													? 'font-bold text-purple-700'
+													: ''
 											"
 											>{{ formatCurrency(getLineNetRate(item)) }}</bdi
 										>
@@ -1501,7 +1520,9 @@
 										</button>
 										<input
 											:value="formatQuantity(getItemDisplayQty(item))"
-											@input="updateQuantity(item, $event.target.value, $event)"
+											@input="
+												updateQuantity(item, $event.target.value, $event)
+											"
 											@blur="handleQuantityBlur(item)"
 											@keydown.enter="$event.target.blur()"
 											type="text"
@@ -1542,8 +1563,12 @@
 										<button
 											type="button"
 											class="text-orange-500 hover:text-orange-800 focus:outline-none ms-0.5 font-bold leading-none"
-											:title="__('Clear order loss and reset to available stock')"
-											:aria-label="__('Clear order loss and reset to available stock')"
+											:title="
+												__('Clear order loss and reset to available stock')
+											"
+											:aria-label="
+												__('Clear order loss and reset to available stock')
+											"
 											@click.stop="clearItemOrderLoss(item)"
 										>
 											&times;
@@ -1582,9 +1607,7 @@
 											/>
 										</button>
 										<div
-											v-if="
-												openUomDropdown === lineKey(item)
-											"
+											v-if="openUomDropdown === lineKey(item)"
 											class="absolute top-full start-0 mt-0.5 bg-white border border-gray-200 rounded-md shadow-xl z-50 min-w-full overflow-hidden"
 										>
 											<button
@@ -1613,7 +1636,9 @@
 										type="button"
 										@click="$emit('add-mrp-line', item)"
 										class="h-10 max-[1100px]:h-11 px-2 flex items-center gap-0.5 rounded-md border border-purple-200 bg-purple-50 text-purple-700 hover:bg-purple-100 text-xs font-bold touch-manipulation"
-										:aria-label="__('Add {0} at another MRP', [item.item_name])"
+										:aria-label="
+											__('Add {0} at another MRP', [item.item_name])
+										"
 										:title="__('Add this item again at a different MRP')"
 									>
 										<FeatherIcon name="plus" class="w-3 h-3" />
@@ -1933,20 +1958,35 @@
 		<!-- Unreviewed Items Confirmation: checkout removes unticked lines after the cashier confirms -->
 		<Dialog
 			v-model="showUnreviewedDialog"
-			:options="{ title: __('Unreviewed items in cart'), size: unreviewedDialogExpanded ? '3xl' : 'lg' }"
+			:options="{
+				title: __('Unreviewed items in cart'),
+				size: unreviewedDialogExpanded ? '3xl' : 'lg',
+			}"
 			:dismissable="!removingUnreviewed"
 		>
 			<template #body-content>
 				<div class="py-3 space-y-2">
 					<p class="text-sm text-gray-600">
-						{{ __('Only the {0} reviewed item(s) will be invoiced. The {1} unreviewed item(s) below will be removed from the cart.', [reviewedCount, unreviewedItems.length]) }}
+						{{
+							__(
+								"Only the {0} reviewed item(s) will be invoiced. The {1} unreviewed item(s) below will be removed from the cart.",
+								[reviewedCount, unreviewedItems.length]
+							)
+						}}
 					</p>
 					<div class="border border-gray-200 rounded-md overflow-hidden">
-						<div class="flex items-center justify-between gap-2 px-2 py-1 bg-gray-50 border-b border-gray-200 text-[11px] text-gray-500">
-							<span class="font-semibold">{{ __('{0} item(s) to be removed', [unreviewedItems.length]) }}</span>
+						<div
+							class="flex items-center justify-between gap-2 px-2 py-1 bg-gray-50 border-b border-gray-200 text-[11px] text-gray-500"
+						>
+							<span class="font-semibold">{{
+								__("{0} item(s) to be removed", [unreviewedItems.length])
+							}}</span>
 							<div class="flex items-center gap-2">
-								<span v-if="unreviewedItems.length > UNREVIEWED_LIST_VISIBLE_ROWS" data-test="unreviewed-scroll-hint">
-									{{ __('Scroll to see all') }}
+								<span
+									v-if="unreviewedItems.length > UNREVIEWED_LIST_VISIBLE_ROWS"
+									data-test="unreviewed-scroll-hint"
+								>
+									{{ __("Scroll to see all") }}
 								</span>
 								<!-- Expand: widen the dialog and wrap names so long codes/names are fully readable -->
 								<button
@@ -1955,13 +1995,33 @@
 									:aria-expanded="unreviewedDialogExpanded ? 'true' : 'false'"
 									@click="unreviewedDialogExpanded = !unreviewedDialogExpanded"
 									class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 active:bg-gray-200 font-semibold touch-manipulation"
-									:title="unreviewedDialogExpanded ? __('Collapse list') : __('Expand list to read full names')"
+									:title="
+										unreviewedDialogExpanded
+											? __('Collapse list')
+											: __('Expand list to read full names')
+									"
 								>
-									<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-										<path v-if="unreviewedDialogExpanded" stroke-linecap="round" stroke-linejoin="round" d="M9 9L4 4m0 0v4m0-4h4m7 5l5-5m0 0v4m0-4h-4M9 15l-5 5m0 0v-4m0 4h4m7-5l5 5m0 0v-4m0 4h-4"/>
-										<path v-else stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+									<svg
+										class="w-3 h-3"
+										fill="none"
+										stroke="currentColor"
+										viewBox="0 0 24 24"
+										stroke-width="2"
+									>
+										<path
+											v-if="unreviewedDialogExpanded"
+											stroke-linecap="round"
+											stroke-linejoin="round"
+											d="M9 9L4 4m0 0v4m0-4h4m7 5l5-5m0 0v4m0-4h-4M9 15l-5 5m0 0v-4m0 4h4m7-5l5 5m0 0v-4m0 4h-4"
+										/>
+										<path
+											v-else
+											stroke-linecap="round"
+											stroke-linejoin="round"
+											d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"
+										/>
 									</svg>
-									{{ unreviewedDialogExpanded ? __('Collapse') : __('Expand') }}
+									{{ unreviewedDialogExpanded ? __("Collapse") : __("Expand") }}
 								</button>
 							</div>
 						</div>
@@ -1978,11 +2038,23 @@
 							>
 								<span
 									class="flex-1 min-w-0"
-									:class="unreviewedDialogExpanded ? 'whitespace-normal break-words' : 'truncate'"
-									:title="unreviewedDialogExpanded ? null : `${item.item_code ? item.item_code + ' : ' : ''}${item.item_name}`"
+									:class="
+										unreviewedDialogExpanded
+											? 'whitespace-normal break-words'
+											: 'truncate'
+									"
+									:title="
+										unreviewedDialogExpanded
+											? null
+											: `${item.item_code ? item.item_code + ' : ' : ''}${
+													item.item_name
+											  }`
+									"
 									data-test="unreviewed-name"
 								>
-									<span v-if="item.item_code" class="font-semibold">{{ item.item_code }} : </span>{{ item.item_name }}
+									<span v-if="item.item_code" class="font-semibold"
+										>{{ item.item_code }} : </span
+									>{{ item.item_name }}
 								</span>
 								<span class="text-gray-400 flex-shrink-0 tabular-nums">
 									{{ item.quantity }} {{ item.uom }}
@@ -2001,7 +2073,7 @@
 						:disabled="removingUnreviewed"
 						@click="showUnreviewedDialog = false"
 					>
-						{{ __('Go back') }}
+						{{ __("Go back") }}
 					</Button>
 					<Button
 						class="flex-1"
@@ -2011,7 +2083,7 @@
 						:loading="removingUnreviewed"
 						@click="confirmCheckoutReviewedOnly"
 					>
-						{{ __('Remove & Checkout') }}
+						{{ __("Remove & Checkout") }}
 					</Button>
 				</div>
 			</template>
@@ -2239,7 +2311,7 @@ const itemMatchesSearch = (item) => {
 	const name = (item.item_name || "").toLowerCase();
 
 	return code.includes(query) || name.includes(query);
-}
+};
 
 /** Number of cart lines matching the current query — drives the "not in cart" hint. */
 const cartMatchCount = computed(() => {
@@ -2252,16 +2324,14 @@ watch(
 	() => props.items.length,
 	(length) => {
 		if (length === 0) cartSearch.value = "";
-	},
+	}
 );
 
 /**
  * POS Setting "Require Cart Item Review". When off, no checkbox or progress;
  * line is rendered and checkout only needs a non-empty cart.
  */
-const requireCartItemReview = computed(
-	() => settingsStore.requireCartItemReview,
-);
+const requireCartItemReview = computed(() => settingsStore.requireCartItemReview);
 
 /** POS Setting "Allow Multiple MRP Per Item". */
 const allowMultipleMrp = computed(() => settingsStore.allowsMultipleMrp());
@@ -2273,15 +2343,11 @@ const multiLineItemCodes = computed(() => {
 	for (const item of props.items) {
 		seen.set(item.item_code, (seen.get(item.item_code) || 0) + 1);
 	}
-	return new Set(
-		[...seen.entries()].filter(([, count]) => count > 1).map(([code]) => code),
-	);
+	return new Set([...seen.entries()].filter(([, count]) => count > 1).map(([code]) => code));
 });
 
 /** True when this item is billed on more than one line of this invoice. */
-const hasMultipleMrpLines = (item) =>
-	multiLineItemCodes.value.has(item.item_code);
-
+const hasMultipleMrpLines = (item) => multiLineItemCodes.value.has(item.item_code);
 
 /**
  * Cart lines the operator has ticked during the final review before checkout.
@@ -2304,7 +2370,7 @@ const toggleItemReviewed = (item) => {
 	if (next.has(key)) next.delete(key);
 	else next.add(key);
 	reviewedItems.value = next;
-}
+};
 
 /**
  * Drop reviewed ticks for lines that left the cart (removed, cleared, or the;
@@ -2316,20 +2382,16 @@ watch(
 	(keys) => {
 		if (reviewedItems.value.size === 0) return;
 		const live = new Set(keys);
-		const next = new Set(
-			[...reviewedItems.value].filter((key) => live.has(key)),
-		);
+		const next = new Set([...reviewedItems.value].filter((key) => live.has(key)));
 		if (next.size !== reviewedItems.value.size) reviewedItems.value = next;
-	},
+	}
 );
 
 /** Number of cart lines the operator has ticked. */
 const reviewedCount = computed(() => props.items.filter(isItemReviewed).length);
 
 /** Cart lines not yet ticked — while any exist, checkout stays blocked. */
-const unreviewedItems = computed(() =>
-	props.items.filter((item) => !isItemReviewed(item)),
-);
+const unreviewedItems = computed(() => props.items.filter((item) => !isItemReviewed(item)));
 
 /**
  * Checkout needs a non-empty cart and, when review is required, at least one;
@@ -2339,7 +2401,7 @@ const canCheckout = computed(
 	() =>
 		!props.isSavingDraft &&
 		props.items.length > 0 &&
-		(!requireCartItemReview.value || reviewedCount.value > 0),
+		(!requireCartItemReview.value || reviewedCount.value > 0)
 );
 
 /** Whether the "unreviewed items will be removed" confirmation is open. */
@@ -2360,15 +2422,11 @@ watch(showUnreviewedDialog, (open) => {
 });
 
 /** Every cart line is ticked. */
-const allReviewed = computed(
-	() => props.items.length > 0 && unreviewedItems.value.length === 0,
-);
+const allReviewed = computed(() => props.items.length > 0 && unreviewedItems.value.length === 0);
 
 /** Tick every line at once, or clear every tick when all are already ticked. */
 function toggleAllReviewed() {
-	reviewedItems.value = allReviewed.value
-		? new Set()
-		: new Set(props.items.map(reviewKey));
+	reviewedItems.value = allReviewed.value ? new Set() : new Set(props.items.map(reviewKey));
 }
 
 /** True while unticked lines are being removed and offers resettle. */
@@ -2423,9 +2481,7 @@ async function confirmCheckoutReviewedOnly() {
 			cartStore.removeItem(ref, uom);
 		}
 		if (dropped.length > 0) {
-			showWarning(
-				__("{0} unreviewed item(s) removed from cart", [dropped.length]),
-			);
+			showWarning(__("{0} unreviewed item(s) removed from cart", [dropped.length]));
 		}
 		await waitForOffersToSettle();
 		showUnreviewedDialog.value = false;
@@ -2434,7 +2490,6 @@ async function confirmCheckoutReviewedOnly() {
 		removingUnreviewed.value = false;
 	}
 }
-
 
 function listedItem(item) {
 	return itemSearchStore.allItems?.find((i) => i.item_code === item.item_code);
@@ -2680,9 +2735,14 @@ function getCustomerIndex(cust) {
 			mobile: (cust.mobile_no || "").toLowerCase(),
 			id: (cust.name || "").toLowerCase(),
 			vehicle: (cust.custom_vehicle_no || "").toLowerCase(),
-			address: (cust.address || cust.primary_address || cust.customer_address || "").toLowerCase(),
+			address: (
+				cust.address ||
+				cust.primary_address ||
+				cust.customer_address ||
+				""
+			).toLowerCase(),
 			nameWords: name.split(" "),
-		}
+		};
 		customerSearchIndex.set(cust, idx);
 	}
 	return idx;
@@ -3333,7 +3393,8 @@ function incrementQuantity(item) {
 	if (isStockItem && !item.has_serial_no && !item.has_batch_no && shouldCheckStock) {
 		if (getItemAvailableStock(item) <= 0) {
 			const currentShortfall = orderLossStore.getShortfall(item);
-			const baseDemanded = item.ordered_qty || currentShortfall?.demanded_qty || item.quantity;
+			const baseDemanded =
+				item.ordered_qty || currentShortfall?.demanded_qty || item.quantity;
 			const nextDemanded = baseDemanded + getSmartStep(baseDemanded);
 			captureShortfall(item, nextDemanded, item.quantity, "Qty Increment");
 			if (settingsStore.shouldRecordOrderLoss()) {
@@ -3343,7 +3404,9 @@ function incrementQuantity(item) {
 			}
 			showError(
 				item.is_bundle
-					? __('"{0}" cannot be incremented. Bundle quantity reaches 0.', [item.item_name])
+					? __('"{0}" cannot be incremented. Bundle quantity reaches 0.', [
+							item.item_name,
+					  ])
 					: __('"{0}" cannot be incremented. Quantity reaches 0.', [item.item_name])
 			);
 			return;
@@ -3433,7 +3496,8 @@ function updateQuantity(item, value, event = null) {
 }
 
 function getItemAvailableStock(item) {
-	const serverStock = stockStore.server.get(item.item_code)?.qty ?? item.actual_qty ?? item.stock_qty ?? 0;
+	const serverStock =
+		stockStore.server.get(item.item_code)?.qty ?? item.actual_qty ?? item.stock_qty ?? 0;
 	const reservedQty = stockStore.reserved.get(item.item_code) || 0;
 	return serverStock - reservedQty;
 }
@@ -3471,9 +3535,7 @@ function clearItemOrderLoss(item) {
 
 function formatQtyNumber(val) {
 	const num = Number(val) || 0;
-	return Number.isInteger(num)
-		? num.toString()
-		: num.toFixed(4).replace(/\.?0+$/, "");
+	return Number.isInteger(num) ? num.toString() : num.toFixed(4).replace(/\.?0+$/, "");
 }
 
 function getItemOrderLoss(item) {
@@ -3482,7 +3544,11 @@ function getItemOrderLoss(item) {
 	const sold = Number(item.quantity) || 0;
 	let demanded = 0;
 
-	if (item.ordered_qty !== undefined && item.ordered_qty !== null && Number(item.ordered_qty) > sold) {
+	if (
+		item.ordered_qty !== undefined &&
+		item.ordered_qty !== null &&
+		Number(item.ordered_qty) > sold
+	) {
 		demanded = Number(item.ordered_qty);
 	} else if (shortfall) {
 		demanded = Number(shortfall.demanded_qty) || 0;
@@ -3501,7 +3567,7 @@ function getItemOrderLoss(item) {
 			formatQtyNumber(lost),
 			formatQtyNumber(demanded),
 		]),
-	}
+	};
 }
 
 /**

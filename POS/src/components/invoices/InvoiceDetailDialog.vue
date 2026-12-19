@@ -39,15 +39,35 @@
 										'inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-full',
 										invoiceData.is_doc_printed === 'Yes'
 											? 'bg-green-100 text-green-800'
-											: 'bg-gray-100 text-gray-700'
+											: 'bg-gray-100 text-gray-700',
 									]"
 								>
-									<svg v-if="invoiceData.is_doc_printed === 'Yes'" class="w-3.5 h-3.5 text-green-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+									<svg
+										v-if="invoiceData.is_doc_printed === 'Yes'"
+										class="w-3.5 h-3.5 text-green-600 shrink-0"
+										fill="none"
+										stroke="currentColor"
+										viewBox="0 0 24 24"
+									>
+										<path
+											stroke-linecap="round"
+											stroke-linejoin="round"
+											stroke-width="2.5"
+											d="M5 13l4 4L19 7"
+										/>
 									</svg>
-									<span>{{ __('Is Doc Printed: {0}', [invoiceData.is_doc_printed === 'Yes' ? __('Yes') : __('No')]) }}</span>
+									<span>{{
+										__("Is Doc Printed: {0}", [
+											invoiceData.is_doc_printed === "Yes"
+												? __("Yes")
+												: __("No"),
+										])
+									}}</span>
 									<span
-										v-if="invoiceData.is_doc_printed === 'Yes' && (invoiceData.doc_print_count || 1) > 0"
+										v-if="
+											invoiceData.is_doc_printed === 'Yes' &&
+											(invoiceData.doc_print_count || 1) > 0
+										"
 										class="inline-flex items-center justify-center min-w-4.5 h-4.5 px-1.5 rounded-full bg-green-600 text-white text-[10px] font-bold shadow-sm shrink-0"
 									>
 										{{ invoiceData.doc_print_count || 1 }}
@@ -69,19 +89,39 @@
 									>
 								</div>
 								<div class="text-start">
-									<span class="text-gray-600">{{ __('Is Doc Printed:') }}</span>
+									<span class="text-gray-600">{{ __("Is Doc Printed:") }}</span>
 									<span
 										:class="[
 											'ms-2 font-semibold inline-flex items-center gap-1.5',
-											invoiceData.is_doc_printed === 'Yes' ? 'text-green-600' : 'text-gray-700'
+											invoiceData.is_doc_printed === 'Yes'
+												? 'text-green-600'
+												: 'text-gray-700',
 										]"
 									>
-										<svg v-if="invoiceData.is_doc_printed === 'Yes'" class="w-4 h-4 text-green-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+										<svg
+											v-if="invoiceData.is_doc_printed === 'Yes'"
+											class="w-4 h-4 text-green-600 shrink-0"
+											fill="none"
+											stroke="currentColor"
+											viewBox="0 0 24 24"
+										>
+											<path
+												stroke-linecap="round"
+												stroke-linejoin="round"
+												stroke-width="2.5"
+												d="M5 13l4 4L19 7"
+											/>
 										</svg>
-										<span>{{ invoiceData.is_doc_printed === 'Yes' ? __('Yes') : __('No') }}</span>
+										<span>{{
+											invoiceData.is_doc_printed === "Yes"
+												? __("Yes")
+												: __("No")
+										}}</span>
 										<span
-											v-if="invoiceData.is_doc_printed === 'Yes' && (invoiceData.doc_print_count || 1) > 0"
+											v-if="
+												invoiceData.is_doc_printed === 'Yes' &&
+												(invoiceData.doc_print_count || 1) > 0
+											"
 											class="inline-flex items-center justify-center min-w-4.5 h-4.5 px-1.5 rounded-full bg-green-600 text-white text-[10px] font-bold shadow-sm shrink-0"
 										>
 											{{ invoiceData.doc_print_count || 1 }}

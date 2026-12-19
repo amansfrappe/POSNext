@@ -24,40 +24,40 @@ export function buildDraftId() {
 	// Pick number format: DDMMYYHHMMSS
 	//   DD = day, MM = month, YY = year (2-digit), HH = hour (24h), MM = minute, SS = second
 	// e.g. 26 Jul 2026 12:08:45 -> 260726120845
-	const now = new Date()
-	const pad = (value) => String(value).padStart(2, "0")
-	const dd = pad(now.getDate())
-	const mm = pad(now.getMonth() + 1)
-	const yy = pad(now.getFullYear() % 100)
-	const hh = pad(now.getHours())
-	const min = pad(now.getMinutes())
-	const ss = pad(now.getSeconds())
+	const now = new Date();
+	const pad = (value) => String(value).padStart(2, "0");
+	const dd = pad(now.getDate());
+	const mm = pad(now.getMonth() + 1);
+	const yy = pad(now.getFullYear() % 100);
+	const hh = pad(now.getHours());
+	const min = pad(now.getMinutes());
+	const ss = pad(now.getSeconds());
 
-	return `${dd}${mm}${yy}${hh}${min}${ss}`
+	return `${dd}${mm}${yy}${hh}${min}${ss}`;
 }
 
 function getExistingDraftIds(database) {
 	return new Promise((resolve, reject) => {
-		const transaction = database.transaction([STORE_NAME], "readonly")
-		const request = transaction.objectStore(STORE_NAME).index("draft_id").getAllKeys()
+		const transaction = database.transaction([STORE_NAME], "readonly");
+		const request = transaction.objectStore(STORE_NAME).index("draft_id").getAllKeys();
 
-		request.onsuccess = () => resolve(new Set(request.result))
-		request.onerror = () => reject(request.error)
-	})
+		request.onsuccess = () => resolve(new Set(request.result));
+		request.onerror = () => reject(request.error);
+	});
 }
 
 async function buildUniqueDraftId(database) {
-	const baseId = buildDraftId()
-	const existingIds = await getExistingDraftIds(database)
+	const baseId = buildDraftId();
+	const existingIds = await getExistingDraftIds(database);
 
-	if (!existingIds.has(baseId)) return baseId
+	if (!existingIds.has(baseId)) return baseId;
 
 	// Same-second collision: the 2nd save gets "1" appended, the 3rd "2", etc.
 	// e.g. 260726120845, then 2607261208451, then 2607261208452, ...
-	let suffix = 1
-	while (existingIds.has(`${baseId}${suffix}`)) suffix++
+	let suffix = 1;
+	while (existingIds.has(`${baseId}${suffix}`)) suffix++;
 
-	return `${baseId}${suffix}`
+	return `${baseId}${suffix}`;
 }
 
 // Initialize IndexedDB

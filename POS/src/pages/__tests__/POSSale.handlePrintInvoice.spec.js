@@ -1,22 +1,16 @@
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const translate = (text, args) =>
-	(args || []).reduce(
-		(acc, arg, i) => acc.replaceAll(`{${i}}`, String(arg)),
-		text,
-	)
+	(args || []).reduce((acc, arg, i) => acc.replaceAll(`{${i}}`, String(arg)), text);
 
 vi.hoisted(() => {
 	globalThis.__ = (text, args) =>
-		(args || []).reduce(
-			(acc, arg, i) => acc.replaceAll(`{${i}}`, String(arg)),
-			text,
-		)
-})
+		(args || []).reduce((acc, arg, i) => acc.replaceAll(`{${i}}`, String(arg)), text);
+});
 
-const mockShowWarning = vi.fn()
-const mockShowError = vi.fn()
-const mockShowSuccess = vi.fn()
+const mockShowWarning = vi.fn();
+const mockShowError = vi.fn();
+const mockShowSuccess = vi.fn();
 
 vi.mock("@/composables/useToast", () => ({
 	useToast: () => ({
@@ -24,12 +18,12 @@ vi.mock("@/composables/useToast", () => ({
 		showError: mockShowError,
 		showSuccess: mockShowSuccess,
 	}),
-}))
+}));
 
-const mockPrintWithProfile = vi.fn()
-const mockPrintByName = vi.fn()
-const mockMarkPrinted = vi.fn()
-const mockMarkDraftPrinted = vi.fn()
+const mockPrintWithProfile = vi.fn();
+const mockPrintByName = vi.fn();
+const mockMarkPrinted = vi.fn();
+const mockMarkDraftPrinted = vi.fn();
 
 vi.mock("@/utils/printInvoice", () => ({
 	printInvoiceWithProfileFormat: (...args) => mockPrintWithProfile(...args),
@@ -38,27 +32,28 @@ vi.mock("@/utils/printInvoice", () => ({
 	isLocalOnlyInvoiceName: () => false,
 	markInvoicePrinted: (...args) => mockMarkPrinted(...args),
 	markDraftPrinted: (...args) => mockMarkDraftPrinted(...args),
-}))
+}));
 
 vi.mock("@/utils/offline", () => ({
 	isOffline: () => false,
 	offlineEvents: { on: vi.fn(), off: vi.fn() },
-}))
+}));
 
 vi.mock("@/utils/offline/workerClient", () => ({
-	offlineWorker: { setShowVariantsAsItems: vi.fn(async () => ({})),
+	offlineWorker: {
+		setShowVariantsAsItems: vi.fn(async () => ({})),
 		getCustomers: vi.fn(),
 		getItems: vi.fn(),
 		updateStockQuantities: vi.fn(),
 		getOfflineInvoiceCount: vi.fn().mockResolvedValue(0),
 	},
-}))
+}));
 
 vi.mock("@/composables/useRealtimeStock", () => ({
 	useRealtimeStock: () => ({
 		onStockUpdate: vi.fn(() => vi.fn()),
 	}),
-}))
+}));
 
 vi.mock("@/composables/usePOSEvents", () => ({
 	usePOSEvents: () => ({
@@ -73,36 +68,36 @@ vi.mock("@/composables/usePOSEvents", () => ({
 		on: vi.fn(() => vi.fn()),
 		emit: vi.fn(),
 	}),
-}))
+}));
 
 vi.mock("@/composables/useLocale", () => ({
 	useLocale: () => ({
 		currency: "USD",
 		formatCurrency: (v) => `$${v}`,
 	}),
-}))
+}));
 
 vi.mock("@/data/session", () => ({
 	session: {
 		user: "Administrator",
 		logout: { loading: false, submit: vi.fn() },
 	},
-}))
+}));
 
 vi.mock("@/utils/draftManager", () => ({
 	getAllDrafts: vi.fn().mockResolvedValue([]),
 	initDB: vi.fn().mockResolvedValue(true),
-}))
+}));
 
 vi.mock("@/data/user", () => ({
 	useUserData: () => ({
 		user: { name: "Administrator" },
 	}),
-}))
+}));
 
 vi.mock("@/utils/apiWrapper", () => ({
 	call: vi.fn().mockResolvedValue([]),
-}))
+}));
 
 vi.mock("frappe-ui", () => ({
 	call: vi.fn(async () => ({})),
@@ -118,17 +113,17 @@ vi.mock("frappe-ui", () => ({
 		data: null,
 		loading: false,
 	}),
-}))
+}));
 
-import { shallowMount } from "@vue/test-utils"
-import { createPinia, setActivePinia } from "pinia"
-import POSSale from "@/pages/POSSale.vue"
+import { shallowMount } from "@vue/test-utils";
+import { createPinia, setActivePinia } from "pinia";
+import POSSale from "@/pages/POSSale.vue";
 
 describe("POSSale - handlePrintInvoice", () => {
 	beforeEach(() => {
-		setActivePinia(createPinia())
-		vi.clearAllMocks()
-	})
+		setActivePinia(createPinia());
+		vi.clearAllMocks();
+	});
 
 	function mountPOSSale() {
 		return shallowMount(POSSale, {
@@ -173,112 +168,112 @@ describe("POSSale - handlePrintInvoice", () => {
 					POSReportsDialog: true,
 				},
 			},
-		})
+		});
 	}
 
 	it("success path: marks printed and updates status to Yes when print and server save succeed", async () => {
-		mockPrintWithProfile.mockResolvedValue(true)
-		mockMarkPrinted.mockResolvedValue({ success: true, is_doc_printed: "Yes" })
+		mockPrintWithProfile.mockResolvedValue(true);
+		mockMarkPrinted.mockResolvedValue({ success: true, is_doc_printed: "Yes" });
 
-		const wrapper = mountPOSSale()
+		const wrapper = mountPOSSale();
 		const invoice = {
 			name: "ACC-SINV-2026-00001",
 			items: [{ item_code: "ITEM-A" }],
 			is_doc_printed: "No",
-		}
-		const callback = vi.fn()
+		};
+		const callback = vi.fn();
 
-		await wrapper.vm.handlePrintInvoice(invoice, callback)
+		await wrapper.vm.handlePrintInvoice(invoice, callback);
 
-		expect(mockPrintWithProfile).toHaveBeenCalledWith(invoice)
-		expect(mockMarkPrinted).toHaveBeenCalledWith("ACC-SINV-2026-00001")
-		expect(invoice.is_doc_printed).toBe("Yes")
-		expect(callback).toHaveBeenCalledTimes(1)
-		expect(mockShowWarning).not.toHaveBeenCalled()
-	})
+		expect(mockPrintWithProfile).toHaveBeenCalledWith(invoice);
+		expect(mockMarkPrinted).toHaveBeenCalledWith("ACC-SINV-2026-00001");
+		expect(invoice.is_doc_printed).toBe("Yes");
+		expect(callback).toHaveBeenCalledTimes(1);
+		expect(mockShowWarning).not.toHaveBeenCalled();
+	});
 
 	it("failure path: does not mark as Yes and shows warning when server save fails", async () => {
-		mockPrintWithProfile.mockResolvedValue(true)
-		mockMarkPrinted.mockResolvedValue({ success: false, error: "Network error" })
+		mockPrintWithProfile.mockResolvedValue(true);
+		mockMarkPrinted.mockResolvedValue({ success: false, error: "Network error" });
 
-		const wrapper = mountPOSSale()
+		const wrapper = mountPOSSale();
 		const invoice = {
 			name: "ACC-SINV-2026-00001",
 			items: [{ item_code: "ITEM-A" }],
 			is_doc_printed: "No",
-		}
-		const callback = vi.fn()
+		};
+		const callback = vi.fn();
 
-		await wrapper.vm.handlePrintInvoice(invoice, callback)
+		await wrapper.vm.handlePrintInvoice(invoice, callback);
 
-		expect(mockPrintWithProfile).toHaveBeenCalledWith(invoice)
-		expect(mockMarkPrinted).toHaveBeenCalledWith("ACC-SINV-2026-00001")
+		expect(mockPrintWithProfile).toHaveBeenCalledWith(invoice);
+		expect(mockMarkPrinted).toHaveBeenCalledWith("ACC-SINV-2026-00001");
 		// Status must remain "No" on failure
-		expect(invoice.is_doc_printed).toBe("No")
+		expect(invoice.is_doc_printed).toBe("No");
 		// Callback must not be executed
-		expect(callback).not.toHaveBeenCalled()
+		expect(callback).not.toHaveBeenCalled();
 		// Small warning must be shown
 		expect(mockShowWarning).toHaveBeenCalledWith(
-			"Invoice printed, but failed to update printed status on server.",
-		)
-	})
+			"Invoice printed, but failed to update printed status on server."
+		);
+	});
 
 	it("failure path: does not call markInvoicePrinted if printing itself fails", async () => {
-		mockPrintWithProfile.mockResolvedValue(false)
+		mockPrintWithProfile.mockResolvedValue(false);
 
-		const wrapper = mountPOSSale()
+		const wrapper = mountPOSSale();
 		const invoice = {
 			name: "ACC-SINV-2026-00001",
 			items: [{ item_code: "ITEM-A" }],
 			is_doc_printed: "No",
-		}
-		const callback = vi.fn()
+		};
+		const callback = vi.fn();
 
-		await wrapper.vm.handlePrintInvoice(invoice, callback)
+		await wrapper.vm.handlePrintInvoice(invoice, callback);
 
-		expect(mockPrintWithProfile).toHaveBeenCalledWith(invoice)
-		expect(mockMarkPrinted).not.toHaveBeenCalled()
-		expect(invoice.is_doc_printed).toBe("No")
-		expect(callback).not.toHaveBeenCalled()
-		expect(mockShowWarning).not.toHaveBeenCalled()
-	})
+		expect(mockPrintWithProfile).toHaveBeenCalledWith(invoice);
+		expect(mockMarkPrinted).not.toHaveBeenCalled();
+		expect(invoice.is_doc_printed).toBe("No");
+		expect(callback).not.toHaveBeenCalled();
+		expect(mockShowWarning).not.toHaveBeenCalled();
+	});
 
 	it("draft path: calls markDraftPrinted instead of markInvoicePrinted for draft invoices", async () => {
-		mockPrintByName.mockResolvedValue(true)
+		mockPrintByName.mockResolvedValue(true);
 		mockMarkDraftPrinted.mockResolvedValue({
 			success: true,
 			is_draft_printed: "Yes",
 			draft_print_count: 1,
-		})
+		});
 
-		const wrapper = mountPOSSale()
+		const wrapper = mountPOSSale();
 		const draftInvoice = {
 			name: "ACC-SINV-2026-00099",
 			docstatus: 0,
 			status: "Draft",
 			is_draft_printed: "No",
 			draft_print_count: 0,
-		}
-		const callback = vi.fn()
+		};
+		const callback = vi.fn();
 
-		await wrapper.vm.handlePrintInvoice(draftInvoice, callback)
+		await wrapper.vm.handlePrintInvoice(draftInvoice, callback);
 
-		expect(mockPrintByName).toHaveBeenCalledWith("ACC-SINV-2026-00099", null, null)
-		expect(mockMarkPrinted).not.toHaveBeenCalled()
+		expect(mockPrintByName).toHaveBeenCalledWith("ACC-SINV-2026-00099", null, null);
+		expect(mockMarkPrinted).not.toHaveBeenCalled();
 		expect(mockMarkDraftPrinted).toHaveBeenCalledWith(
 			expect.objectContaining({
 				name: "ACC-SINV-2026-00099",
 				invoice_name: "ACC-SINV-2026-00099",
 				draft_id: "ACC-SINV-2026-00099",
-			}),
-		)
-		expect(draftInvoice.is_draft_printed).toBe("Yes")
-		expect(draftInvoice.draft_print_count).toBe(1)
+			})
+		);
+		expect(draftInvoice.is_draft_printed).toBe("Yes");
+		expect(draftInvoice.draft_print_count).toBe(1);
 		expect(callback).toHaveBeenCalledWith({
 			success: true,
 			is_draft_printed: "Yes",
 			draft_print_count: 1,
-		})
-		expect(mockShowWarning).not.toHaveBeenCalled()
-	})
-})
+		});
+		expect(mockShowWarning).not.toHaveBeenCalled();
+	});
+});

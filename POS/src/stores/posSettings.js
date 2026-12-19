@@ -202,20 +202,14 @@ export const usePOSSettingsStore = defineStore("posSettings", () => {
 	const allowNegativeStock = computed(() => Boolean(settings.value.allow_negative_stock));
 
 	// Computed - Multiple MRP
-	const allowMultipleMrp = computed(() =>
-		Boolean(settings.value.allow_multiple_mrp),
-	)
+	const allowMultipleMrp = computed(() => Boolean(settings.value.allow_multiple_mrp));
 	// Computed - Loss of Order
-	const trackOrderLoss = computed(() =>
-		Boolean(settings.value.track_order_loss),
-	)
+	const trackOrderLoss = computed(() => Boolean(settings.value.track_order_loss));
 
 	const filterBatchesByPosWarehouse = computed(() =>
-		Boolean(settings.value.filter_batches_by_pos_warehouse),
-	)
-	const autoSelectSingleBatch = computed(() =>
-		Boolean(settings.value.auto_select_single_batch),
-	)
+		Boolean(settings.value.filter_batches_by_pos_warehouse)
+	);
+	const autoSelectSingleBatch = computed(() => Boolean(settings.value.auto_select_single_batch));
 
 	// Computed - Sales Persons
 	const enableSalesPersons = computed(() => settings.value.enable_sales_persons !== "Disabled");
@@ -233,8 +227,8 @@ export const usePOSSettingsStore = defineStore("posSettings", () => {
 
 	// Computed - Reports
 	const enableReportsInPosNext = computed(() =>
-		Boolean(settings.value.enable_reports_in_posnext),
-	)
+		Boolean(settings.value.enable_reports_in_posnext)
+	);
 
 	// Resource
 	const settingsResource = createResource({
@@ -246,7 +240,7 @@ export const usePOSSettingsStore = defineStore("posSettings", () => {
 		makeParams(params) {
 			return {
 				pos_profile: params?.pos_profile || settings.value.pos_profile,
-			}
+			};
 		},
 		onSuccess(data) {
 			if (data) {
@@ -401,7 +395,7 @@ export const usePOSSettingsStore = defineStore("posSettings", () => {
 	 * @returns {boolean}
 	 */
 	function allowsMultipleMrp() {
-		return isEnabled.value && Boolean(settings.value.allow_multiple_mrp)
+		return isEnabled.value && Boolean(settings.value.allow_multiple_mrp);
 	}
 
 	/**
@@ -414,10 +408,7 @@ export const usePOSSettingsStore = defineStore("posSettings", () => {
 	 * @returns {boolean}
 	 */
 	function shouldRecordOrderLoss() {
-		return (
-			isEnabled.value &&
-			Boolean(settings.value.track_order_loss)
-		)
+		return isEnabled.value && Boolean(settings.value.track_order_loss);
 	}
 
 	/**
@@ -425,7 +416,7 @@ export const usePOSSettingsStore = defineStore("posSettings", () => {
 	 * @returns {number} - 0 means no limit
 	 */
 	function orderLossMaxDemandQty() {
-		return Number(settings.value.order_loss_max_demand_qty) || 0
+		return Number(settings.value.order_loss_max_demand_qty) || 0;
 	}
 
 	/**

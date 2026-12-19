@@ -16,11 +16,11 @@
 </template>
 
 <script setup>
-import { formatCurrency } from "@/utils/currency"
+import { formatCurrency } from "@/utils/currency";
 
 defineProps({
 	title: { type: String, required: true },
 	rows: { type: Array, required: true },
 	currency: { type: String, required: true },
-})
+});
 </script>

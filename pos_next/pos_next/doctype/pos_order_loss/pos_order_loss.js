@@ -6,7 +6,7 @@ frappe.ui.form.on("POS Order Loss", {
 		if (frm.doc.is_void) {
 			frm.dashboard.set_headline_alert(
 				__("Voided: {0}", [frm.doc.void_reason || __("no reason given")]),
-				"orange",
+				"orange"
 			);
 			return;
 		}
@@ -17,11 +17,11 @@ frappe.ui.form.on("POS Order Loss", {
 		const last = flt(frm.doc.last_demanded_qty);
 		if (last && demanded && last * 10 <= demanded) {
 			frm.dashboard.set_headline_alert(
-				__("Last asked for {0} but this row records {1} - check for a mistyped quantity.", [
-					format_number(last),
-					format_number(demanded),
-				]),
-				"yellow",
+				__(
+					"Last asked for {0} but this row records {1} - check for a mistyped quantity.",
+					[format_number(last), format_number(demanded)]
+				),
+				"yellow"
 			);
 		}
 
@@ -43,7 +43,7 @@ frappe.ui.form.on("POS Order Loss", {
 							.then(() => frm.reload_doc());
 					},
 					__("Void Loss"),
-					__("Void"),
+					__("Void")
 				);
 			});
 		}

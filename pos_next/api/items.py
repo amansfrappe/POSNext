@@ -282,9 +282,7 @@ def get_item_detail(item, doc=None, warehouse=None, price_list=None, company=Non
 
 	if warehouse and item.get("has_batch_no"):
 		# Get all batches with available quantity for this item in warehouse
-		batch_list = get_batch_qty(
-			warehouse=warehouse if filter_by_warehouse else None, item_code=item_code
-		)
+		batch_list = get_batch_qty(warehouse=warehouse if filter_by_warehouse else None, item_code=item_code)
 		if batch_list:
 			for batch in batch_list:
 				# Filter 1: Only batches with available stock

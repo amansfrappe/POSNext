@@ -788,7 +788,10 @@
 					<p v-if="returnItems.length === 0" class="text-center py-8 text-gray-500">
 						{{ __("No items available for return") }}
 					</p>
-					<p v-else-if="!filteredReturnItems.length" class="text-center py-8 text-gray-500">
+					<p
+						v-else-if="!filteredReturnItems.length"
+						class="text-center py-8 text-gray-500"
+					>
 						{{ __('No items match "{0}"', [itemSearchFilter]) }}
 					</p>
 				</div>
@@ -1015,9 +1018,7 @@
 								</span>
 							</div>
 							<p
-								v-if="
-									Math.abs(totalPaymentAmount - refundTarget) >= 0.01
-								"
+								v-if="Math.abs(totalPaymentAmount - refundTarget) >= 0.01"
 								class="mt-2 text-xs text-amber-600 text-start"
 							>
 								{{
@@ -1041,7 +1042,10 @@
 									<span>{{ __("Round Off Refund") }}</span>
 								</label>
 								<div
-									v-if="enableRounding && Math.abs(refundRoundingAdjustment) >= 0.01"
+									v-if="
+										enableRounding &&
+										Math.abs(refundRoundingAdjustment) >= 0.01
+									"
 									class="text-xs font-bold text-blue-700 bg-blue-100/80 px-2 py-0.5 rounded-md"
 								>
 									{{
@@ -1540,7 +1544,8 @@ const fetchInvoiceResource = createResource({
 			refundableBalance.value = origInvoice.refundable_balance;
 			originalOutstandingAmount.value = origInvoice.outstanding_amount || 0;
 			isOriginalCreditSale.value = originalPaidAmount.value <= 0;
-			isPartiallyPaid.value = !isOriginalCreditSale.value && originalOutstandingAmount.value > 0;
+			isPartiallyPaid.value =
+				!isOriginalCreditSale.value && originalOutstandingAmount.value > 0;
 
 			// Load payment methods if not already loaded
 			if (paymentMethods.value.length === 0 && props.posProfile) {
@@ -1768,7 +1773,10 @@ const returnTotal = computed(() =>
 // Net (pre-tax) value of the selected items, for the summary's subtotal/tax split.
 const returnNetTotal = computed(() =>
 	roundCurrency(
-		selectedItems.value.reduce((sum, item) => sum + roundCurrency(item.return_qty * item.rate), 0)
+		selectedItems.value.reduce(
+			(sum, item) => sum + roundCurrency(item.return_qty * item.rate),
+			0
+		)
 	)
 );
 const returnTaxTotal = computed(() => roundCurrency(returnTotal.value - returnNetTotal.value));
@@ -1785,17 +1793,25 @@ const returnValue = computed(() =>
 );
 const refundTarget = computed(() => {
 	if (isOriginalCreditSale.value || addToCustomerCredit.value) return 0;
-	return roundCurrency(computeReturnRefund({
-		returnTotal: returnValue.value,
-		outstanding: originalOutstandingAmount.value,
-		totalReceived: originalPaidAmount.value,
-		refundableBalance: refundableBalance.value,
-	}).refund);
+	return roundCurrency(
+		computeReturnRefund({
+			returnTotal: returnValue.value,
+			outstanding: originalOutstandingAmount.value,
+			totalReceived: originalPaidAmount.value,
+			refundableBalance: refundableBalance.value,
+		}).refund
+	);
 });
-const refundRoundingAdjustment = computed(() => roundCurrency(returnValue.value - returnTotal.value));
-const creditAdjustmentAmount = computed(() => roundCurrency(returnValue.value - refundTarget.value));
+const refundRoundingAdjustment = computed(() =>
+	roundCurrency(returnValue.value - returnTotal.value)
+);
+const creditAdjustmentAmount = computed(() =>
+	roundCurrency(returnValue.value - refundTarget.value)
+);
 const showPartialBreakdown = computed(() => creditAdjustmentAmount.value > 0);
-const summaryRefundLabel = computed(() => showPartialBreakdown.value ? "Cash Refund:" : "Refund Amount:");
+const summaryRefundLabel = computed(() =>
+	showPartialBreakdown.value ? "Cash Refund:" : "Refund Amount:"
+);
 
 // Cache RTL direction check (only needs to run once per session)
 const isRTL = document.documentElement.dir === "rtl";
@@ -1815,10 +1831,7 @@ const canCreateReturn = computed(() => {
 		const hasValidPayments = payments.every(
 			(payment) => payment.mode_of_payment && payment.amount >= 0
 		);
-		return (
-			hasValidPayments &&
-			Math.abs(totalPaymentAmount.value - refundTarget.value) < 0.01
-		);
+		return hasValidPayments && Math.abs(totalPaymentAmount.value - refundTarget.value) < 0.01;
 	}
 
 	if (!payments.length) return false;

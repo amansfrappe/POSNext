@@ -491,18 +491,23 @@
 					<span v-else>{{ __("No results for {0}", [searchTerm]) }}</span>
 				</p>
 				<p v-else class="mt-2 text-xs text-gray-500">{{ __("No items available") }}</p>
-								<!-- Nothing matched, so the customer is asking for something the
+				<!-- Nothing matched, so the customer is asking for something the
 								     catalogue does not carry. Capture it while they are standing there. -->
-								<button
-									v-if="searchTerm && settingsStore.trackOrderLoss"
-									@click="emit('record-unlisted', searchTerm)"
-									class="mt-3 inline-flex items-center gap-2 rounded-lg border border-orange-300 bg-orange-50 px-3 py-2 text-xs font-medium text-orange-700 hover:bg-orange-100 transition-colors"
-								>
-									<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M5 19h14a2 2 0 001.84-2.75L13.74 4a2 2 0 00-3.48 0l-7.1 12.25A2 2 0 005 19z" />
-									</svg>
-									{{ __("We do not carry this - record it") }}
-								</button>
+				<button
+					v-if="searchTerm && settingsStore.trackOrderLoss"
+					@click="emit('record-unlisted', searchTerm)"
+					class="mt-3 inline-flex items-center gap-2 rounded-lg border border-orange-300 bg-orange-50 px-3 py-2 text-xs font-medium text-orange-700 hover:bg-orange-100 transition-colors"
+				>
+					<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M12 9v2m0 4h.01M5 19h14a2 2 0 001.84-2.75L13.74 4a2 2 0 00-3.48 0l-7.1 12.25A2 2 0 005 19z"
+						/>
+					</svg>
+					{{ __("We do not carry this - record it") }}
+				</button>
 			</div>
 		</div>
 
@@ -786,7 +791,12 @@
 							<!-- w-full + max-w-0 hands this column whatever the fixed-width
 							     columns leave over, which is what lets the name truncate
 							     instead of stretching the table into a sideways scroll. -->
-							<th scope="col" class="w-full max-w-0 px-2 sm:px-3 py-2 sm:py-2.5 text-start text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider bg-gray-50 border-b-2 border-gray-200 sticky top-0 z-10">{{ __("Name") }}</th>
+							<th
+								scope="col"
+								class="w-full max-w-0 px-2 sm:px-3 py-2 sm:py-2.5 text-start text-[10px] sm:text-xs font-semibold text-gray-700 uppercase tracking-wider bg-gray-50 border-b-2 border-gray-200 sticky top-0 z-10"
+							>
+								{{ __("Name") }}
+							</th>
 							<!-- Code and Sub Brand are user-resizable: drag the grip on the
 							     header edge to expand or collapse the column. -->
 							<th
@@ -918,7 +928,7 @@
 									{{ item.custom_sub_brand }}
 								</div>
 							</td>
-<td
+							<td
 								v-if="settingsStore.displayItemCode"
 								:style="codeColumn.style"
 								class="hidden sm:table-cell px-2 sm:px-3 py-2"
@@ -933,7 +943,11 @@
 									{{ item.item_code }}
 								</div>
 							</td>
-							<td v-if="showSubBrandColumn" :style="subBrandColumn.style" class="hidden sm:table-cell px-2 sm:px-3 py-2">
+							<td
+								v-if="showSubBrandColumn"
+								:style="subBrandColumn.style"
+								class="hidden sm:table-cell px-2 sm:px-3 py-2"
+							>
 								<span
 									v-if="item.custom_sub_brand"
 									class="inline-block max-w-full whitespace-normal break-words align-middle px-2 py-0.5 rounded-md bg-gray-100 text-gray-700 text-[10px] sm:text-xs font-medium"
@@ -943,16 +957,27 @@
 								</span>
 								<span v-else class="text-xs sm:text-sm text-gray-400">—</span>
 							</td>
-							<td v-if="showRackColumn" :style="rackColumn.style" class="px-2 sm:px-3 py-2">
-								<div v-if="item.custom_rack_identifier" class="flex flex-wrap gap-1 items-start">
+							<td
+								v-if="showRackColumn"
+								:style="rackColumn.style"
+								class="px-2 sm:px-3 py-2"
+							>
+								<div
+									v-if="item.custom_rack_identifier"
+									class="flex flex-wrap gap-1 items-start"
+								>
 									<span
-										v-for="(rack, rIndex) in getRackList(item.custom_rack_identifier)"
+										v-for="(rack, rIndex) in getRackList(
+											item.custom_rack_identifier
+										)"
 										:key="rIndex"
 										:class="[
 											'inline-block px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-md shadow-xs max-w-full text-start',
 											'text-[10px] sm:text-xs font-bold leading-normal break-words',
-											getStockStatus((item.actual_qty ?? item.stock_qty ?? 0)).color,
-											getStockStatus((item.actual_qty ?? item.stock_qty ?? 0)).textColor
+											getStockStatus(item.actual_qty ?? item.stock_qty ?? 0)
+												.color,
+											getStockStatus(item.actual_qty ?? item.stock_qty ?? 0)
+												.textColor,
 										]"
 										:title="item.custom_rack_identifier"
 									>
@@ -1030,7 +1055,10 @@
 						</tr>
 						<!-- Loading More Indicator Row -->
 						<tr v-if="loadingMore">
-							<td :colspan="listColumnCount" class="px-2 sm:px-3 py-4 text-center bg-white">
+							<td
+								:colspan="listColumnCount"
+								class="px-2 sm:px-3 py-4 text-center bg-white"
+							>
 								<div class="flex justify-center items-center">
 									<div
 										class="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"
@@ -1051,14 +1079,20 @@
 								totalPages >= 1
 							"
 						>
-							<td :colspan="listColumnCount" class="px-2 sm:px-3 py-3 text-center bg-white">
+							<td
+								:colspan="listColumnCount"
+								class="px-2 sm:px-3 py-3 text-center bg-white"
+							>
 								<p class="text-xs text-gray-400">{{ __("All items loaded") }}</p>
 							</td>
 						</tr>
 
 						<!-- Search Results Count Row -->
 						<tr v-else-if="searchTerm && filteredItems.length > 0">
-							<td :colspan="listColumnCount" class="px-2 sm:px-3 py-3 text-center bg-white">
+							<td
+								:colspan="listColumnCount"
+								class="px-2 sm:px-3 py-3 text-center bg-white"
+							>
 								<p class="text-xs text-gray-500">
 									{{ __("{0} items found", [filteredItems.length]) }}
 								</p>
@@ -1146,10 +1180,11 @@ const { showError, showWarning } = useToast();
 const { isAnyDialogOpen } = useDialogState();
 
 function getItemAvailableStock(item) {
-	if (!item) return 0
-	const serverStock = stockStore.server.get(item.item_code)?.qty ?? item.actual_qty ?? item.stock_qty ?? 0
-	const reservedQty = stockStore.reserved.get(item.item_code) || 0
-	return serverStock - reservedQty
+	if (!item) return 0;
+	const serverStock =
+		stockStore.server.get(item.item_code)?.qty ?? item.actual_qty ?? item.stock_qty ?? 0;
+	const reservedQty = stockStore.reserved.get(item.item_code) || 0;
+	return serverStock - reservedQty;
 }
 
 // Use Pinia store
@@ -1250,20 +1285,20 @@ const totalPages = computed(() => {
 
 const showRackColumn = computed(() =>
 	displayedItems.value.some((item) => item?.custom_rack_identifier !== undefined)
-)
+);
 
 function getRackList(rackIdentifier) {
-	if (!rackIdentifier) return []
+	if (!rackIdentifier) return [];
 	return String(rackIdentifier)
 		.split(/[\n,;]+/)
 		.map((s) => s.trim())
-		.filter(Boolean)
+		.filter(Boolean);
 }
 
 // Sites that don't use sub-brands would otherwise get a column of dashes.
 const showSubBrandColumn = computed(() =>
 	displayedItems.value.some((item) => item?.custom_sub_brand)
-)
+);
 
 // Image, Name, Rate, Qty + the optional columns
 const listColumnCount = computed(
@@ -1278,109 +1313,120 @@ const listColumnCount = computed(
 // Item codes and sub brand names vary wildly in length between sites, so both
 // columns are sized by the user: drag the grip on the header edge outwards to
 // expand, back in to collapse. Each column remembers its own width.
-const RESIZE_KEYBOARD_STEP = 16
+const RESIZE_KEYBOARD_STEP = 16;
 
 // In RTL a column grows when the pointer moves left, so flip the delta.
 function resizeDirection() {
-	return document?.documentElement?.dir === "rtl" ? -1 : 1
+	return document?.documentElement?.dir === "rtl" ? -1 : 1;
 }
 
 function createResizableColumn({ label, storageKey, defaultWidth, minWidth, maxWidth }) {
 	const clamp = (value) => {
-		if (!Number.isFinite(value)) return defaultWidth
-		return Math.min(maxWidth, Math.max(minWidth, Math.round(value)))
-	}
+		if (!Number.isFinite(value)) return defaultWidth;
+		return Math.min(maxWidth, Math.max(minWidth, Math.round(value)));
+	};
 
 	const readStoredWidth = () => {
 		try {
-			const stored = localStorage.getItem(storageKey)
-			return stored === null ? defaultWidth : clamp(Number(stored))
+			const stored = localStorage.getItem(storageKey);
+			return stored === null ? defaultWidth : clamp(Number(stored));
 		} catch (e) {
 			// Private mode / storage disabled - fall back to the default width
-			return defaultWidth
+			return defaultWidth;
 		}
-	}
+	};
 
-	const width = ref(readStoredWidth())
-	const resizing = ref(false)
+	const width = ref(readStoredWidth());
+	const resizing = ref(false);
 	const style = computed(() => {
-		const px = `${width.value}px`
-		return { width: px, minWidth: px, maxWidth: px }
-	})
+		const px = `${width.value}px`;
+		return { width: px, minWidth: px, maxWidth: px };
+	});
 
 	const persist = () => {
 		try {
-			localStorage.setItem(storageKey, String(width.value))
+			localStorage.setItem(storageKey, String(width.value));
 		} catch (e) {
 			// Ignore - the width just won't survive a reload
 		}
-	}
+	};
 
-	let startX = 0
-	let startWidth = 0
+	let startX = 0;
+	let startWidth = 0;
 
 	const onPointerMove = (event) => {
-		if (!resizing.value) return
-		width.value = clamp(startWidth + (event.clientX - startX) * resizeDirection())
-	}
+		if (!resizing.value) return;
+		width.value = clamp(startWidth + (event.clientX - startX) * resizeDirection());
+	};
 
 	const stop = () => {
-		if (!resizing.value) return
-		resizing.value = false
+		if (!resizing.value) return;
+		resizing.value = false;
 
-		window.removeEventListener("pointermove", onPointerMove)
-		window.removeEventListener("pointerup", stop)
-		window.removeEventListener("pointercancel", stop)
-		document.body.style.cursor = ""
-		document.body.style.userSelect = ""
+		window.removeEventListener("pointermove", onPointerMove);
+		window.removeEventListener("pointerup", stop);
+		window.removeEventListener("pointercancel", stop);
+		document.body.style.cursor = "";
+		document.body.style.userSelect = "";
 
-		persist()
-	}
+		persist();
+	};
 
 	const start = (event) => {
-		if (event.button !== undefined && event.button !== 0) return
-		event.preventDefault()
-		event.stopPropagation()
+		if (event.button !== undefined && event.button !== 0) return;
+		event.preventDefault();
+		event.stopPropagation();
 
-		resizing.value = true
-		startX = event.clientX
-		startWidth = width.value
+		resizing.value = true;
+		startX = event.clientX;
+		startWidth = width.value;
 
 		// Listeners live on window so the pointer can leave the header mid-drag
-		window.addEventListener("pointermove", onPointerMove)
-		window.addEventListener("pointerup", stop)
-		window.addEventListener("pointercancel", stop)
-		document.body.style.cursor = "col-resize"
-		document.body.style.userSelect = "none"
-	}
+		window.addEventListener("pointermove", onPointerMove);
+		window.addEventListener("pointerup", stop);
+		window.addEventListener("pointercancel", stop);
+		document.body.style.cursor = "col-resize";
+		document.body.style.userSelect = "none";
+	};
 
 	const reset = () => {
-		width.value = defaultWidth
-		persist()
-	}
+		width.value = defaultWidth;
+		persist();
+	};
 
 	const onKeydown = (event) => {
 		const step =
 			event.key === "ArrowRight"
 				? RESIZE_KEYBOARD_STEP
 				: event.key === "ArrowLeft"
-					? -RESIZE_KEYBOARD_STEP
-					: 0
+				? -RESIZE_KEYBOARD_STEP
+				: 0;
 
 		if (step) {
-			event.preventDefault()
-			event.stopPropagation()
-			width.value = clamp(width.value + step * resizeDirection())
-			persist()
+			event.preventDefault();
+			event.stopPropagation();
+			width.value = clamp(width.value + step * resizeDirection());
+			persist();
 		} else if (event.key === "Home") {
-			event.preventDefault()
-			event.stopPropagation()
-			reset()
+			event.preventDefault();
+			event.stopPropagation();
+			reset();
 		}
-	}
+	};
 
 	// reactive() so templates can read column.width / column.style directly
-	return reactive({ label, minWidth, maxWidth, width, resizing, style, start, stop, reset, onKeydown })
+	return reactive({
+		label,
+		minWidth,
+		maxWidth,
+		width,
+		resizing,
+		style,
+		start,
+		stop,
+		reset,
+		onKeydown,
+	});
 }
 
 const codeColumn = createResizableColumn({
@@ -1389,7 +1435,7 @@ const codeColumn = createResizableColumn({
 	defaultWidth: 150,
 	minWidth: 70,
 	maxWidth: 400,
-})
+});
 
 const subBrandColumn = createResizableColumn({
 	label: __("Sub Brand"),
@@ -1397,7 +1443,7 @@ const subBrandColumn = createResizableColumn({
 	defaultWidth: 130,
 	minWidth: 60,
 	maxWidth: 400,
-})
+});
 
 const rackColumn = createResizableColumn({
 	label: __("Rack"),
@@ -1405,7 +1451,7 @@ const rackColumn = createResizableColumn({
 	defaultWidth: 130,
 	minWidth: 80,
 	maxWidth: 400,
-})
+});
 
 const SEARCH_PLACEHOLDERS = Object.freeze({
 	auto: __("Auto-Add ON - Type or scan barcode"),
@@ -1697,14 +1743,14 @@ function isOutOfStock(item) {
 			(item.actual_qty ?? item.stock_qty ?? 0) <= 0
 	);
 
-/** Offer a refused quantity up as lost demand; never let it break the till. */
-function promptShortfall(item, requestedQty, availableQty, source) {
-	try {
-		orderLossStore.promptShortfall({ item, requestedQty, availableQty, source });
-	} catch (error) {
-		console.warn("Loss of order: could not prompt shortfall", error);
+	/** Offer a refused quantity up as lost demand; never let it break the till. */
+	function promptShortfall(item, requestedQty, availableQty, source) {
+		try {
+			orderLossStore.promptShortfall({ item, requestedQty, availableQty, source });
+		} catch (error) {
+			console.warn("Loss of order: could not prompt shortfall", error);
+		}
 	}
-}
 }
 
 // The stock unit is the default, so only another unit is worth printing
@@ -1755,24 +1801,24 @@ function showWarehouseAvailability(item) {
 // Expose methods for parent component
 async function focusSearch() {
 	// Wait for the DOM in case the caller just closed a dialog or switched tabs
-	await nextTick()
-	const input = searchInputRef.value || document.getElementById("item-search")
-	if (!input) return
+	await nextTick();
+	const input = searchInputRef.value || document.getElementById("item-search");
+	if (!input) return;
 
 	// A dialog closing right before this (frappe-ui wraps HeadlessUI) restores
 	// focus to whatever opened it once its leave transition finishes, which lands
 	// after our first focus() call. Re-assert until focus sticks for a few
 	// consecutive frames, giving up after a short window so this can never spin.
-	const deadline = 500
-	let stableFrames = 0
+	const deadline = 500;
+	let stableFrames = 0;
 	for (let elapsed = 0; elapsed < deadline; elapsed += 16) {
 		if (document.activeElement === input) {
-			if (++stableFrames >= 3) return
+			if (++stableFrames >= 3) return;
 		} else {
-			stableFrames = 0
-			input.focus()
+			stableFrames = 0;
+			input.focus();
 		}
-		await new Promise((resolve) => requestAnimationFrame(resolve))
+		await new Promise((resolve) => requestAnimationFrame(resolve));
 	}
 }
 

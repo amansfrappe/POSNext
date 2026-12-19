@@ -56,18 +56,14 @@ function cleanErrorMessage(rawMessage) {
  * @returns {boolean}
  */
 export function isStaleDocumentError(error) {
-	if (!error) return false
+	if (!error) return false;
 
-	const excType = (
-		error.exc_type ||
-		error.resourceError?.exc_type ||
-		""
-	).toLowerCase()
+	const excType = (error.exc_type || error.resourceError?.exc_type || "").toLowerCase();
 
-	if (excType === "timestampmismatcherror") return true
+	if (excType === "timestampmismatcherror") return true;
 
 	// Fallback for callers that only get the raw traceback back.
-	return String(error.exception || "").includes("TimestampMismatchError")
+	return String(error.exception || "").includes("TimestampMismatchError");
 }
 
 /**
@@ -131,13 +127,14 @@ export function parseError(error) {
 
 	// Someone else saved first: the write was refused, nothing was lost.
 	if (isStaleDocumentError(error)) {
-		context.type = "warning"
-		context.title = __("Draft Changed Elsewhere")
-		context.retryable = false
+		context.type = "warning";
+		context.title = __("Draft Changed Elsewhere");
+		context.retryable = false;
 
 		if (!context.message || context.message === __("An unexpected error occurred")) {
-			context.message =
-				__("This draft was changed on another till. Open it again from Drafts to get the latest version.")
+			context.message = __(
+				"This draft was changed on another till. Open it again from Drafts to get the latest version."
+			);
 		}
 	}
 	// Insufficient Stock

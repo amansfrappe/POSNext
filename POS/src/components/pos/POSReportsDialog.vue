@@ -5,18 +5,40 @@
 			class="fixed inset-0 bg-black bg-opacity-50 z-[300] flex items-center justify-center p-4"
 			@click.self="close"
 		>
-			<div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden flex flex-col max-h-[90vh]">
+			<div
+				class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden flex flex-col max-h-[90vh]"
+			>
 				<!-- Header -->
-				<div class="px-6 py-5 bg-gradient-to-r from-orange-50 to-amber-50 border-b border-orange-100 flex items-center justify-between">
+				<div
+					class="px-6 py-5 bg-gradient-to-r from-orange-50 to-amber-50 border-b border-orange-100 flex items-center justify-between"
+				>
 					<div class="flex items-center gap-3">
 						<div class="p-2.5 bg-orange-500 text-white rounded-xl shadow-sm">
-							<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+							<svg
+								class="w-6 h-6"
+								fill="none"
+								stroke="currentColor"
+								viewBox="0 0 24 24"
+							>
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									stroke-width="2"
+									d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+								/>
 							</svg>
 						</div>
 						<div>
-							<h3 class="text-xl font-bold text-gray-900">{{ __('POS Reports & Analytics') }}</h3>
-							<p class="text-xs text-gray-600 mt-0.5">{{ __('Select a report to view detailed POS insights and performance in ERP') }}</p>
+							<h3 class="text-xl font-bold text-gray-900">
+								{{ __("POS Reports & Analytics") }}
+							</h3>
+							<p class="text-xs text-gray-600 mt-0.5">
+								{{
+									__(
+										"Select a report to view detailed POS insights and performance in ERP"
+									)
+								}}
+							</p>
 						</div>
 					</div>
 					<button
@@ -24,7 +46,12 @@
 						class="p-2 text-gray-400 hover:text-gray-600 hover:bg-white/80 rounded-lg transition-colors"
 					>
 						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M6 18L18 6M6 6l12 12"
+							/>
 						</svg>
 					</button>
 				</div>
@@ -32,40 +59,100 @@
 				<!-- Reports List -->
 				<div class="p-6 overflow-y-auto space-y-4">
 					<!-- Reports Disabled State -->
-					<div v-if="!isReportsEnabled" class="flex flex-col items-center justify-center py-12 px-6 text-center">
-						<div class="w-14 h-14 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center mb-4 shadow-sm">
-							<svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+					<div
+						v-if="!isReportsEnabled"
+						class="flex flex-col items-center justify-center py-12 px-6 text-center"
+					>
+						<div
+							class="w-14 h-14 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center mb-4 shadow-sm"
+						>
+							<svg
+								class="w-7 h-7"
+								fill="none"
+								stroke="currentColor"
+								viewBox="0 0 24 24"
+							>
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									stroke-width="2"
+									d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+								/>
 							</svg>
 						</div>
-						<h4 class="text-base font-bold text-gray-900 mb-1.5">{{ __('Reports Disabled') }}</h4>
+						<h4 class="text-base font-bold text-gray-900 mb-1.5">
+							{{ __("Reports Disabled") }}
+						</h4>
 						<p class="text-xs text-gray-600 max-w-md leading-relaxed">
-							{{ __('To view reports, please enable the "Enable Reports in POSNext" setting in POS Settings.') }}
+							{{
+								__(
+									'To view reports, please enable the "Enable Reports in POSNext" setting in POS Settings.'
+								)
+							}}
 						</p>
 						<button
 							type="button"
 							@click="openSettings"
 							class="mt-4 px-4 py-2 bg-orange-50 hover:bg-orange-100 text-orange-700 font-semibold text-xs rounded-lg border border-orange-200 transition-colors inline-flex items-center gap-1.5"
 						>
-							<svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+							<svg
+								class="w-4 h-4 text-orange-600"
+								fill="none"
+								stroke="currentColor"
+								viewBox="0 0 24 24"
+							>
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									stroke-width="2"
+									d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+								/>
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									stroke-width="2"
+									d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+								/>
 							</svg>
-							<span>{{ __('Open POS Settings') }}</span>
+							<span>{{ __("Open POS Settings") }}</span>
 						</button>
 					</div>
 
-					<div v-else-if="loadingReports" class="flex flex-col items-center justify-center py-12">
-						<div class="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500 mb-3"></div>
-						<p class="text-xs text-gray-500">{{ __('Checking report permissions...') }}</p>
+					<div
+						v-else-if="loadingReports"
+						class="flex flex-col items-center justify-center py-12"
+					>
+						<div
+							class="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500 mb-3"
+						></div>
+						<p class="text-xs text-gray-500">
+							{{ __("Checking report permissions...") }}
+						</p>
 					</div>
 
-					<div v-else-if="reports.length === 0" class="flex flex-col items-center justify-center py-12 text-center">
-						<svg class="w-12 h-12 text-gray-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+					<div
+						v-else-if="reports.length === 0"
+						class="flex flex-col items-center justify-center py-12 text-center"
+					>
+						<svg
+							class="w-12 h-12 text-gray-400 mb-3"
+							fill="none"
+							stroke="currentColor"
+							viewBox="0 0 24 24"
+						>
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+							/>
 						</svg>
-						<p class="text-gray-700 font-semibold text-sm">{{ __('No accessible reports') }}</p>
-						<p class="text-gray-500 text-xs mt-1">{{ __('You do not have permission to view these reports in ERP.') }}</p>
+						<p class="text-gray-700 font-semibold text-sm">
+							{{ __("No accessible reports") }}
+						</p>
+						<p class="text-gray-500 text-xs mt-1">
+							{{ __("You do not have permission to view these reports in ERP.") }}
+						</p>
 					</div>
 
 					<div
@@ -160,10 +247,17 @@
 							</div>
 							<div>
 								<div class="flex items-center gap-2">
-									<h4 class="font-bold text-gray-900 text-sm group-hover:text-orange-600 transition-colors">
+									<h4
+										class="font-bold text-gray-900 text-sm group-hover:text-orange-600 transition-colors"
+									>
 										{{ report.title }}
 									</h4>
-									<span :class="['text-[11px] px-2 py-0.5 rounded-full font-semibold', report.badgeClass]">
+									<span
+										:class="[
+											'text-[11px] px-2 py-0.5 rounded-full font-semibold',
+											report.badgeClass,
+										]"
+									>
 										{{ report.category }}
 									</span>
 								</div>
@@ -177,9 +271,19 @@
 							@click="openReport(report)"
 							class="w-full sm:w-auto px-4 py-2 bg-gray-50 hover:bg-orange-500 text-gray-700 hover:text-white font-semibold text-xs rounded-lg border border-gray-200 hover:border-orange-500 transition-all flex items-center justify-center gap-1.5 shrink-0"
 						>
-							<span>{{ __('Open Report') }}</span>
-							<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+							<span>{{ __("Open Report") }}</span>
+							<svg
+								class="w-3.5 h-3.5"
+								fill="none"
+								stroke="currentColor"
+								viewBox="0 0 24 24"
+							>
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									stroke-width="2"
+									d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+								/>
 							</svg>
 						</button>
 					</div>
@@ -192,7 +296,7 @@
 						@click="close"
 						class="px-4 py-2 bg-white border border-gray-300 hover:bg-gray-100 rounded-lg text-xs font-semibold text-gray-700 transition-colors"
 					>
-						{{ __('Close') }}
+						{{ __("Close") }}
 					</button>
 				</div>
 			</div>
@@ -201,9 +305,9 @@
 </template>
 
 <script setup>
-import { call } from "frappe-ui"
-import { computed, ref, watch } from "vue"
-import { usePOSSettingsStore } from "@/stores/posSettings"
+import { call } from "frappe-ui";
+import { computed, ref, watch } from "vue";
+import { usePOSSettingsStore } from "@/stores/posSettings";
 
 const props = defineProps({
 	modelValue: Boolean,
@@ -215,44 +319,41 @@ const props = defineProps({
 		type: String,
 		default: "",
 	},
-})
+});
 
-const emit = defineEmits(["update:modelValue", "open-settings"])
+const emit = defineEmits(["update:modelValue", "open-settings"]);
 
-const posSettingsStore = usePOSSettingsStore()
+const posSettingsStore = usePOSSettingsStore();
 const isReportsEnabled = computed(() => {
-	return Boolean(posSettingsStore.enableReportsInPosNext)
-})
+	return Boolean(posSettingsStore.enableReportsInPosNext);
+});
 
 function close() {
-	emit("update:modelValue", false)
+	emit("update:modelValue", false);
 }
 
 function openSettings() {
-	close()
-	emit("open-settings")
+	close();
+	emit("open-settings");
 }
 
-const accessibleReports = ref(null)
-const loadingReports = ref(false)
+const accessibleReports = ref(null);
+const loadingReports = ref(false);
 
 async function loadAccessibleReports() {
-	if (loadingReports.value || !isReportsEnabled.value) return
-	loadingReports.value = true
+	if (loadingReports.value || !isReportsEnabled.value) return;
+	loadingReports.value = true;
 	try {
 		const res = await call("pos_next.api.invoices.get_accessible_reports", {
 			pos_profile: props.posProfile || undefined,
-		})
-		accessibleReports.value = res?.message || res || []
+		});
+		accessibleReports.value = res?.message || res || [];
 	} catch (err) {
-		console.error("Error loading accessible reports:", err)
+		console.error("Error loading accessible reports:", err);
 		// On error, default to POS Demand reports which are core to POS
-		accessibleReports.value = [
-			"POS Demand vs Actual",
-			"POS Unlisted Item Demand",
-		]
+		accessibleReports.value = ["POS Demand vs Actual", "POS Unlisted Item Demand"];
 	} finally {
-		loadingReports.value = false
+		loadingReports.value = false;
 	}
 }
 
@@ -260,11 +361,11 @@ watch(
 	[() => props.modelValue, isReportsEnabled],
 	([val, enabled]) => {
 		if (val && enabled && accessibleReports.value === null) {
-			loadAccessibleReports()
+			loadAccessibleReports();
 		}
 	},
-	{ immediate: true },
-)
+	{ immediate: true }
+);
 
 const ALL_REPORTS = [
 	{
@@ -272,7 +373,7 @@ const ALL_REPORTS = [
 		reportName: "POS Demand vs Actual",
 		category: __("Demand Analysis"),
 		description: __(
-			"Analyze customer demand captured at the till against actual sales to identify unmet demand and missed opportunities.",
+			"Analyze customer demand captured at the till against actual sales to identify unmet demand and missed opportunities."
 		),
 		iconType: "trending",
 		bgClass: "bg-orange-500",
@@ -284,7 +385,7 @@ const ALL_REPORTS = [
 		reportName: "POS Unlisted Item Demand",
 		category: __("Unlisted Items"),
 		description: __(
-			"Review cashier-recorded customer demand for products not currently listed in the catalogue.",
+			"Review cashier-recorded customer demand for products not currently listed in the catalogue."
 		),
 		iconType: "alert",
 		bgClass: "bg-purple-600",
@@ -296,7 +397,7 @@ const ALL_REPORTS = [
 		reportName: "Sales Register",
 		category: __("Invoices & Accounting"),
 		description: __(
-			"Comprehensive register of sales invoices with posting dates, payment status, customer details, and taxes.",
+			"Comprehensive register of sales invoices with posting dates, payment status, customer details, and taxes."
 		),
 		iconType: "book",
 		bgClass: "bg-green-600",
@@ -308,41 +409,36 @@ const ALL_REPORTS = [
 		reportName: "Item-wise Sales Register",
 		category: __("Item Sales"),
 		description: __(
-			"Detailed register showing item-wise breakdown of sales invoices, quantities, and taxes.",
+			"Detailed register showing item-wise breakdown of sales invoices, quantities, and taxes."
 		),
 		iconType: "package",
 		bgClass: "bg-teal-600",
 		bgColor: "#0d9488",
 		badgeClass: "bg-teal-50 text-teal-700 border border-teal-200",
 	},
-]
+];
 
 const reports = computed(() => {
 	if (accessibleReports.value === null) {
-		return ALL_REPORTS
+		return ALL_REPORTS;
 	}
-	return ALL_REPORTS.filter((report) =>
-		accessibleReports.value.includes(report.reportName),
-	)
-})
+	return ALL_REPORTS.filter((report) => accessibleReports.value.includes(report.reportName));
+});
 
 function openReport(report) {
-	const params = new URLSearchParams()
+	const params = new URLSearchParams();
 	if (
 		props.posProfile &&
-		[
-			"POS Demand vs Actual",
-			"POS Unlisted Item Demand",
-		].includes(report.reportName)
+		["POS Demand vs Actual", "POS Unlisted Item Demand"].includes(report.reportName)
 	) {
-		params.append("pos_profile", props.posProfile)
+		params.append("pos_profile", props.posProfile);
 	}
 	if (props.company) {
-		params.append("company", props.company)
+		params.append("company", props.company);
 	}
-	const queryString = params.toString() ? `?${params.toString()}` : ""
-	const url = `/app/query-report/${encodeURIComponent(report.reportName)}${queryString}`
-	window.open(url, "_blank")
+	const queryString = params.toString() ? `?${params.toString()}` : "";
+	const url = `/app/query-report/${encodeURIComponent(report.reportName)}${queryString}`;
+	window.open(url, "_blank");
 }
 </script>
 
@@ -356,4 +452,3 @@ function openReport(report) {
 	opacity: 0;
 }
 </style>
-
